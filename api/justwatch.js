@@ -8,7 +8,7 @@
 //  - no CORS headers: the site calls it same-origin, so other websites can't read it
 // Answers are cached at Vercel's edge for hours, so popular films don't hit JustWatch repeatedly.
 // JustWatch's data must stay attributed on the site (it already is, in every footer).
-const COUNTRIES = new Set(['SE', 'US', 'GB', 'CA', 'AU', 'IE', 'NZ', 'DE', 'FR', 'IT', 'ES', 'NL', 'PL', 'BR', 'MX', 'IN', 'JP', 'KR', 'NO', 'DK', 'FI']);
+const COUNTRIES = new Set(['SE', 'US', 'GB', 'CA', 'AU', 'IE', 'NZ', 'DE', 'FR', 'IT', 'ES', 'NL', 'PL', 'BR', 'MX', 'IN', 'JP', 'KR', 'NO', 'DK', 'FI', 'AT', 'CH', 'BE', 'PT', 'AR', 'TR', 'PH']);
 const JUSTWATCH_GRAPHQL = 'https://apis.justwatch.com/graphql';
 const QUERY = `query Unwatchd($country: Country!, $language: Language!, $first: Int!, $filter: TitleFilter) {
   popularTitles(country: $country, first: $first, filter: $filter) {

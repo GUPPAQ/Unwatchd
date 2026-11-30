@@ -380,7 +380,7 @@
     // browser language — lots of people outside the US use en-US), then from the
     // browser language, and fall back to the US. A region the user picks is saved and wins.
     function detectDefaultRegion() {
-      const SUPPORTED = ['SE', 'US', 'GB', 'CA', 'AU', 'IE', 'NZ', 'DE', 'FR', 'IT', 'ES', 'NL', 'PL', 'BR', 'MX', 'IN', 'JP', 'KR', 'NO', 'DK', 'FI'];
+      const SUPPORTED = ['SE', 'US', 'GB', 'CA', 'AU', 'IE', 'NZ', 'DE', 'FR', 'IT', 'ES', 'NL', 'PL', 'BR', 'MX', 'IN', 'JP', 'KR', 'NO', 'DK', 'FI', 'AT', 'CH', 'BE', 'PT', 'AR', 'TR', 'PH'];
       const TZ_TO_REGION = {
         'Europe/Stockholm': 'SE', 'Europe/Oslo': 'NO', 'Europe/Copenhagen': 'DK', 'Europe/Helsinki': 'FI',
         'Europe/London': 'GB', 'Europe/Belfast': 'GB', 'Europe/Dublin': 'IE', 'Europe/Berlin': 'DE',
@@ -388,7 +388,10 @@
         'Europe/Amsterdam': 'NL', 'Europe/Warsaw': 'PL', 'Asia/Tokyo': 'JP', 'Asia/Seoul': 'KR',
         'Asia/Kolkata': 'IN', 'Asia/Calcutta': 'IN', 'Pacific/Auckland': 'NZ', 'America/Mexico_City': 'MX',
         'America/Sao_Paulo': 'BR', 'America/Toronto': 'CA', 'America/Vancouver': 'CA', 'America/Edmonton': 'CA',
-        'America/Winnipeg': 'CA', 'America/Halifax': 'CA', 'America/St_Johns': 'CA', 'America/Regina': 'CA'
+        'America/Winnipeg': 'CA', 'America/Halifax': 'CA', 'America/St_Johns': 'CA', 'America/Regina': 'CA',
+        'Europe/Vienna': 'AT', 'Europe/Zurich': 'CH', 'Europe/Brussels': 'BE', 'Europe/Lisbon': 'PT',
+        'Atlantic/Azores': 'PT', 'Atlantic/Madeira': 'PT', 'America/Argentina/Buenos_Aires': 'AR',
+        'Europe/Istanbul': 'TR', 'Asia/Manila': 'PH'
       };
       try {
         const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
