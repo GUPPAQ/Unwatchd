@@ -447,11 +447,9 @@
       try {
         await navigator.clipboard.writeText(url);
         if (btn) {
-          const label = btn.dataset.label || btn.textContent;
-          btn.dataset.label = label;
-          btn.textContent = 'Link copied';
+          btn.classList.add('is-copied'); // swaps the label for "Link copied" (CSS)
           clearTimeout(btn._resetTimer);
-          btn._resetTimer = setTimeout(() => { btn.textContent = label; }, 2000);
+          btn._resetTimer = setTimeout(() => btn.classList.remove('is-copied'), 2000);
         }
       } catch (e) { logIgnored('shareInviteLink clipboard', e); }
     }
