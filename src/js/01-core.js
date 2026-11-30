@@ -397,6 +397,7 @@
         const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
         if (TZ_TO_REGION[tz]) return TZ_TO_REGION[tz];
         if (tz.startsWith('Australia/')) return 'AU';
+        if (tz.startsWith('America/Argentina/')) return 'AR';
         if (tz.startsWith('America/')) return 'US';
       } catch (e) { logIgnored('detectDefaultRegion', e); }
       try {
