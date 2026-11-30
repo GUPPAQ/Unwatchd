@@ -79,7 +79,7 @@ function render(html, d, tv, canonicalPath) {
   const short = overview.length > 150 ? `${overview.slice(0, 147).replace(/\s+\S*$/, '')}…` : overview;
   const desc = `Where to stream ${label}. ${where} ${short}`.trim();
   const url = `${SITE}${canonicalPath}`;
-  const image = d.backdrop_path ? `https://image.tmdb.org/t/p/w1280${d.backdrop_path}` : `${SITE}/og-image.png`;
+  const image = d.backdrop_path ? `https://image.tmdb.org/t/p/w1280${d.backdrop_path}` : `${SITE}/og-image.png?v=2`;
   const ld = {
     '@context': 'https://schema.org',
     '@type': tv ? 'TVSeries' : 'Movie',

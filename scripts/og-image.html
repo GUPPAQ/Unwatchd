@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<!-- Source for /og-image.png (1200×630 link preview). Render: node scripts/render-og-image.mjs -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: 'DM Serif Display'; src: url('../fonts/dm-serif-display-latin.woff2') format('woff2'); font-weight: 400; }
+  @font-face { font-family: 'DM Serif Display'; src: url('../fonts/dm-serif-display-latin-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; }
+  @font-face { font-family: 'DM Sans'; src: url('../fonts/dm-sans-latin.woff2') format('woff2'); font-weight: 100 1000; }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    width: 1200px; height: 630px; overflow: hidden; position: relative;
+    background: #0a0a0b; color: #f4f0e8;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* The poster wall, as on the landing: tilted columns, fading out towards the text. */
+  .wall {
+    position: absolute; top: -120px; right: -70px; width: 700px; height: 900px;
+    display: flex; gap: 16px; transform: rotate(8deg); opacity: .62;
+    -webkit-mask-image: linear-gradient(to left, #000 35%, transparent 96%);
+  }
+  .col { flex: 1; display: flex; flex-direction: column; gap: 16px; }
+  .col:nth-child(2) { margin-top: -110px; }
+  .col:nth-child(3) { margin-top: -40px; }
+  .col:nth-child(4) { margin-top: -160px; }
+  .p { aspect-ratio: 2 / 3; border-radius: 10px; position: relative; overflow: hidden; background: var(--c); }
+  .p::before { content: ''; position: absolute; inset: 0; background: var(--shape); }
+  .p::after  { content: ''; position: absolute; left: 14%; right: 30%; bottom: 12%; height: 7px; border-radius: 4px; background: rgba(255,255,255,.55); box-shadow: 0 14px 0 -1px rgba(255,255,255,.3); }
+
+  .content { position: absolute; left: 80px; top: 0; bottom: 0; width: 640px; display: flex; flex-direction: column; justify-content: flex-start; padding-top: 64px; }
+  .brand { display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 44px; }
+  .brand img { width: 40px; height: 40px; }
+  h1 { margin: 0; font-family: 'DM Serif Display', serif; font-weight: 400; font-size: 96px; line-height: 1; letter-spacing: -0.015em; }
+  h1 em { font-style: italic; color: #ff5a36; }
+  .lede { margin: 26px 0 0; max-width: 540px; color: #a5a097; font-size: 25px; line-height: 1.45; }
+
+  .bar { margin-top: 36px; display: flex; align-items: center; gap: 12px; width: 560px; height: 68px; padding: 0 10px 0 26px; border: 1px solid rgba(255,255,255,.24); border-radius: 999px; background: #151517; }
+  .bar .u { flex: 1; font-size: 21px; color: #8a857d; }
+  .bar .u b { color: #f4f0e8; font-weight: 500; }
+  .bar .go { height: 50px; padding: 0 26px; display: flex; align-items: center; border-radius: 999px; background: #f4f0e8; color: #0a0a0b; font-size: 19px; font-weight: 500; }
+
+  .url { position: absolute; left: 80px; bottom: 34px; color: #8a857d; font-size: 19px; font-weight: 500; }
+</style>
+</head>
+<body>
+  <div class="wall" id="wall"></div>
+
+  <div class="content">
+    <div class="brand"><img src="../icons/icon-512-transparent.png" alt="">Unwatchd</div>
+    <h1>What can you watch <em>tonight?</em></h1>
+    <p class="lede">Your Letterboxd watchlist, checked against the streaming services you pay for.</p>
+    <div class="bar"><span class="u">letterboxd.com/<b>username</b></span><span class="go">Find my films</span></div>
+  </div>
+  <div class="url">unwatchd.online</div>
+
+  <script>
+    // Stand-in posters: the films carry the colour. Flat tones with one simple shape each.
+    const tones = ['#7a2a1f','#1f4a52','#b07a1e','#3b2a55','#4c5a2a','#a33b2b','#25344a','#6b1f3a','#c4622d','#2e5a46','#5a3a24','#8a6a2a','#1d3d5a','#7d3550','#3f4f3a','#9a4a1f'];
+    const shapes = [
+      'radial-gradient(circle at 50% 38%, rgba(255,255,255,.22) 0 22%, transparent 22.5%)',
+      'linear-gradient(to top, rgba(0,0,0,.45) 0 38%, transparent 38.5%)',
+      'radial-gradient(circle at 70% 30%, rgba(255,220,180,.28) 0 14%, transparent 14.5%), linear-gradient(to top, rgba(0,0,0,.35) 0 30%, transparent 30.5%)',
+      'linear-gradient(160deg, transparent 0 55%, rgba(0,0,0,.4) 55.5%)',
+      'radial-gradient(ellipse at 50% 110%, rgba(0,0,0,.5) 0 45%, transparent 45.5%)'
+    ];
+    let i = 0;
+    document.getElementById('wall').innerHTML = Array.from({ length: 4 }, () =>
+      '<div class="col">' + Array.from({ length: 5 }, () => {
+        const c = tones[(i * 7) % tones.length], s = shapes[(i * 3) % shapes.length]; i++;
+        return `<div class="p" style="--c:${c};--shape:${s}"></div>`;
+      }).join('') + '</div>').join('');
+  </script>
+</body>
+</html>
