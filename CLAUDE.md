@@ -22,6 +22,9 @@ Letterboxd pages (letterboxd.com only).
   link when known and fall back to the service's search/home URL. It's JustWatch's own website
   API, not an official one, so it can change; keep the fallback, and keep JustWatch attributed.
 - `og-image.png` – link preview image (1200×630) referenced by the `og:`/`twitter:` meta tags.
+  Source is `scripts/og-image.html`; re-render with `node scripts/render-og-image.mjs`. When it
+  changes, bump the `?v=` on every og-image URL (index/about/privacy.html, `api/film-page.js`)
+  so chat apps fetch the new one instead of their cached copy.
 
 ## Build
 After changing anything in `src/` or Tailwind classes in `index.html`:
