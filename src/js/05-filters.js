@@ -27,6 +27,7 @@
     let homeFilterDecades = new Set(['all']);
     let homeFilterRating = 'all';
     let homeFilterRuntime = 'all';
+    let homeFilterNewOnly = false; // "Show them" on the new-since-last-check line
     window.homeFilterRating = 'all';
     window.homeFilterRuntime = 'all';
 
@@ -702,6 +703,7 @@
       homeFilterDecades = new Set(['all']);
       homeFilterRating = 'all';
       homeFilterRuntime = 'all';
+      homeFilterNewOnly = false;
       window.homeFilterRating = 'all';
       window.homeFilterRuntime = 'all';
       currentPage = 1;

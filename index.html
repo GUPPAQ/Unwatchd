@@ -3935,6 +3935,60 @@
       white-space: nowrap;
     }
 
+    /* Films that arrived on your services since the last check. */
+    .new-since {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin: 14px 0 0;
+      max-width: 40rem;
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .new-since.hidden {
+      display: none;
+    }
+
+    .new-since-dot {
+      flex: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .new-since .link-btn {
+      margin-left: 4px;
+      white-space: nowrap;
+    }
+
+    .poster-new-badge[class] {
+      left: 7px;
+      background: var(--accent);
+      color: #0a0a0b;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Phone cards are too narrow for "New" beside the rating: an ember dot, like the one on the
+       "arrived since your last check" line above the grid. */
+    @media (max-width: 639px) {
+      .poster-card .poster-new-badge[class] {
+        top: 12px;
+        left: 10px;
+        width: 12px;
+        height: 12px;
+        padding: 0;
+        border-radius: 50%;
+        overflow: hidden;
+        color: transparent;
+        box-shadow: 0 0 0 2px rgba(10, 10, 11, 0.85);
+      }
+    }
+
     .svc-chips {
       display: flex;
       gap: 8px;
@@ -7362,6 +7416,7 @@
         <h2 id="resultsHeadline" class="display display-sm"></h2>
         <p id="resultsSubline" class="results-subline"></p>
         <p id="scanAge" class="scan-age hidden"><span id="scanAgeText"></span> <button id="scanAgeRefreshBtn" type="button" class="link-btn">Check again</button></p>
+        <p id="newSince" class="new-since hidden"><span class="new-since-dot" aria-hidden="true"></span><span><span id="newSinceText"></span> <button id="newSinceBtn" type="button" class="link-btn">Show them</button></span></p>
         <p id="scanNotice" role="status" class="scan-notice hidden"></p>
 
         <div id="serviceChips" class="svc-chips" role="group" aria-label="Show films on one service"></div>

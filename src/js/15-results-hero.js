@@ -65,6 +65,7 @@
       }
       subline.textContent = parts.join(' ');
       renderScanAge();
+      renderNewSince();
 
       renderTonightPick();
       updateScanPanelMode();
@@ -92,6 +93,54 @@
       const label = document.getElementById('scanAgeText');
       if (label) label.textContent = text ? `${text} Streaming catalogues change every week.` : '';
       box.classList.toggle('hidden', !text);
+    }
+
+    // "New since your last check": films that were in the previous scan but not on your services
+    // then, and are now. Both scans are judged with the current region, services and VPN setting,
+    // so only catalogue changes count (not a service you just added). Films new to the watchlist
+    // itself aren't marked. The marks are saved with the scan and last until the next one.
+    function markNewOnServices(previous, next) {
+      next.forEach(m => { delete m.newOnServices; });
+      try { localStorage.removeItem('ps_new_region'); } catch (e) { logIgnored('markNewOnServices', e); }
+      if (!previous || !previous.length || !next.length) return 0;
+      const key = (m) => `${m.mediaType || 'movie'}_${m.id}`;
+      const isSubscribed = buildSubscribedMatcher();
+      const before = new Set(previous.map(key));
+      const streamingBefore = new Set(groupMoviesByAvailability(previous, isSubscribed).stream.map(key));
+      const arrived = new Set(groupMoviesByAvailability(next, isSubscribed).stream.map(key)
+        .filter(k => before.has(k) && !streamingBefore.has(k)));
+      next.forEach(m => { if (arrived.has(key(m))) m.newOnServices = true; });
+      if (arrived.size) {
+        try { localStorage.setItem('ps_new_region', currentRegion); } catch (e) { logIgnored('markNewOnServices', e); }
+      }
+      return arrived.size;
+    }
+
+    function renderNewSince() {
+      const box = document.getElementById('newSince');
+      if (!box) return;
+      let count = 0;
+      try {
+        if (localStorage.getItem('ps_new_region') === currentRegion && !isScanning) count = scannedMovies.filter(m => m.newOnServices).length;
+      } catch (e) { logIgnored('renderNewSince', e); }
+      if (!count && homeFilterNewOnly) homeFilterNewOnly = false;
+      const text = document.getElementById('newSinceText');
+      const btn = document.getElementById('newSinceBtn');
+      if (text) {
+        text.textContent = homeFilterNewOnly
+          ? (count === 1 ? 'Showing the film that arrived on your services since your last check.' : `Showing the ${count} films that arrived on your services since your last check.`)
+          : `${filmsCount(count)} arrived on your services since your last check.`;
+      }
+      if (btn) btn.textContent = homeFilterNewOnly ? 'Show all' : (count === 1 ? 'Show it' : 'Show them');
+      box.classList.toggle('hidden', !count);
+    }
+
+    function toggleNewOnly() {
+      homeFilterNewOnly = !homeFilterNewOnly;
+      tonightPickKey = null;
+      currentPage = 1;
+      if (homeFilterNewOnly && activeTab !== 'stream') setHomeTab('stream');
+      applyFiltersAndRender();
     }
 
     // Runs the scan the results came from: same username, and the friend only if the results
@@ -541,6 +590,7 @@
       on('scanCompactFriendBtn', () => { expandScanPanel(); if (el.friendInput) el.friendInput.focus({ preventScroll: true }); });
       on('landingBackBtn', collapseScanPanel);
       on('scanAgeRefreshBtn', rerunLastScan);
+      on('newSinceBtn', toggleNewOnly);
       { const shareBtn = document.getElementById('scanCompactShareBtn'); if (shareBtn) shareBtn.addEventListener('click', () => shareInviteLink(shareBtn)); }
       applyInviteLink();
       // Results are shown and hidden from many places (scan, restore, clear, friend removal...),

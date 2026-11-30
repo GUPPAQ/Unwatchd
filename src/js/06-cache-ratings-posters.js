@@ -196,6 +196,7 @@
       localStorage.removeItem('ps_last_scan');
       localStorage.removeItem('ps_is_friend_match_active');
       localStorage.removeItem('ps_scanned_at');
+      localStorage.removeItem('ps_new_region');
     }
 
     loadScanFromStorage().then(scanData => {

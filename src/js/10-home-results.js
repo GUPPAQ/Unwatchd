@@ -81,6 +81,14 @@
       }
       a.appendChild(innerClip);
 
+      if (movieObj.newOnServices && localStorage.getItem('ps_new_region') === currentRegion) {
+        const isNew = document.createElement('div');
+        isNew.className = 'poster-corner-badge poster-new-badge';
+        isNew.title = 'Arrived on your services since your last check';
+        isNew.textContent = 'New';
+        a.appendChild(isNew);
+      }
+
       const badgeHtml = renderPosterRatingBadgeHtml(movieObj);
       if (badgeHtml) {
         const tmp = document.createElement('div');
@@ -268,7 +276,9 @@
         else if (window.homeFilterRuntime === 'medium') matchRun = runVal >= 90 && runVal <= 120;
         else if (window.homeFilterRuntime === 'long') matchRun = runVal > 120;
 
-        return matchQ && matchG && matchD && matchProv && matchR && matchRun;
+        const matchNew = !homeFilterNewOnly || !!m.newOnServices;
+
+        return matchQ && matchG && matchD && matchProv && matchR && matchRun && matchNew;
       });
 
       filtered.sort((a, b) => {
