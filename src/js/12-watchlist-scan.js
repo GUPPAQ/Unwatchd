@@ -444,6 +444,7 @@
           }
           scannedMovies = uniqueScanned;
           scannedMovies.sort((a, b) => (a.__scannedIndex || 0) - (b.__scannedIndex || 0)); saveScanToStorage(scannedMovies, isFriendMatchActive);
+          try { localStorage.setItem('ps_scanned_at', String(Date.now())); } catch (e) { logIgnored('save scan time', e); } // when the scan ran (the saved scan is also re-saved after rating updates)
           setTimeout(() => {
             if (myScanSessionId !== activeScanSessionId || cancelRequested) return;
             if (el.progressSection) el.progressSection.classList.add('hidden');
