@@ -3917,6 +3917,24 @@
       display: none;
     }
 
+    /* How old the saved scan is, once it's more than a day old. */
+    .scan-age {
+      margin: 12px 0 0;
+      max-width: 40rem;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .scan-age.hidden {
+      display: none;
+    }
+
+    .scan-age .link-btn {
+      margin-left: 4px;
+      white-space: nowrap;
+    }
+
     .svc-chips {
       display: flex;
       gap: 8px;
@@ -7343,6 +7361,7 @@
 
         <h2 id="resultsHeadline" class="display display-sm"></h2>
         <p id="resultsSubline" class="results-subline"></p>
+        <p id="scanAge" class="scan-age hidden"><span id="scanAgeText"></span> <button id="scanAgeRefreshBtn" type="button" class="link-btn">Check again</button></p>
         <p id="scanNotice" role="status" class="scan-notice hidden"></p>
 
         <div id="serviceChips" class="svc-chips" role="group" aria-label="Show films on one service"></div>

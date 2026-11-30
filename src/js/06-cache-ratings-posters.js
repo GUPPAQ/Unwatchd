@@ -195,6 +195,7 @@
       } catch (err) { console.warn('[Scan Storage Clear]', err); }
       localStorage.removeItem('ps_last_scan');
       localStorage.removeItem('ps_is_friend_match_active');
+      localStorage.removeItem('ps_scanned_at');
     }
 
     loadScanFromStorage().then(scanData => {

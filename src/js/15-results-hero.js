@@ -64,9 +64,52 @@
         if (other > 0) parts.push(`${filmsCount(other)} ${other === 1 ? 'is' : 'are'} on services you don't have.`);
       }
       subline.textContent = parts.join(' ');
+      renderScanAge();
 
       renderTonightPick();
       updateScanPanelMode();
+    }
+
+    // Saved results are shown as they were when scanned. Once they're more than a day old,
+    // say so, with a way to run the same scan again (catalogues change every week).
+    function scanAgeText(ms) {
+      const days = Math.floor(ms / 86400000);
+      if (days < 1) return '';
+      if (days === 1) return 'Checked yesterday.';
+      if (days < 14) return `Checked ${days} days ago.`;
+      if (days < 60) return `Checked ${Math.floor(days / 7)} weeks ago.`;
+      return `Checked ${Math.floor(days / 30)} months ago.`;
+    }
+
+    function renderScanAge() {
+      const box = document.getElementById('scanAge');
+      if (!box) return;
+      let text = '';
+      try {
+        const at = Number(localStorage.getItem('ps_scanned_at'));
+        if (at > 0 && scannedMovies.length && !isScanning && inviteUsername(localStorage.getItem('ps_username'))) text = scanAgeText(Date.now() - at);
+      } catch (e) { logIgnored('renderScanAge', e); }
+      const label = document.getElementById('scanAgeText');
+      if (label) label.textContent = text ? `${text} Streaming catalogues change every week.` : '';
+      box.classList.toggle('hidden', !text);
+    }
+
+    // Runs the scan the results came from: same username, and the friend only if the results
+    // were a comparison (the friend field can hold a name from an invite link or an unfinished edit).
+    function rerunLastScan() {
+      if (isScanning || !el.startButton || !el.usernameInput) return;
+      const user = localStorage.getItem('ps_username') || '';
+      if (!inviteUsername(user)) return;
+      el.usernameInput.value = user;
+      const friendField = el.friendInput ? el.friendInput.value : '';
+      const savedFriend = localStorage.getItem('ps_friend_username') || '';
+      if (el.friendInput) el.friendInput.value = isFriendMatchActive ? savedFriend : '';
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion.matches ? 'auto' : 'smooth' });
+      el.startButton.click(); // reads the fields straight away, before its first await
+      if (el.friendInput && !isFriendMatchActive) {
+        el.friendInput.value = friendField; // put back what was in the field, and don't forget a saved friend
+        try { localStorage.setItem('ps_friend_username', savedFriend); } catch (e) { logIgnored('rerunLastScan', e); }
+      }
     }
 
     // The pick comes from the visible "Streaming" tab, so filters (genre, length...) shape it.
@@ -497,6 +540,7 @@
       on('scanCompactChangeBtn', () => { expandScanPanel(); if (el.usernameInput) el.usernameInput.focus({ preventScroll: true }); });
       on('scanCompactFriendBtn', () => { expandScanPanel(); if (el.friendInput) el.friendInput.focus({ preventScroll: true }); });
       on('landingBackBtn', collapseScanPanel);
+      on('scanAgeRefreshBtn', rerunLastScan);
       { const shareBtn = document.getElementById('scanCompactShareBtn'); if (shareBtn) shareBtn.addEventListener('click', () => shareInviteLink(shareBtn)); }
       applyInviteLink();
       // Results are shown and hidden from many places (scan, restore, clear, friend removal...),
