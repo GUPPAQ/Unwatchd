@@ -425,6 +425,58 @@
       window.scrollTo({ top: 0 });
     }
 
+    // "Send to a friend": a link that opens Unwatchd with you already filled in as the friend
+    // (/?with=<you>). They add their own username and services and get the films you can both
+    // stream. Nothing of theirs is overwritten: the field is only filled in, and saved when they scan.
+    function inviteUsername(v) {
+      let u = (v || '').trim().toLowerCase();
+      const m = u.match(/letterboxd\.com\/([^/?#\s]+)/);
+      if (m) u = m[1];
+      u = u.replace(/^@/, '');
+      return /^[a-z0-9_]{1,40}$/.test(u) ? u : '';
+    }
+
+    async function shareInviteLink(btn) {
+      const user = inviteUsername(localStorage.getItem('ps_username') || (el.usernameInput && el.usernameInput.value));
+      if (!user) return;
+      const url = `${window.location.origin}/?with=${encodeURIComponent(user)}`;
+      if (isMobile && navigator.share) {
+        try { await navigator.share({ title: 'Unwatchd', text: 'What can we both stream tonight? Add your Letterboxd watchlist to mine.', url }); return; }
+        catch (e) { if (e && e.name === 'AbortError') return; logIgnored('shareInviteLink', e); }
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        if (btn) {
+          const label = btn.dataset.label || btn.textContent;
+          btn.dataset.label = label;
+          btn.textContent = 'Link copied';
+          clearTimeout(btn._resetTimer);
+          btn._resetTimer = setTimeout(() => { btn.textContent = label; }, 2000);
+        }
+      } catch (e) { logIgnored('shareInviteLink clipboard', e); }
+    }
+
+    // Opened from someone's link: fill them in as the friend and open the scan form.
+    function applyInviteLink() {
+      let params;
+      try { params = new URLSearchParams(window.location.search); } catch (e) { return; }
+      if (!params.has('with')) return;
+      const friend = inviteUsername(params.get('with'));
+      params.delete('with');
+      const rest = params.toString();
+      try { history.replaceState({}, document.title, window.location.pathname + (rest ? `?${rest}` : '') + window.location.hash); } catch (e) { logIgnored('applyInviteLink', e); }
+      if (!friend || !el.friendInput) return;
+      if (inviteUsername(localStorage.getItem('ps_username')) === friend) return; // your own link
+      el.friendInput.value = friend;
+      if (typeof syncFriendClearBtn === 'function') syncFriendClearBtn();
+      scanPanelExpanded = true; // if a saved scan loads, keep the form open (it waits behind "Back to your results")
+      const lede = document.querySelector('#scanPanel .lede');
+      if (lede) lede.textContent = `${friend} wants to know what you can both stream tonight. Add your Letterboxd username and the services you pay for.`;
+      if (!isMobile && el.usernameInput && !el.usernameInput.value) {
+        try { el.usernameInput.focus({ preventScroll: true }); } catch (e) { logIgnored('applyInviteLink focus', e); }
+      }
+    }
+
     (() => {
       const on = (id, fn) => { const node = document.getElementById(id); if (node) node.addEventListener('click', fn); };
       const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
@@ -447,6 +499,8 @@
       on('scanCompactChangeBtn', () => { expandScanPanel(); if (el.usernameInput) el.usernameInput.focus({ preventScroll: true }); });
       on('scanCompactFriendBtn', () => { expandScanPanel(); if (el.friendInput) el.friendInput.focus({ preventScroll: true }); });
       on('landingBackBtn', collapseScanPanel);
+      { const shareBtn = document.getElementById('scanCompactShareBtn'); if (shareBtn) shareBtn.addEventListener('click', () => shareInviteLink(shareBtn)); }
+      applyInviteLink();
       // Results are shown and hidden from many places (scan, restore, clear, friend removal...),
       // so follow the section itself rather than hooking each of them.
       if (el.resultsSection) {
