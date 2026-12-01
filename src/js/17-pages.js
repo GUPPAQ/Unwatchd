@@ -56,9 +56,12 @@
     // Outside links as plain text pills, then the attribution line (TMDB and JustWatch).
     // `links` is [{ label, href }] or [{ label, onclick }].
     function pageFooterHTML(links = [], extraNote = '') {
+      // Plain text links (an arrow for "opens elsewhere", a chain for Copy link): a row on wide
+      // screens, a two-column list on phones.
+      const label = (l) => `<span class="page-link-label">${escapeHTML(String(l.label).replace(' (Twitter)', ''))}</span>`;
       const items = links.filter(Boolean).map(l => l.href
-        ? `<a class="page-link" href="${l.href}" target="_blank" rel="noopener">${escapeHTML(l.label)}</a>`
-        : `<button type="button" class="page-link" onclick="${l.onclick}">${escapeHTML(l.label)}</button>`).join('');
+        ? `<a class="page-link" href="${l.href}" target="_blank" rel="noopener">${label(l)}<svg class="page-link-ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9"/></svg></a>`
+        : `<button type="button" class="page-link" onclick="${l.onclick}">${label(l)}<svg class="page-link-ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>`).join('');
       return `<footer class="page-footer">
         ${items ? `<div class="page-links">${items}</div>` : ''}
         ${extraNote}
@@ -79,9 +82,10 @@
     // "Copy link" for the footer: copies, then says so for a moment.
     function copyPageLink(btn, url) {
       try { navigator.clipboard.writeText(url); } catch (e) { logIgnored('copyPageLink', e); }
-      const old = btn.textContent;
-      btn.textContent = 'Link copied';
-      setTimeout(() => { btn.textContent = old; }, 1800);
+      const labelEl = btn.querySelector('.page-link-label') || btn;
+      const old = labelEl.textContent;
+      labelEl.textContent = 'Link copied';
+      setTimeout(() => { labelEl.textContent = old; }, 1800);
     }
 
     // Where to watch, several of your services: picking a tile points the Watch button at that service.

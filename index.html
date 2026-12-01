@@ -3435,18 +3435,15 @@
         display: none;
       }
 
-      /* The name fills the first row (wrapping if long) up to "Change"; the links go under it. */
+      /* The name has the first row to itself; Change, Send link and Compare share the second,
+       all three the same: icon and text, left-aligned. */
       #scanCompactBar > span:first-child {
-        flex: 1 1 calc(100% - 100px);
+        flex: 1 1 100%;
         min-width: 0;
         overflow-wrap: anywhere;
       }
 
-      #scanCompactChangeBtn {
-        flex: none;
-        margin-left: auto;
-      }
-
+      #scanCompactChangeBtn,
       #scanCompactShareBtn,
       #scanCompactFriendBtn {
         display: inline-flex;
@@ -3464,6 +3461,7 @@
         transition: opacity 0.12s;
       }
 
+      #scanCompactChangeBtn:active,
       #scanCompactShareBtn:active,
       #scanCompactFriendBtn:active {
         opacity: 0.6;
@@ -3487,6 +3485,17 @@
 
       #scanCompactBar .is-copied .lbl-short {
         display: none;
+      }
+    }
+
+    /* The narrowest phones: the three links without icons, so they stay on one row. */
+    @media (max-width: 359px) {
+      #scanCompactBar .ctx-ico {
+        display: none;
+      }
+
+      #scanCompactBar:not(.hidden) {
+        column-gap: 18px;
       }
     }
 
@@ -5376,29 +5385,73 @@
       gap: 8px;
     }
 
+    /* Links to the film or person elsewhere, and Copy link: text with a small icon, in a row. */
+    .page-links {
+      column-gap: 28px;
+      row-gap: 10px;
+    }
+
     .page-link {
       display: inline-flex;
       align-items: center;
-      height: 38px;
-      padding: 0 16px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
+      gap: 6px;
+      min-height: 32px;
+      padding: 0;
+      border: 0;
       background: none;
-      color: var(--muted);
-      font-size: 14px;
+      color: var(--text);
+      font-size: 15px;
       font-weight: 500;
       cursor: pointer;
-      transition: border-color 0.15s, color 0.15s, transform 0.12s ease-out;
+      transition: color 0.15s, opacity 0.12s;
+    }
+
+    .page-link-ico {
+      flex: none;
+      width: 14px;
+      height: 14px;
+      color: var(--muted);
     }
 
     .page-link:active {
-      transform: scale(0.96);
+      opacity: 0.6;
     }
 
     @media (hover: hover) and (pointer: fine) {
-      .page-link:hover {
-        border-color: var(--line-strong);
+      .page-link:hover .page-link-ico {
         color: var(--text);
+      }
+    }
+
+    /* Phones: a tidy two-column list, each link a row on a hairline, then the credits under a
+       rule of their own; the TMDB logo gets its own line above the sources. */
+    @media (max-width: 639px) {
+      .page-footer {
+        gap: 0;
+      }
+
+      .page-links {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 20px;
+        row-gap: 0;
+        margin-bottom: 28px;
+      }
+
+      .page-link {
+        justify-content: space-between;
+        min-height: 48px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .page-note {
+        margin-bottom: 20px;
+      }
+
+      .credits-logo {
+        display: block;
+        width: max-content;
+        margin: 0 0 12px;
       }
     }
 
@@ -7457,7 +7510,7 @@
         <div id="scanCompactBar" class="context hidden" aria-label="Current scan">
           <span>Watchlist <strong id="scanCompactUser"></strong></span><span class="context-dot" aria-hidden="true"></span>
           <span id="scanCompactServices" class="context-services"></span><span class="context-dot context-services" aria-hidden="true"></span>
-          <button id="scanCompactChangeBtn" type="button" class="link-btn">Change</button>
+          <button id="scanCompactChangeBtn" type="button" class="link-btn"><svg class="ctx-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></svg>Change</button>
           <span class="context-dot" aria-hidden="true"></span>
           <button id="scanCompactShareBtn" type="button" class="link-btn"><svg class="ctx-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15V4m0 0L8 8m4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg><span class="lbl-long">Send to a friend</span><span class="lbl-short">Send link</span><span class="lbl-copied" aria-live="polite">Link copied</span></button>
           <span class="context-dot" aria-hidden="true"></span>
