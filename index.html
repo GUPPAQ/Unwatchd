@@ -4230,6 +4230,25 @@
       display: none;
     }
 
+    /* The whole card opens the film; its buttons keep their own actions. */
+    .pick-card {
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .pick-card:hover {
+        border-color: var(--line-strong);
+      }
+
+      .pick-card:hover .pick-title {
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 6px;
+        text-decoration-color: var(--line-strong);
+      }
+    }
+
     .pick-title {
       margin: 0;
       font-family: var(--serif);
