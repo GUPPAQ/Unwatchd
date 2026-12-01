@@ -306,6 +306,7 @@
     if (el.startButton) {
       el.startButton.addEventListener('click', async () => {
         if (isScanning) return;
+        trackEvent('scan_press');
         const browserEl = document.getElementById('serviceBrowser');
         if (browserEl && !browserEl.classList.contains('hidden')) {
           saveBrowser();
@@ -320,10 +321,10 @@
         const isValidLetterboxdUser = (u) => /^[a-z0-9_]{1,40}$/.test(u);
         const username = normalizeLetterboxdUser(el.usernameInput ? el.usernameInput.value : ''); let friendName = normalizeLetterboxdUser(el.friendInput ? el.friendInput.value : '');
         if ((username && !isValidLetterboxdUser(username)) || (friendName && !isValidLetterboxdUser(friendName))) { if (el.formError) { el.formError.textContent = 'Letterboxd usernames only use letters, numbers and underscores.'; el.formError.classList.remove('hidden'); } return; }
-        if (selectedServiceIds.size === 0) { if (el.formError) { el.formError.textContent = 'Pick at least one streaming service first.'; el.formError.classList.remove('hidden'); } return; }
         if (!username && friendName) { if (el.formError) { el.formError.textContent = 'Enter your own username too, to compare with a friend.'; el.formError.classList.remove('hidden'); } return; }
         if (!username) { if (el.formError) { el.formError.textContent = 'Enter your Letterboxd username.'; el.formError.classList.remove('hidden'); } return; }
         if (username === friendName) { if (el.formError) { el.formError.textContent = 'That\'s your own username. Enter a friend\'s to compare.'; el.formError.classList.remove('hidden'); } return; }
+        trackEvent('scan_start');
         const myScanSessionId = ++activeScanSessionId; scanPanelExpanded = false; tonightPickKey = null;
         isScanning = true; cancelRequested = false; if (el.startButton) el.startButton.disabled = true; if (el.usernameInput) el.usernameInput.disabled = true; if (el.friendInput) el.friendInput.disabled = true; if (el.clearSyncBtn) el.clearSyncBtn.classList.add('hidden'); if (el.removeFriendBtn) el.removeFriendBtn.classList.add('hidden'); { const pill = document.getElementById('servicePill'); if (pill) pill.disabled = true; } if (el.startButton) el.startButton.innerHTML = '<span class="animate-pulse">Scanning...</span>';
         const previousScan = scannedMovies.slice(); homeFilterNewOnly = false; // compared with the new scan, for "New" markers
@@ -469,11 +470,17 @@
             resetUI();
             setScanNotice(incompleteNotes);
             syncWatchlistImdbRatings(scannedMovies);
+            trackEvent('scan_done');
           }, 600);
         } catch (err) {
           if (myScanSessionId !== activeScanSessionId || cancelRequested) return;
           if (el.progressSection) el.progressSection.classList.add('hidden');
           let msg = err.message || '';
+          trackEvent(msg.startsWith('USER_NOT_FOUND:') ? 'fail_not_found'
+            : msg.startsWith('PROXY_FAILURE:') ? 'fail_reach'
+            : msg.startsWith('WATCHLIST_EMPTY:') ? 'fail_empty'
+            : msg.startsWith('PARSE_FAILURE:') ? 'fail_parse'
+            : /in common/.test(msg) ? 'fail_no_common' : 'fail_other');
           if (msg.startsWith('USER_NOT_FOUND:')) {
             const u = msg.split(':')[1];
             msg = `Couldn't find a Letterboxd profile called ${u}. Check the spelling.`;

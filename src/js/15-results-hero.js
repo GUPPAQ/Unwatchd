@@ -138,9 +138,10 @@
       const text = document.getElementById('newSinceText');
       const btn = document.getElementById('newSinceBtn');
       if (text) {
+        const where = selectedServiceIds.size === 0 ? `on streaming in ${REGION_META[currentRegion]?.name || currentRegion}` : 'on your services';
         text.textContent = homeFilterNewOnly
-          ? (count === 1 ? 'Showing the film that arrived on your services since your last check.' : `Showing the ${count} films that arrived on your services since your last check.`)
-          : `${filmsCount(count)} arrived on your services since your last check.`;
+          ? (count === 1 ? `Showing the film that arrived ${where} since your last check.` : `Showing the ${count} films that arrived ${where} since your last check.`)
+          : `${filmsCount(count)} arrived ${where} since your last check.`;
       }
       if (btn) btn.textContent = homeFilterNewOnly ? 'Show all' : (count === 1 ? 'Show it' : 'Show them');
       box.classList.toggle('hidden', !count);
@@ -656,6 +657,7 @@
       on('newSinceBtn', toggleNewOnly);
       { const shareBtn = document.getElementById('scanCompactShareBtn'); if (shareBtn) shareBtn.addEventListener('click', () => shareInviteLink(shareBtn)); }
       applyInviteLink();
+      try { if (location.pathname === '/' && !location.hash && !sessionStorage.getItem('ps_visit_counted')) { sessionStorage.setItem('ps_visit_counted', '1'); trackEvent('visit'); } } catch (e) { logIgnored('visit count', e); }
       // Results are shown and hidden from many places (scan, restore, clear, friend removal...),
       // so follow the section itself rather than hooking each of them.
       if (el.resultsSection) {
