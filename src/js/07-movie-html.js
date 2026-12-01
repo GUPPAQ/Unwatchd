@@ -589,7 +589,9 @@
       const rbList = [...rbMap.values()].map(v => v.p);
       const moreBtns = [
         rbList.length ? `<button type="button" class="wp-more-btn" onclick="openRentBuyPopup(${movieObj.id})">${stack(rbList)}<span class="wp-text"><span class="wp-name">Rent or buy</span><span class="wp-sub">${rbList.length} ${rbList.length === 1 ? 'service' : 'services'}</span></span>${chevron}</button>` : '',
-        otherFlatrate.length ? `<button type="button" class="wp-more-btn" onclick="openExtraStreamingPopup(${movieObj.id})">${stack(otherFlatrate)}<span class="wp-text"><span class="wp-name">Other services</span><span class="wp-sub">${otherFlatrate.length} ${otherFlatrate.length === 1 ? 'service' : 'services'}</span></span>${chevron}</button>` : ''
+        otherFlatrate.length ? `<button type="button" class="wp-more-btn" onclick="openExtraStreamingPopup(${movieObj.id})">${stack(otherFlatrate)}<span class="wp-text"><span class="wp-name">Other services</span><span class="wp-sub">${otherFlatrate.length} ${otherFlatrate.length === 1 ? 'service' : 'services'}</span></span>${chevron}</button>` : '',
+        // No services picked: the card above shows everything in the region; this row says so.
+        noServices ? `<button type="button" class="wp-more-btn" onclick="chooseServicesFromFilm()"><span class="wp-stack"><span class="wp-choose-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg></span></span><span class="wp-text"><span class="wp-name">Choose your services</span><span class="wp-sub">Showing everything in ${escapeHTML(regionName)} until you do</span></span>${chevron}</button>` : ''
       ].join('');
 
       // The VPN switch sits in the section heading; re-renders refresh it there.
@@ -597,11 +599,7 @@
       const headSlot = typeof document !== 'undefined' ? document.getElementById('wnHeadToggle') : null;
       if (headSlot) headSlot.innerHTML = vpnToggleBtnHtml;
 
-      const chooseHint = noServices
-        ? `<p class="wp-hint">You haven't picked your services, so this is everything in ${escapeHTML(regionName)}. <button type="button" class="link-btn" onclick="chooseServicesFromFilm()">Choose your services</button></p>`
-        : '';
-
-      return `<div class="wp-main">${streamingHtml}</div>${moreBtns ? `<div class="wp-more">${moreBtns}</div>` : ''}${chooseHint}`;
+      return `<div class="wp-main">${streamingHtml}</div>${moreBtns ? `<div class="wp-more">${moreBtns}</div>` : ''}`;
     }    function isMovieVpnActive(movieObj, details) {
       if (!vpnModeEnabled || !movieObj) return false;
       if (typeof movieObj._hasVpnActive === 'boolean') return movieObj._hasVpnActive;
