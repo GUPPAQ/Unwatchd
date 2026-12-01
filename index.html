@@ -846,7 +846,7 @@
       margin-top: 40px;
       margin-bottom: calc(22px + 1.5rem);
       position: sticky;
-      top: 0;
+      top: env(safe-area-inset-top, 0px);
       z-index: 50;
       background: transparent !important;
       border: none !important;
@@ -3661,6 +3661,20 @@
       color: var(--text) !important;
     }
 
+    /* iPhones: the page runs under the status bar (viewport-fit=cover), so a strip in the page's
+       own black sits there, and nothing scrolls visibly behind the clock or the Dynamic Island.
+       It's 0 tall on screens without one. Sticky bars stick just under it. */
+    .status-scrim {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 590;
+      height: env(safe-area-inset-top, 0px);
+      background: var(--bg);
+      pointer-events: none;
+    }
+
     /* Search is a real field in the top bar; suggestions drop down under it. */
     .search-field {
       position: relative;
@@ -3756,6 +3770,49 @@
       padding: 6px;
     }
 
+    /* Phones: the logo, the region and a full search field don't fit on one line without
+       squeezing all three. Search is a round icon there; tapping it (the invisible input fills the
+       circle, so it's a real tap on the field and the keyboard opens) widens it across the top bar
+       over the logo. It folds back when you leave it empty. */
+    @media (max-width: 639px) {
+      .search-field {
+        width: 44px;
+        height: 44px;
+        margin-right: 4px;
+        padding: 0;
+        justify-content: center;
+        color: var(--text);
+      }
+
+      .search-field > svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .search-field:not(:focus-within):not(:has(input:not(:placeholder-shown))) input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+      }
+
+      .search-field:focus-within,
+      .search-field:has(input:not(:placeholder-shown)) {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        z-index: 5;
+        width: auto;
+        margin: 0;
+        padding: 0 6px 0 16px;
+        justify-content: flex-start;
+        transform: translateY(-50%);
+      }
+    }
+
     .search-row {
       width: 100%;
       display: flex;
@@ -3831,35 +3888,16 @@
       line-height: 1.5;
     }
 
-    /* Phones: a compact pill; tapping in widens it over the whole top bar. */
+    /* Phones: search is a round icon (see the search-field rules above); suggestions drop down
+       under the top bar, full width. */
     @media (max-width: 639px) {
-      .topbar-actions {
-        flex: 1;
-        min-width: 0;
-        justify-content: flex-end;
-      }
-
-      .search-field {
-        width: auto;
-        flex: 1;
-        min-width: 0;
-        height: 40px;
-        margin: 0 6px 0 4px;
-        padding: 0 4px 0 12px;
-        gap: 8px;
-      }
-
       .search-field input {
         font-size: 16px;
       }
 
-      .search-field:focus-within {
-        position: absolute;
-        left: 0;
-        right: 0;
-        top: 16px;
+      .search-field:focus-within,
+      .search-field:has(input:not(:placeholder-shown)) {
         z-index: 60;
-        margin: 0;
       }
 
       .search-field .search-dropdown {
@@ -7404,6 +7442,7 @@
 </head>
 
 <body>
+  <div class="status-scrim" aria-hidden="true"></div>
   <div class="app-shell">
     <header class="topbar">
       <a href="/" class="brand" aria-label="Unwatchd home"><img src="/icons/icon-512-transparent.png" alt="" width="26" height="26">Unwatchd</a>
