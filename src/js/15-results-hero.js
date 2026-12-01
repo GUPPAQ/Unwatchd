@@ -641,7 +641,14 @@
       on('tonightPickAnother', showAnotherTonightPick);
       on('tonightPickAnotherInline', showAnotherTonightPick);
       on('tonightPickTrailer', playTonightPickTrailer);
-      on('tonightPickArt', () => { if (currentTonightPick) openMoviePage(currentTonightPick, true); });
+      // The whole card opens the film (the still, the title, the details), except its own buttons
+      // and links, which do their own thing. Selecting text doesn't count as a tap.
+      document.querySelector('#tonightPick .pick-card')?.addEventListener('click', (e) => {
+        const control = e.target.closest('a, button');
+        if (control && control.id !== 'tonightPickArt') return;
+        if (String(window.getSelection ? window.getSelection() : '').length) return;
+        if (currentTonightPick) openMoviePage(currentTonightPick, true);
+      });
       on('scanCompactChangeBtn', () => { expandScanPanel(); if (el.usernameInput) el.usernameInput.focus({ preventScroll: true }); });
       on('scanCompactFriendBtn', () => { expandScanPanel(); if (el.friendInput) el.friendInput.focus({ preventScroll: true }); });
       on('landingBackBtn', collapseScanPanel);
