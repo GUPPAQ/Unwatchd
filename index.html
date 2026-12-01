@@ -4893,16 +4893,22 @@
       height: 12px;
     }
 
-    /* Film page "Where to watch" when no services are picked yet. */
-    .wp-hint {
-      margin: 14px 2px 0;
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.5;
+    /* Film page "Where to watch", no services picked yet: the icon for the "Choose your services"
+       row, in the slot the logo stacks use. */
+    .wp-choose-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
     }
 
-    .wp-hint .link-btn {
-      white-space: nowrap;
+    .wp-choose-icon svg {
+      width: 14px;
+      height: 14px;
     }
 
     @media (max-width: 639px) {
