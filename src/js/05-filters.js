@@ -52,6 +52,36 @@
       });
     }
 
+    // A dropdown opens downwards, unless there isn't room for it there (the bottom of the screen,
+    // or of the filter sheet it sits in) and there's more room above: then it opens upwards. If it
+    // doesn't fit either way, it gets the bigger side and scrolls.
+    function placeCustomFilterPopover(btn, pop) {
+      pop.classList.remove('opens-up');
+      pop.style.maxHeight = '';
+      const vv = window.visualViewport;
+      let top = vv ? vv.offsetTop : 0;
+      let bottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+      for (let n = pop.parentElement; n && n !== document.body; n = n.parentElement) {
+        if (/(auto|scroll|hidden|clip)/.test(getComputedStyle(n).overflowY)) {
+          const r = n.getBoundingClientRect();
+          top = Math.max(top, r.top);
+          bottom = Math.min(bottom, r.bottom);
+        }
+      }
+      const b = btn.getBoundingClientRect();
+      const room = 6 + 8; // the gap to the button, and a little air from the edge
+      const below = bottom - b.bottom - room;
+      const above = b.top - top - room;
+      const height = pop.getBoundingClientRect().height;
+      if (height <= below) return;
+      if (above > below) {
+        pop.classList.add('opens-up');
+        if (height > above) pop.style.maxHeight = `${Math.max(120, Math.floor(above))}px`;
+      } else {
+        pop.style.maxHeight = `${Math.max(120, Math.floor(below))}px`;
+      }
+    }
+
     function toggleCustomFilterMenu(btn, popoverId) {
       const popover = document.getElementById(popoverId);
       if (!popover) return;
@@ -63,6 +93,7 @@
         btn.setAttribute('aria-expanded', 'true');
         const container = btn.closest('.custom-filter-dropdown-container');
         if (container) container.classList.add('is-active-container');
+        try { placeCustomFilterPopover(btn, popover); } catch (e) { logIgnored('placeCustomFilterPopover', e); }
       }
     }
 
