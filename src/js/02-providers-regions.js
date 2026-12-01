@@ -596,6 +596,32 @@
         : offers.find(o => o.type === 'FLATRATE' || o.type === 'FREE' || o.type === 'ADS');
       return (preferred || offers[0]).url;
     }
+    // Lowest rent and buy price JustWatch lists for a service ({ rent, buy }, each { price,
+    // currency } or null). Only reads what getJustWatchLink() already fetched.
+    function getJustWatchPrices(movieObj, country, providerName) {
+      const none = { rent: null, buy: null };
+      if (!movieObj || !movieObj.id || !country) return none;
+      const entry = justWatchLinks.get(`${movieObj.mediaType === 'tv' ? 'tv' : 'movie'}_${movieObj.id}_${country}`);
+      if (!entry || entry.status !== 'done') return none;
+      const want = justWatchNameKey(providerName);
+      const pick = (type) => {
+        const o = entry.offers.find(x => x.type === type && typeof x.price === 'number' && x.currency && (justWatchNameKey(x.name) === want || justWatchNameKey(x.key) === want));
+        return o ? { price: o.price, currency: o.currency } : null;
+      };
+      return { rent: pick('RENT'), buy: pick('BUY') };
+    }
+
+    // "39 kr", "$3.99", "€3.99", written the way the country writes its own currency.
+    function formatPrice(p, country) {
+      if (!p) return '';
+      try {
+        return new Intl.NumberFormat(`en-${country}`, { style: 'currency', currency: p.currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: p.price % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(p.price);
+      } catch (e) {
+        logIgnored('formatPrice', e);
+        return `${p.price} ${p.currency}`;
+      }
+    }
+
     function requestJustWatchLinks(movieObj, country) {
       const type = movieObj.mediaType === 'tv' ? 'tv' : 'movie';
       const key = `${type}_${movieObj.id}_${country}`;
