@@ -3414,77 +3414,66 @@
       display: inline;
     }
 
-    /* On phones the service chips below already name the services. The bar becomes two rows:
-       whose watchlist with "Change" at the end, then the two friend actions as equal pills. */
+    /* On phones the service chips below already name the services. The bar is two quiet rows:
+       whose watchlist with "Change" at the end, then "Send link" and "Compare" as icon-and-text
+       links (no pill outlines: on their own they read heavier than what they do). */
     @media (max-width: 639px) {
       .context-services {
         display: none;
       }
 
       #scanCompactBar:not(.hidden) {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
+        display: flex;
+        flex-wrap: wrap;
         align-items: center;
-        gap: 14px 10px;
-        padding: 4px 0 26px;
+        column-gap: 22px;
+        row-gap: 12px;
+        padding: 4px 0 24px;
       }
 
       #scanCompactBar > .context-dot {
         display: none;
       }
 
-      /* Names get the whole first row (wrapping if long), with room kept for "Change" at its end. */
+      /* The name fills the first row (wrapping if long) up to "Change"; the links go under it. */
       #scanCompactBar > span:first-child {
-        grid-column: 1 / -1;
-        grid-row: 1;
+        flex: 1 1 calc(100% - 100px);
         min-width: 0;
-        padding-right: 80px;
         overflow-wrap: anywhere;
       }
 
       #scanCompactChangeBtn {
-        grid-column: 2;
-        grid-row: 1;
-        align-self: start;
-        justify-self: end;
+        flex: none;
+        margin-left: auto;
       }
 
       #scanCompactShareBtn,
       #scanCompactFriendBtn {
         display: inline-flex;
         align-items: center;
-        justify-content: center;
-        gap: 8px;
-        width: 100%;
-        min-width: 0;
-        height: 44px;
-        padding: 0 12px;
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.08);
+        gap: 7px;
+        min-height: 32px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--text);
         font-size: 15px;
         font-weight: 500;
         text-decoration: none;
         white-space: nowrap;
-        transition: transform 0.12s var(--ease-out), background-color 0.15s;
+        transition: opacity 0.12s;
       }
 
       #scanCompactShareBtn:active,
       #scanCompactFriendBtn:active {
-        opacity: 1;
-        transform: scale(0.97);
-        background: rgba(255, 255, 255, 0.14);
-      }
-
-      #scanCompactBar:has(#scanCompactFriendBtn.hidden) #scanCompactShareBtn {
-        grid-column: 1 / -1;
+        opacity: 0.6;
       }
 
       #scanCompactBar .ctx-ico {
         display: block;
         flex: none;
-        width: 18px;
-        height: 18px;
+        width: 17px;
+        height: 17px;
         color: var(--muted);
       }
 
@@ -4079,20 +4068,46 @@
       height: 16px;
     }
 
-    /* "Another pick" has two homes: beside Trailer on computer screens wide enough for all three
-       buttons on one line, up by the heading anywhere the buttons would wrap or stack. */
-    .pick-another-inline {
+    /* "Another pick" has two homes: beside Watch and Trailer whenever all three fit on one line,
+       up by the heading otherwise (fitAnotherPick() in 15-results-hero.js measures it). Up there
+       it's a quiet icon-and-text link, not an outlined pill on its own. */
+    .pick-head .pick-another {
       display: none;
     }
 
-    @media (min-width: 1440px) {
-      .pick-head .pick-another {
-        display: none;
-      }
+    .pick.another-up .pick-another-inline {
+      display: none;
+    }
 
-      .pick-another-inline[class] {
-        display: inline-flex;
-      }
+    .pick.another-up .pick-head .pick-another[class] {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: auto;
+      min-height: 32px;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 500;
+      transition: opacity 0.12s;
+    }
+
+    .pick.another-up .pick-head .pick-another[class]:active {
+      transform: none;
+      opacity: 0.6;
+    }
+
+    .pick.another-up .pick-head .pick-another svg {
+      color: var(--muted);
+    }
+
+    /* While measuring, every button keeps its natural width. */
+    .pick-actions.is-measuring > * {
+      flex: 0 0 auto !important;
     }
 
     .pick-card {
@@ -4414,6 +4429,11 @@
 
       .pick-actions .btn-quiet {
         flex: 1;
+      }
+
+      /* All three fit on one line (measured): keep them on it. */
+      .pick:not(.another-up) .pick-actions > * {
+        flex: 1 1 auto;
       }
     }
 

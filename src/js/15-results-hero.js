@@ -183,6 +183,39 @@
 
     // The pick comes from the visible "Streaming" tab, so filters (genre, length...) shape it.
     // It stays put while it's still in that list, and only changes on "Another pick".
+    // "Another pick" sits beside Watch and Trailer when all three fit on one line at their natural
+    // widths; otherwise it moves up by the heading (.another-up). Re-checked on every render, since
+    // the Watch label changes with the service, and whenever the card changes width.
+    function fitAnotherPick() {
+      const section = document.getElementById('tonightPick');
+      const actions = section && section.querySelector('.pick-actions');
+      if (!section || !actions || section.classList.contains('hidden')) return;
+      section.classList.remove('another-up');
+      actions.classList.add('is-measuring');
+      const shown = [...actions.children].filter(b => b.offsetParent !== null);
+      const gap = parseFloat(getComputedStyle(actions).columnGap) || 0;
+      const needed = shown.reduce((sum, b) => sum + b.getBoundingClientRect().width, 0) + gap * Math.max(0, shown.length - 1);
+      actions.classList.remove('is-measuring');
+      section.classList.toggle('another-up', needed > actions.clientWidth + 0.5);
+    }
+
+    if (typeof ResizeObserver !== 'undefined') {
+      let fitQueued = false;
+      const fitObserver = new ResizeObserver(() => {
+        if (fitQueued) return;
+        fitQueued = true;
+        requestAnimationFrame(() => { fitQueued = false; fitAnotherPick(); });
+      });
+      document.addEventListener('DOMContentLoaded', () => {
+        const actions = document.querySelector('#tonightPick .pick-actions');
+        if (actions) fitObserver.observe(actions);
+      });
+      const actionsNow = document.querySelector('#tonightPick .pick-actions');
+      if (actionsNow) fitObserver.observe(actionsNow);
+    }
+    // Button widths change once the web font arrives.
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitAnotherPick()).catch(e => logIgnored('fitAnotherPick fonts', e));
+
     function renderTonightPick() {
       const card = document.getElementById('tonightPick');
       if (!card) return;
@@ -199,6 +232,7 @@
       }
       fillTonightPick(pick, pool.length);
       card.classList.remove('hidden');
+      fitAnotherPick();
     }
 
     // One TMDB request per pick: the film's own title logo (the artwork streaming apps show), its
