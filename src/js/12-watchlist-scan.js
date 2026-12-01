@@ -35,11 +35,19 @@
       // There is no RSS step: Letterboxd has no public watchlist feed (the URL is behind a
       // Cloudflare challenge), so trying it only made every scan fail through all proxies first.
       const htmlTarget = `https://letterboxd.com/${targetUser}/watchlist/page/1/`;
-      const page1Html = await fetchLetterboxdPage(htmlTarget, (txt) => {
+      const isPage1 = (txt) => {
         if (!txt) return false;
         if (txt.includes('Page not found') || txt.includes('404 Not Found')) return true; // Let downstream handle user not found
         return isGenuineWatchlistPage(txt, targetUser);
-      }, 6000);
+      };
+      let page1Html = await fetchLetterboxdPage(htmlTarget, isPage1, 6000);
+      // One more try before giving up: Letterboxd sometimes refuses or stalls a single request
+      // (a block, a slow cold start), and a second attempt a moment later usually gets through.
+      if (!page1Html) {
+        if (el.progressLabel) el.progressLabel.textContent = `${labelPrefix} (trying again)…`;
+        await new Promise(r => setTimeout(r, 1500));
+        page1Html = await fetchLetterboxdPage(htmlTarget, isPage1, 10000);
+      }
 
       if (!page1Html) { throw new Error(`PROXY_FAILURE:${targetUser}`); }
       if (page1Html === LETTERBOXD_NOT_FOUND || page1Html.includes('Page not found') || page1Html.includes('404 Not Found')) {
