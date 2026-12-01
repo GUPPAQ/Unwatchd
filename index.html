@@ -3642,14 +3642,7 @@
 
     .cast-bar.is-stuck[class]::before,
     .person-bar.is-stuck[class]::before {
-      top: calc(-72px - env(safe-area-inset-top, 0px));
-    }
-
-    @media (max-width: 639px) {
-      .cast-bar.is-stuck[class]::before,
-      .person-bar.is-stuck[class]::before {
-        top: calc(-64px - env(safe-area-inset-top, 0px));
-      }
+      top: calc(-1 * env(safe-area-inset-top, 0px));
     }
 
     /* Search is a real field in the top bar; suggestions drop down under it. */
@@ -5624,19 +5617,6 @@
       flex-shrink: 0;
     }
 
-    /* The tab bars stick just under the back and close buttons, not behind them. */
-    .cast-bar[class],
-    .person-bar[class] {
-      top: 64px;
-    }
-
-    @media (min-width: 640px) {
-      .cast-bar[class],
-      .person-bar[class] {
-        top: 72px;
-      }
-    }
-
     .cast-hero {
       position: relative;
       padding: 132px 0 8px;
@@ -6945,7 +6925,6 @@
        below the bar. */
     .cast-bar[class],
     .person-bar[class] {
-      top: calc(72px + env(safe-area-inset-top, 0px));
       border-bottom: 0;
     }
 
@@ -6979,13 +6958,6 @@
       height: 1px;
       background: var(--line);
       pointer-events: none;
-    }
-
-    @media (max-width: 639px) {
-      .cast-bar[class],
-      .person-bar[class] {
-        top: calc(64px + env(safe-area-inset-top, 0px));
-      }
     }
 
     /* ── Rails show whole cards ──
@@ -7381,7 +7353,7 @@
        room for the two round buttons only where the page edge would run into them. */
     .cast-bar[class],
     .person-bar[class] {
-      top: 0;
+      top: env(safe-area-inset-top, 0px); /* under the iPhone status bar, level with the round buttons */
       min-height: 72px;
       align-items: center;
       padding-top: 0;
