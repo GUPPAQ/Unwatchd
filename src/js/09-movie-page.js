@@ -310,6 +310,16 @@
       leaveFilmPath();
     }
 
+    // "Choose your services" on a film page (shown when none are picked): back to the start page
+    // with the service picker open.
+    function chooseServicesFromFilm() {
+      goHomeFromPage();
+      if (scannedMovies.length && !scanPanelExpanded && typeof expandScanPanel === 'function') expandScanPanel();
+      window.scrollTo({ top: 0 });
+      const pill = document.getElementById('servicePill');
+      if (pill && pill.getAttribute('aria-expanded') !== 'true') pill.click();
+    }
+
     function closeMoviePage() {
       clearQuickSearchInput();
       if (window.location.hash) {
