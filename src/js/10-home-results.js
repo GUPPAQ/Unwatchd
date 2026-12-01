@@ -138,7 +138,10 @@
     }
 
     // Shared by the home filters and the actor page filters.
+    // With no services picked (possible once results exist: you can untick them all on the start
+    // page), every streaming service counts, like the film page does, instead of none.
     function buildSubscribedMatcher() {
+      if (selectedServiceIds.size === 0) return (p) => !!p;
       const selectedNames = new Set(
         currentProviders
           .filter(cp => selectedServiceIds.has(cp.id))
@@ -154,7 +157,7 @@
     }
 
   function findVpnMatch(m, isSubscribedScan = buildSubscribedMatcher()) {
-      if (!vpnModeEnabled || !m.allProviders) return null;
+      if (!vpnModeEnabled || !m.allProviders || selectedServiceIds.size === 0) return null; // VPN looks for your services abroad
       const localData = m.allProviders[currentRegion] || m.regionData;
       const localFlatrate = localData?.flatrate || [];
       const hasLocal = localFlatrate.some(isSubscribedScan);
@@ -188,18 +191,7 @@
       const query = el.filterSearch ? el.filterSearch.value.toLowerCase() : '';
       const sort = homeFilterSort || 'year_desc';
 
-      const selectedNamesFilterSet = new Set(
-        currentProviders
-          .filter(cp => selectedServiceIds.has(cp.id))
-          .map(cp => cleanNormalize(cp.name))
-      );
-      const isSubscribedScan = (p) => {
-        if (!p) return false;
-        if (p.provider_id && selectedServiceIds.has(p.provider_id)) return true;
-        if (p.id && selectedServiceIds.has(p.id)) return true;
-        const norm = cleanNormalize(p.provider_name || p.name || '');
-        return norm ? selectedNamesFilterSet.has(norm) : false;
-      };
+      const isSubscribedScan = buildSubscribedMatcher();
 
       const getMovieVpnMatch = (m) => findVpnMatch(m, isSubscribedScan);
 

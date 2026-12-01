@@ -44,7 +44,13 @@
         .join(' · ');
 
       const whose = isFriendMatchActive ? `the ${filmsCount(total)} you both want to see` : `your ${filmsCount(total)}`;
-      if (streaming > 0) {
+      const noServices = selectedServiceIds.size === 0;
+      const hereName = REGION_META[currentRegion]?.name || currentRegion;
+      if (noServices) {
+        headline.innerHTML = streaming > 0
+          ? `<em>${streaming.toLocaleString()}</em> of ${whose} ${streaming === 1 ? 'is' : 'are'} streaming in ${escapeHTML(hereName)} tonight.`
+          : `None of ${whose} are streaming in ${escapeHTML(hereName)} tonight.`;
+      } else if (streaming > 0) {
         headline.innerHTML = `<em>${streaming.toLocaleString()}</em> of ${whose} ${streaming === 1 ? 'is' : 'are'} yours to watch tonight.`;
       } else {
         headline.textContent = `None of ${whose} are on your services tonight.`;
@@ -63,7 +69,12 @@
         if (rentbuy > 0) parts.push(`${filmsCount(rentbuy)} can be rented or bought.`);
         if (other > 0) parts.push(`${filmsCount(other)} ${other === 1 ? 'is' : 'are'} on services you don't have.`);
       }
-      subline.textContent = parts.join(' ');
+      if (noServices) {
+        const rb = all.rentbuy.length;
+        subline.innerHTML = `${rb > 0 ? `${escapeHTML(`${filmsCount(rb)} can be rented or bought.`)} ` : ''}You haven't picked your services, so this counts every service. <button type="button" class="link-btn" onclick="chooseServicesFromResults()">Choose your services</button>`;
+      } else {
+        subline.textContent = parts.join(' ');
+      }
       renderScanAge();
       renderNewSince();
 
@@ -141,6 +152,15 @@
       currentPage = 1;
       if (homeFilterNewOnly && activeTab !== 'stream') setHomeTab('stream');
       applyFiltersAndRender();
+    }
+
+    // "Choose your services" in the results line when none are picked: open the start page's
+    // form (results wait behind "Back to your results") with the service picker open.
+    function chooseServicesFromResults() {
+      if (!scanPanelExpanded) expandScanPanel();
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion.matches ? 'auto' : 'smooth' });
+      const pill = document.getElementById('servicePill');
+      if (pill && pill.getAttribute('aria-expanded') !== 'true') pill.click();
     }
 
     // Runs the scan the results came from: same username, and the friend only if the results
@@ -282,7 +302,7 @@
           const name = others.length ? `${serviceName} and ${others.length === 1 ? others[0] : `${others.length} more`}` : serviceName;
           const status = viaVpn
             ? `<span class="pick-where-status is-vpn">Needs a VPN set to ${escapeHTML(REGION_META[region]?.name || region)}</span>`
-            : `<span class="pick-where-status">Included with your subscription</span>`;
+            : `<span class="pick-where-status">${selectedServiceIds.size === 0 ? `Streaming in ${escapeHTML(REGION_META[currentRegion]?.name || currentRegion)}` : 'Included with your subscription'}</span>`;
           where.innerHTML = `<span class="pick-where-logo">${logoUrl ? `<img src="${escapeHTML(logoUrl)}" alt="">` : ''}</span><span class="pick-where-text"><span class="pick-where-name">On ${escapeHTML(name)}</span>${status}</span>`;
         }
       }
@@ -418,6 +438,8 @@
       const userEl = document.getElementById('scanCompactUser');
       if (userEl) userEl.textContent = friend ? `${user} and ${friend}` : user;
 
+      const compactBar = document.getElementById('scanCompactBar');
+      if (compactBar) compactBar.classList.toggle('no-services', selectedServiceIds.size === 0);
       const servicesEl = document.getElementById('scanCompactServices');
       if (servicesEl) {
         const selected = getSelectedProviderList();
