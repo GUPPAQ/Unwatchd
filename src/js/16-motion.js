@@ -174,3 +174,27 @@
 
     // iOS Safari only applies :active (our press feedback) when a touch listener exists.
     document.addEventListener('touchstart', () => {}, { passive: true });
+
+    // Bars that stick to the top of the screen (the results tabs and filters, the cast and person
+    // tab bars) get .is-stuck while they're stuck, so on iPhones their background can reach up over
+    // the status bar and the Dynamic Island (see the CSS by .results-controls-card::before).
+    // Listens to every scroll (capture: the film, person and cast pages scroll inside their own
+    // fixed layers, not the window), at most once a frame.
+    function watchStuckBars() {
+      const sel = '.results-controls-card, .cast-bar, .person-bar';
+      let queued = false;
+      const check = () => {
+        queued = false;
+        document.querySelectorAll(sel).forEach(bar => {
+          if (!bar.offsetParent) { bar.classList.remove('is-stuck'); return; }
+          const top = parseFloat(getComputedStyle(bar).top);
+          if (!isFinite(top)) return;
+          bar.classList.toggle('is-stuck', Math.abs(bar.getBoundingClientRect().top - top) < 1);
+        });
+      };
+      const queue = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
+      document.addEventListener('scroll', queue, { capture: true, passive: true });
+      window.addEventListener('resize', queue, { passive: true });
+      queue();
+    }
+    watchStuckBars();

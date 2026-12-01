@@ -3420,69 +3420,27 @@
       display: inline;
     }
 
-    /* On phones the service chips below already name the services. The bar is two quiet rows:
-       whose watchlist with "Change" at the end, then "Send link" and "Compare" as icon-and-text
-       links (no pill outlines: on their own they read heavier than what they do). */
+    /* Phones: one quiet row, "gp12 · Change · Send link · Compare", the same text links as on
+       wider screens with the short labels. The service logos are left out (the chips below the
+       headline name the services), and so is the word "Watchlist". A long pair of names wraps,
+       and the links follow on the next line. */
     @media (max-width: 639px) {
       .context-services {
         display: none;
       }
 
       #scanCompactBar:not(.hidden) {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        column-gap: 22px;
-        row-gap: 6px;
+        gap: 6px 12px;
         padding: 4px 0 24px;
       }
 
-      #scanCompactBar > .context-dot {
+      #scanCompactBar .ctx-label {
         display: none;
       }
 
-      /* The name has the first row to itself; Change, Send link and Compare share the second,
-       all three the same: icon and text, left-aligned. */
-      #scanCompactBar > span:first-child {
-        flex: 1 1 100%;
-        min-width: 0;
-        font-size: 15px;
-        overflow-wrap: anywhere;
-      }
-
-      #scanCompactChangeBtn,
-      #scanCompactShareBtn,
-      #scanCompactFriendBtn {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        min-height: 32px;
-        padding: 0;
-        border: 0;
-        background: none;
-        color: var(--text);
-        font-size: 15px;
-        font-weight: 500;
-        text-decoration: none;
-        white-space: nowrap;
-        transition: opacity 0.12s;
-      }
-
-      #scanCompactChangeBtn:active,
-      #scanCompactShareBtn:active,
-      #scanCompactFriendBtn:active {
-        opacity: 0.6;
-      }
-
-      #scanCompactBar .ctx-ico {
-        display: block;
-        flex: none;
-        width: 17px;
-        height: 17px;
-        color: var(--muted);
-      }
-
-      #scanCompactBar .lbl-long {
+      #scanCompactBar .ctx-ico,
+      #scanCompactBar .lbl-long,
+      #scanCompactBar .is-copied .lbl-short {
         display: none;
       }
 
@@ -3490,21 +3448,22 @@
         display: inline;
       }
 
-      #scanCompactBar .is-copied .lbl-short {
-        display: none;
+      #scanCompactBar:not(.hidden) > span:first-child {
+        color: var(--text);
       }
     }
 
-    /* The narrowest phones: the three links without icons, so they stay on one row. */
+    /* The narrowest phones: no dots between (the links are underlined anyway), so the row fits. */
     @media (max-width: 359px) {
-      #scanCompactBar .ctx-ico {
+      #scanCompactBar > .context-dot {
         display: none;
       }
 
       #scanCompactBar:not(.hidden) {
-        column-gap: 18px;
+        column-gap: 16px;
       }
     }
+
 
     /* ── Motion and response (see src/js/16-motion.js) ──
        Feedback on press, not release; no grey tap flash; no double-tap zoom delay. */
@@ -3661,18 +3620,36 @@
       color: var(--text) !important;
     }
 
-    /* iPhones: the page runs under the status bar (viewport-fit=cover), so a strip in the page's
-       own black sits there, and nothing scrolls visibly behind the clock or the Dynamic Island.
-       It's 0 tall on screens without one. Sticky bars stick just under it. */
-    .status-scrim {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 590;
-      height: env(safe-area-inset-top, 0px);
+    /* iPhones: the page runs under the status bar (viewport-fit=cover). A bar that sticks to the
+       top (the results tabs and filters, the cast and person tab bars) carries its own background
+       up over the status bar and the Dynamic Island while it's stuck (.is-stuck, set by
+       watchStuckBars() in 16-motion.js), the way an app's header does, so nothing scrolls visibly
+       behind the clock or the island. Not stuck, it leaves the page above it alone. */
+    .results-controls-card::before {
+      content: "";
+      position: absolute;
+      left: calc(var(--pad) * -1);
+      right: calc(var(--pad) * -1);
+      bottom: 100%;
+      height: 0;
       background: var(--bg);
       pointer-events: none;
+    }
+
+    .results-controls-card.is-stuck::before {
+      height: env(safe-area-inset-top, 0px);
+    }
+
+    .cast-bar.is-stuck[class]::before,
+    .person-bar.is-stuck[class]::before {
+      top: calc(-72px - env(safe-area-inset-top, 0px));
+    }
+
+    @media (max-width: 639px) {
+      .cast-bar.is-stuck[class]::before,
+      .person-bar.is-stuck[class]::before {
+        top: calc(-64px - env(safe-area-inset-top, 0px));
+      }
     }
 
     /* Search is a real field in the top bar; suggestions drop down under it. */
@@ -3778,10 +3755,18 @@
       .search-field {
         width: 44px;
         height: 44px;
-        margin-right: 4px;
+        margin-right: 0;
         padding: 0;
         justify-content: center;
+        border-color: transparent;
+        background: none;
         color: var(--text);
+      }
+
+      .search-field:focus-within,
+      .search-field:has(input:not(:placeholder-shown)) {
+        border-color: var(--line-strong);
+        background: var(--surface);
       }
 
       .search-field > svg {
@@ -7055,6 +7040,17 @@
       }
     }
 
+    /* One column (phones, tablets): the row runs to the screen edges, so cards slide off the edge
+       of the screen instead of being cut at the page margin; it still starts and snaps in line
+       with the page. Card sizes don't change (they're worked out from the row's inner width). */
+    @media (max-width: 899px) {
+      .rail[class] {
+        margin-inline: calc(var(--pad) * -1);
+        padding-inline: var(--pad);
+        scroll-padding-inline: var(--pad);
+      }
+    }
+
     /* ── Film page: cast | where to watch ──
        Both heading rows are the same height, so the photos and the card start on one line. */
     .film-top .section-head {
@@ -7442,7 +7438,6 @@
 </head>
 
 <body>
-  <div class="status-scrim" aria-hidden="true"></div>
   <div class="app-shell">
     <header class="topbar">
       <a href="/" class="brand" aria-label="Unwatchd home"><img src="/icons/icon-512-transparent.png" alt="" width="26" height="26">Unwatchd</a>
@@ -7555,7 +7550,7 @@
       <section id="resultsSection" class="results hidden">
         <!-- Context line: replaces the scan form while results are showing (see 15-results-hero.js) -->
         <div id="scanCompactBar" class="context hidden" aria-label="Current scan">
-          <span>Watchlist <strong id="scanCompactUser"></strong></span><span class="context-dot" aria-hidden="true"></span>
+          <span><span class="ctx-label">Watchlist </span><strong id="scanCompactUser"></strong></span><span class="context-dot" aria-hidden="true"></span>
           <span id="scanCompactServices" class="context-services"></span><span class="context-dot context-services" aria-hidden="true"></span>
           <button id="scanCompactChangeBtn" type="button" class="link-btn"><svg class="ctx-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></svg>Change</button>
           <span class="context-dot" aria-hidden="true"></span>
