@@ -407,6 +407,12 @@
         }
       }
 
+      // No services picked yet (e.g. someone who only searched for a film): there's nothing to
+      // call "yours", so the card shows every streaming service in the region, says so, and offers
+      // to pick services.
+      const noServices = selectedServiceIds.size === 0;
+      const hereName = REGION_META[currentRegion]?.name || currentRegion;
+
       const makeProviderLink = (p, extraText = '', mode = 'pill', modeExtra = null) => {
         let safeName = (p.provider_name || p.name || '').replace("with Ads", "").trim();
 
@@ -457,7 +463,7 @@
         }
 
         // Pieces of the Where to watch card.
-        const statusText = vpnText ? `Needs a VPN set to ${vpnArticle}${escapeHTML(vpnRegionName)}` : 'Included with your subscription';
+        const statusText = vpnText ? `Needs a VPN set to ${vpnArticle}${escapeHTML(vpnRegionName)}` : (noServices ? `Streaming in ${escapeHTML(hereName)}` : 'Included with your subscription');
         if (mode === 'feature-top') {
           return `<span class="wp-logo">${logoHtml}</span><span class="wp-text"><span class="wp-name">${escapeHTML(safeName)}</span><span class="wp-sub${vpnText ? ' is-vpn' : ''}">${statusText}</span></span>`;
         }
@@ -466,7 +472,7 @@
         }
         // 'pick': one of your services as a tile, with its own status under the name; picking it
         // points the Watch button at it.
-        const tileStatus = vpnText ? `VPN · ${escapeHTML(vpnRegionName)}` : 'Included';
+        const tileStatus = vpnText ? `VPN · ${escapeHTML(vpnRegionName)}` : (noServices ? 'Streaming' : 'Included');
         return `<button type="button" class="wp-pick-btn" aria-pressed="${extraText === 'picked' ? 'true' : 'false'}" title="${statusText}" aria-label="${escapeHTML(safeName)}: ${statusText}" data-link="${escapeHTML(link)}" data-app="${appLink ? escapeHTML(appLink) : ''}" data-name="${escapeHTML(safeName)}" onclick="selectWatchService(this)"><span class="wp-pick-logo">${logoHtml}</span><span class="wp-pick-name">${escapeHTML(safeName)}</span><span class="wp-pick-status${vpnText ? ' is-vpn' : ''}">${tileStatus}</span></button>`;
       };      let streamingHtml = '';
       const vpnToggleBtnHtml = `<button type="button" onclick="toggleWatchNowVpn()" title="${vpnModeEnabled ? 'Turn off VPN unlocks' : 'Also show where you could watch it by switching your VPN'}" aria-pressed="${vpnModeEnabled ? 'true' : 'false'}" class="wp-vpn watchnow-vpn-toggle${vpnModeEnabled ? ' vpn-active' : ''}">VPN <span class="watchnow-vpn-dot"></span></button>`;
@@ -524,15 +530,17 @@
       });
 
       // Unsubscribed streaming always from local home region (e.g. Sweden)
-      const otherFlatrate = homeFlatrate.filter(p => !isSubscribedProvider(p));
+      // (With no services picked, the first four are shown in the card and only the rest here.)
+      const otherFlatrate = noServices ? homeFlatrate.slice(4) : homeFlatrate.filter(p => !isSubscribedProvider(p));
 
       // Subscribed streaming: if unlocked via VPN, show ONLY ONE as main (Netflix or HBO first), rest in More popup
       const userFlatrate = isVpnUnlocked ? vpnMatchedProviders : userHomeFlatrate;
 
       // The card: your best service with its Watch button, and any other services you have as
       // small logo buttons beside it, so the box keeps one shape however many services you have.
-      const best = isVpnUnlocked ? vpnMatchedProviders[0] : userHomeFlatrate[0];
-      const yoursElse = (isVpnUnlocked ? vpnMatchedProviders : userHomeFlatrate).filter(p => p !== best);
+      const shownFlatrate = noServices ? homeFlatrate : (isVpnUnlocked ? vpnMatchedProviders : userHomeFlatrate);
+      const best = shownFlatrate[0];
+      const yoursElse = shownFlatrate.filter(p => p !== best);
       const cleanFlatrate = isVpnUnlocked ? vpnMatchedProviders : homeFlatrate;
       const namesOf = (list) => [...new Set(list.map(p => (p.provider_name || p.name || '').replace('with Ads', '').trim()))];
       const regionName = REGION_META[currentRegion]?.name || currentRegion;
@@ -545,15 +553,15 @@
           streamingHtml = `<div class="wp-feature"><div class="wp-feature-top">${makeProviderLink(best, '', 'feature-top')}</div>${makeProviderLink(best, '', 'watch')}</div>`;
         } else {
           const picks = yours.map((p, i) => makeProviderLink(p, i === 0 ? 'picked' : '', 'pick')).join('');
-          streamingHtml = `<div class="wp-feature is-multi"><div class="wp-pick" style="--cols:${yours.length}" role="group" aria-label="Your services with this film">${picks}</div>${makeProviderLink(best, '', 'watch')}</div>`;
+          streamingHtml = `<div class="wp-feature is-multi"><div class="wp-pick" style="--cols:${yours.length}" role="group" aria-label="${noServices ? 'Services with this film' : 'Your services with this film'}">${picks}</div>${makeProviderLink(best, '', 'watch')}</div>`;
         }
       } else if (otherFlatrate.length > 0) {
         const names = namesOf(otherFlatrate);
         streamingHtml = emptyCard('Not on your services', `In ${regionName} it's on ${listNames(names.slice(0, 3))}${names.length > 3 ? ' and more' : ''}.${vpnModeEnabled ? '' : ' Turn on VPN to check other countries.'}`);
       } else if (rbMap.size > 0) {
-        streamingHtml = emptyCard('Not streaming', isVpnRentBuy ? `You can rent or buy it in ${REGION_META[vpnRentBuyRegion]?.name || vpnRentBuyRegion} with a VPN.` : `You can rent or buy it in ${regionName}.${vpnModeEnabled ? '' : ' Turn on VPN to check streaming elsewhere.'}`);
+        streamingHtml = emptyCard(noServices ? `Not streaming in ${regionName}` : 'Not streaming', isVpnRentBuy ? `You can rent or buy it in ${REGION_META[vpnRentBuyRegion]?.name || vpnRentBuyRegion} with a VPN.` : `You can rent or buy it in ${regionName}.${vpnModeEnabled || noServices ? '' : ' Turn on VPN to check streaming elsewhere.'}`);
       } else {
-        streamingHtml = emptyCard(`Not streaming in ${regionName}`, vpnModeEnabled ? 'Not on your services in any country we check either.' : 'Turn on VPN to check other countries.');
+        streamingHtml = emptyCard(`Not streaming in ${regionName}`, noServices ? '' : (vpnModeEnabled ? 'Not on your services in any country we check either.' : 'Turn on VPN to check other countries.'));
       }
 
       const userFlatrateLinksHtml = '';
@@ -589,7 +597,11 @@
       const headSlot = typeof document !== 'undefined' ? document.getElementById('wnHeadToggle') : null;
       if (headSlot) headSlot.innerHTML = vpnToggleBtnHtml;
 
-      return `<div class="wp-main">${streamingHtml}</div>${moreBtns ? `<div class="wp-more">${moreBtns}</div>` : ''}`;
+      const chooseHint = noServices
+        ? `<p class="wp-hint">You haven't picked your services, so this is everything in ${escapeHTML(regionName)}. <button type="button" class="link-btn" onclick="chooseServicesFromFilm()">Choose your services</button></p>`
+        : '';
+
+      return `<div class="wp-main">${streamingHtml}</div>${moreBtns ? `<div class="wp-more">${moreBtns}</div>` : ''}${chooseHint}`;
     }    function isMovieVpnActive(movieObj, details) {
       if (!vpnModeEnabled || !movieObj) return false;
       if (typeof movieObj._hasVpnActive === 'boolean') return movieObj._hasVpnActive;
