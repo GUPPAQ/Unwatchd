@@ -1527,6 +1527,12 @@
       animation: popupContentFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
+    /* The rows slide up 8px as they fade in; while they do, that would overflow the body for a
+       moment and flash a scrollbar. Scrolling comes back once they've landed. */
+    #genericPopupBody.is-entering {
+      overflow-y: hidden;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .popup-content-stagger>* {
         animation: none;
@@ -3427,7 +3433,7 @@
         flex-wrap: wrap;
         align-items: center;
         column-gap: 22px;
-        row-gap: 12px;
+        row-gap: 6px;
         padding: 4px 0 24px;
       }
 
@@ -3440,6 +3446,7 @@
       #scanCompactBar > span:first-child {
         flex: 1 1 100%;
         min-width: 0;
+        font-size: 15px;
         overflow-wrap: anywhere;
       }
 
@@ -5399,7 +5406,7 @@
       padding: 0;
       border: 0;
       background: none;
-      color: var(--text);
+      color: var(--muted);
       font-size: 15px;
       font-weight: 500;
       cursor: pointer;
@@ -5418,6 +5425,7 @@
     }
 
     @media (hover: hover) and (pointer: fine) {
+      .page-link:hover,
       .page-link:hover .page-link-ico {
         color: var(--text);
       }

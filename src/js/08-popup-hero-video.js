@@ -102,6 +102,13 @@
       overlay.classList.remove('hidden', 'popup-overlay-out');
       overlay.classList.add('flex');
 
+      const body = document.getElementById('genericPopupBody');
+      if (body) {
+        body.classList.add('is-entering');
+        clearTimeout(body._enterTimer);
+        body._enterTimer = setTimeout(() => body.classList.remove('is-entering'), 650); // longest stagger (0.25s) + 0.3s, plus margin
+      }
+
       requestAnimationFrame(() => {
         overlay.classList.add('popup-overlay-in');
         content.classList.remove('popup-animate-out');
