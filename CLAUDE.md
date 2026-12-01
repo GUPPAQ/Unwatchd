@@ -19,7 +19,9 @@ Letterboxd pages (letterboxd.com only).
 - `api/justwatch.js` – one fixed JustWatch GraphQL lookup (TMDB id + title + country, matched on
   the TMDB id) that returns each service's direct link to the title; cached at the edge for hours.
   The client side is `getJustWatchLink()` in `02-providers-regions.js`: Watch buttons use the direct
-  link when known and fall back to the service's search/home URL. It's JustWatch's own website
+  link when known and fall back to the service's search/home URL. It also returns each service's lowest rent and
+  buy price (`getJustWatchPrices()`, `formatPrice()`), shown in the film page's Rent or buy list; no price,
+  no number. It's JustWatch's own website
   API, not an official one, so it can change; keep the fallback, and keep JustWatch attributed.
 - `og-image.png` – link preview image (1200×630) referenced by the `og:`/`twitter:` meta tags.
   Source is `scripts/og-image.html`; re-render with `node scripts/render-og-image.mjs`. When it

@@ -4,7 +4,7 @@
 // Locked down so it can't be used as a general proxy:
 //  - one fixed GraphQL query to JustWatch, with checked parameters (no free-form query passes through)
 //  - only the countries the site supports, a numeric TMDB id, a short title
-//  - the answer is matched on the TMDB id, and only service names, kinds and links are returned
+//  - the answer is matched on the TMDB id, and only service names, kinds, links and prices are returned
 //  - no CORS headers: the site calls it same-origin, so other websites can't read it
 // Answers are cached at Vercel's edge for hours, so popular films don't hit JustWatch repeatedly.
 // JustWatch's data must stay attributed on the site (it already is, in every footer).
@@ -15,7 +15,7 @@ const QUERY = `query Unwatchd($country: Country!, $language: Language!, $first: 
     edges { node {
       objectType
       content(country: $country, language: $language) { externalIds { tmdbId } }
-      offers(country: $country, platform: WEB) { monetizationType standardWebURL package { clearName technicalName } }
+      offers(country: $country, platform: WEB) { monetizationType presentationType retailPriceValue currency standardWebURL package { clearName technicalName } }
     } }
   }
 }`;
@@ -50,18 +50,25 @@ export default async function handler(req, res) {
   try {
     let match = await lookup(title);
     if (!match && alt && alt.toLowerCase() !== title.toLowerCase()) match = await lookup(alt);
-    const seen = new Set();
-    const offers = [];
+    // One entry per service and kind (rent, buy, subscription…). A service can list the same
+    // film several times (SD, HD, 4K); the entry keeps the first link and the lowest price.
+    const byKey = new Map();
     for (const o of (match && match.offers) || []) {
       if (!o || !o.standardWebURL || !o.package) continue;
       let url;
       try { url = new URL(o.standardWebURL); } catch { continue; }
       if (url.protocol !== 'https:') continue;
       const key = `${o.package.technicalName}|${o.monetizationType}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      offers.push({ name: o.package.clearName, key: o.package.technicalName, type: o.monetizationType, url: url.href });
+      const price = typeof o.retailPriceValue === 'number' && o.retailPriceValue > 0 && /^[A-Z]{3}$/.test(o.currency || '') ? o.retailPriceValue : null;
+      const entry = byKey.get(key);
+      if (!entry) {
+        byKey.set(key, { name: o.package.clearName, key: o.package.technicalName, type: o.monetizationType, url: url.href, ...(price ? { price, currency: o.currency } : {}) });
+      } else if (price && (!entry.price || (entry.currency === o.currency && price < entry.price))) {
+        entry.price = price;
+        entry.currency = o.currency;
+      }
     }
+    const offers = [...byKey.values()];
     // Found titles keep for hours; "not found" for a shorter while, in case it's added soon.
     res.setHeader('Cache-Control', match ? 'public, s-maxage=21600, stale-while-revalidate=86400' : 'public, s-maxage=3600');
     return res.status(200).send(JSON.stringify({ found: !!match, offers }));

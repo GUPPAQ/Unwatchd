@@ -454,7 +454,17 @@
         // A row in the "Rent or buy" and "Other services" popups.
         if (mode === 'popup') {
           const actionLabel = extraText || (modeExtra && modeExtra.type ? modeExtra.type : 'Stream');
-          const tag = { 'Rent': 'Rent', 'Buy': 'Buy', 'Rent/Buy': 'Rent or buy', 'Unsubscribed': 'Needs a subscription', 'Subscription': 'Included with your subscription', 'Subscription (VPN)': 'Included with your subscription' }[actionLabel] || actionLabel;
+          let tag = { 'Rent': 'Rent', 'Buy': 'Buy', 'Rent/Buy': 'Rent or buy', 'Unsubscribed': 'Needs a subscription', 'Subscription': 'Included with your subscription', 'Subscription (VPN)': 'Included with your subscription' }[actionLabel] || actionLabel;
+          // Rent and buy rows show JustWatch's lowest price when it has one: "Rent 39 kr · Buy 139 kr".
+          if (/Rent|Buy/.test(actionLabel)) {
+            const prices = getJustWatchPrices(movieObj, effectiveRegion, safeName);
+            const part = (label, p) => (p ? `${label} ${formatPrice(p, effectiveRegion)}` : label);
+            if (prices.rent || prices.buy) {
+              tag = actionLabel === 'Rent' ? part('Rent', prices.rent)
+                : actionLabel === 'Buy' ? part('Buy', prices.buy)
+                : `${part('Rent', prices.rent)} · ${part('Buy', prices.buy)}`;
+            }
+          }
           return `<a href="${escapeHTML(link)}" target="_blank" rel="noopener" ${appAttr} ${openApp} class="wp-row wp-row-pop">
             <span class="wp-logo">${logoHtml}</span>
             <span class="wp-text"><span class="wp-name">${escapeHTML(safeName)}</span><span class="wp-sub${vpnText ? ' is-vpn' : ''}">${vpnText || escapeHTML(tag)}</span></span>
@@ -567,8 +577,22 @@
       const userFlatrateLinksHtml = '';
       let otherFlatrateLinksHtml = '';
       otherFlatrate.forEach(p => { otherFlatrateLinksHtml += makeProviderLink(p, 'Unsubscribed', 'popup'); });
+      // Cheapest first once JustWatch's prices are in (rent before buy); services without a price
+      // keep their order after the priced ones.
+      const rbRegion = isVpnRentBuy ? vpnRentBuyRegion : currentRegion;
+      const rbCheapest = (val) => {
+        const name = (val.p.provider_name || val.p.name || '').replace('with Ads', '').trim();
+        const pr = getJustWatchPrices(movieObj, rbRegion, name);
+        return pr.rent ? pr.rent.price : (pr.buy ? pr.buy.price * 1000 : Infinity);
+      };
+      const rbSorted = [...rbMap.values()].map((val, i) => ({ val, i, c: rbCheapest(val) })).sort((a, b) => (a.c - b.c) || (a.i - b.i));
       let rbLinksHtml = '';
-      rbMap.forEach(val => { rbLinksHtml += makeProviderLink(val.p, val.type, 'popup', { type: val.type }); });
+      rbSorted.forEach(({ val }) => { rbLinksHtml += makeProviderLink(val.p, val.type, 'popup', { type: val.type }); });
+      const rbFrom = rbSorted.length && isFinite(rbSorted[0].c) ? (() => {
+        const name = (rbSorted[0].val.p.provider_name || rbSorted[0].val.p.name || '').replace('with Ads', '').trim();
+        const pr = getJustWatchPrices(movieObj, rbRegion, name);
+        return pr.rent ? `Rent from ${formatPrice(pr.rent, rbRegion)}` : `Buy from ${formatPrice(pr.buy, rbRegion)}`;
+      })() : '';
 
       if (!window.moviePopupDataCache) window.moviePopupDataCache = new Map();
       window.moviePopupDataCache.set(movieObj.id, {
@@ -588,7 +612,7 @@
       const chevron = '<svg class="wp-chevron" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"></path></svg>';
       const rbList = [...rbMap.values()].map(v => v.p);
       const moreBtns = [
-        rbList.length ? `<button type="button" class="wp-more-btn" onclick="openRentBuyPopup(${movieObj.id})">${stack(rbList)}<span class="wp-text"><span class="wp-name">Rent or buy</span><span class="wp-sub">${rbList.length} ${rbList.length === 1 ? 'service' : 'services'}</span></span>${chevron}</button>` : '',
+        rbList.length ? `<button type="button" class="wp-more-btn" onclick="openRentBuyPopup(${movieObj.id})">${stack(rbList)}<span class="wp-text"><span class="wp-name">Rent or buy</span><span class="wp-sub">${rbFrom || `${rbList.length} ${rbList.length === 1 ? 'service' : 'services'}`}</span></span>${chevron}</button>` : '',
         otherFlatrate.length ? `<button type="button" class="wp-more-btn" onclick="openExtraStreamingPopup(${movieObj.id})">${stack(otherFlatrate)}<span class="wp-text"><span class="wp-name">Other services</span><span class="wp-sub">${otherFlatrate.length} ${otherFlatrate.length === 1 ? 'service' : 'services'}</span></span>${chevron}</button>` : '',
         // No services picked: the card above shows everything in the region; this row says so.
         noServices ? `<button type="button" class="wp-more-btn" onclick="chooseServicesFromFilm()" aria-label="Choose your services. None picked yet, so every service in ${escapeHTML(regionName)} is shown."><span class="wp-stack"><span class="wp-choose-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg></span></span><span class="wp-text"><span class="wp-name">Your services</span><span class="wp-sub">None picked yet</span></span>${chevron}</button>` : ''
