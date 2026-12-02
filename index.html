@@ -172,7 +172,7 @@
       max-width: 0;
       overflow: hidden;
       pointer-events: none;
-      transition: max-width 0.35s cubic-bezier(0.16, 1, 0.3, 1), margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: max-width var(--t-med) cubic-bezier(0.16, 1, 0.3, 1), margin-left var(--t-med) cubic-bezier(0.16, 1, 0.3, 1);
       margin-left: 0;
     }
     @media (min-width: 640px) {
@@ -186,7 +186,7 @@
       opacity: 0;
       transform: scale(0.8) translateX(-8px);
       pointer-events: none;
-      transition: opacity 0.16s ease-in, transform 0.16s ease-in, filter 0.2s ease;
+      transition: opacity var(--t-fast) ease-in, transform var(--t-fast) ease-in, filter var(--t-fast) ease;
     }
     @media (min-width: 640px) {
       .social-drawer.is-open > a {
@@ -195,22 +195,22 @@
         pointer-events: auto;
       }
       .social-drawer.is-open > a:nth-child(1) {
-        transition: opacity 0.26s cubic-bezier(0.16, 1, 0.3, 1) 0.04s, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1) 0.04s, filter 0.2s ease;
+        transition: opacity var(--t-med) cubic-bezier(0.16, 1, 0.3, 1) 0.04s, transform var(--t-med) cubic-bezier(0.16, 1, 0.3, 1) 0.04s, filter var(--t-fast) ease;
       }
       .social-drawer.is-open > a:nth-child(2) {
-        transition: opacity 0.26s cubic-bezier(0.16, 1, 0.3, 1) 0.10s, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1) 0.10s, filter 0.2s ease;
+        transition: opacity var(--t-med) cubic-bezier(0.16, 1, 0.3, 1) var(--t-fast), transform var(--t-med) cubic-bezier(0.16, 1, 0.3, 1) var(--t-fast), filter var(--t-fast) ease;
       }
       .social-drawer.is-open > a:nth-child(3) {
-        transition: opacity 0.26s cubic-bezier(0.16, 1, 0.3, 1) 0.16s, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1) 0.16s, filter 0.2s ease;
+        transition: opacity var(--t-med) cubic-bezier(0.16, 1, 0.3, 1) var(--t-fast), transform var(--t-med) cubic-bezier(0.16, 1, 0.3, 1) var(--t-fast), filter var(--t-fast) ease;
       }
       .social-drawer.is-open > a:nth-child(4) {
-        transition: opacity 0.26s cubic-bezier(0.16, 1, 0.3, 1) 0.22s, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1) 0.22s, filter 0.2s ease;
+        transition: opacity var(--t-med) cubic-bezier(0.16, 1, 0.3, 1) var(--t-fast), transform var(--t-med) cubic-bezier(0.16, 1, 0.3, 1) var(--t-fast), filter var(--t-fast) ease;
       }
       .social-drawer.is-open > a:nth-child(5) {
-        transition: opacity 0.26s cubic-bezier(0.16, 1, 0.3, 1) 0.28s, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1) 0.28s, filter 0.2s ease;
+        transition: opacity var(--t-med) cubic-bezier(0.16, 1, 0.3, 1) var(--t-med), transform var(--t-med) cubic-bezier(0.16, 1, 0.3, 1) var(--t-med), filter var(--t-fast) ease;
       }
       .social-drawer.is-open > a:nth-child(6) {
-        transition: opacity 0.26s cubic-bezier(0.16, 1, 0.3, 1) 0.34s, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1) 0.34s, filter 0.2s ease;
+        transition: opacity var(--t-med) cubic-bezier(0.16, 1, 0.3, 1) var(--t-med), transform var(--t-med) cubic-bezier(0.16, 1, 0.3, 1) var(--t-med), filter var(--t-fast) ease;
       }
     }
     .drawer-btn.is-active {
@@ -223,7 +223,7 @@
     .mobile-sheet-backdrop {
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s ease-out;
+      transition: opacity var(--t-med) ease-out;
     }
     .mobile-sheet-backdrop.is-open {
       opacity: 1;
@@ -231,7 +231,7 @@
     }
     .mobile-sheet-panel {
       transform: translateY(100%);
-      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform var(--t-med) cubic-bezier(0.16, 1, 0.3, 1);
     }
     .mobile-sheet-backdrop.is-open .mobile-sheet-panel {
       transform: translateY(0);
@@ -387,11 +387,11 @@
 
     @media (hover: hover) and (pointer: fine) {
       .service-btn {
-        transition: filter 0.2s ease, opacity 0.2s ease;
+        transition: filter var(--t-fast) ease, opacity var(--t-fast) ease;
       }
 
       .logo-wrapper {
-        transition: box-shadow 0.2s ease, transform 0.15s ease-out;
+        transition: box-shadow var(--t-fast) ease, transform var(--t-fast) ease-out;
       }
 
       .service-btn:not(.selected):not(.locked):hover {
@@ -428,7 +428,7 @@
       align-items: center;
       justify-content: center;
       opacity: 0;
-      transition: opacity 0.2s ease;
+      transition: opacity var(--t-fast) ease;
       z-index: 20;
       pointer-events: none;
     }
@@ -440,7 +440,7 @@
     }
 
     .execute-btn {
-      transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease, transform 0.1s ease;
+      transition: background-color var(--t-fast) ease, color var(--t-fast) ease, box-shadow var(--t-fast) ease, opacity var(--t-fast) ease, transform var(--t-fast) ease;
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -485,7 +485,7 @@
       background-repeat: no-repeat;
       background-position: right 1rem center;
       background-size: 1em;
-      transition: all 0.2s ease;
+      transition: all var(--t-fast) ease;
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -543,7 +543,7 @@
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 40%, rgba(255, 255, 255, 0.02) 100%);
       backdrop-filter: blur(8px) saturate(130%);
       -webkit-backdrop-filter: blur(8px) saturate(130%);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border: 1px solid var(--line-strong);
       box-shadow:
         inset 0 1px 1px rgba(255, 255, 255, 0.25),
         inset 0 -1px 1px rgba(0, 0, 0, 0.15),
@@ -570,14 +570,14 @@
     .provider-glass {
       position: relative;
       background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid var(--line);
       overflow: hidden;
     }
 
     @media (hover: hover) and (pointer: fine) {
       .provider-glass:hover {
         background: rgba(255, 255, 255, 0.09);
-        border-color: rgba(255, 255, 255, 0.2);
+        border-color: var(--line-strong);
       }
     }
 
@@ -585,7 +585,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: all 0.2s ease;
+      transition: all var(--t-fast) ease;
     }
 
     .watchnow-vpn-toggle .watchnow-vpn-dot {
@@ -593,7 +593,7 @@
       height: 6px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.4);
-      transition: background 0.2s ease, box-shadow 0.2s ease;
+      transition: background var(--t-fast) ease, box-shadow var(--t-fast) ease;
       flex-shrink: 0;
     }
 
@@ -626,7 +626,7 @@
       top: 10px;
       z-index: 20;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      border: 1px solid var(--line);
       line-height: 1;
       user-select: none;
       pointer-events: none;
@@ -724,7 +724,7 @@
       font-weight: 700;
       text-align: center;
       border-radius: 0.5rem;
-      transition: all 0.2s ease;
+      transition: all var(--t-fast) ease;
       cursor: pointer;
       border: 1px solid transparent;
       background: transparent;
@@ -791,7 +791,7 @@
       font-weight: 800;
       color: #a5a097;
       line-height: 1.2;
-      transition: all 0.2s ease;
+      transition: all var(--t-fast) ease;
     }
 
     .actor-tab-badge {
@@ -882,7 +882,7 @@
       border: 1px solid transparent;
       font-size: 0.75rem;
       font-weight: 700;
-      transition: all 0.2s ease;
+      transition: all var(--t-fast) ease;
       border-radius: 0.5rem;
     }
 
@@ -917,7 +917,7 @@
         border-top-right-radius: 1.5rem !important;
         border-bottom-left-radius: 0 !important;
         border-bottom-right-radius: 0 !important;
-        border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
+        border-top: 1px solid var(--line) !important;
         border-left: none !important;
         border-right: none !important;
         border-bottom: none !important;
@@ -952,7 +952,7 @@
         background: rgba(10, 10, 11, 0.98) !important;
         backdrop-filter: blur(20px) !important;
         -webkit-backdrop-filter: blur(20px) !important;
-        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        border: 1px solid var(--line) !important;
         box-shadow: 0 25px 60px -10px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.05) !important;
         z-index: 99999 !important;
         transform: translateZ(0) !important;
@@ -984,11 +984,11 @@
       padding: 0 0.875rem;
       border-radius: 0.75rem;
       background: rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--line);
       color: #d8d3c9;
       font-size: 0.75rem;
       font-weight: 700;
-      transition: all 0.2s ease;
+      transition: all var(--t-fast) ease;
       cursor: pointer;
       text-align: left;
     }
@@ -996,7 +996,7 @@
     @media (hover: hover) and (pointer: fine) {
       .custom-filter-trigger:hover {
         background: rgba(255, 255, 255, 0.08);
-        border-color: rgba(255, 255, 255, 0.2);
+        border-color: var(--line-strong);
         color: #ffffff;
       }
     }
@@ -1026,7 +1026,7 @@
       background: rgba(10, 10, 11, 0.96) !important;
       backdrop-filter: blur(24px) !important;
       -webkit-backdrop-filter: blur(24px) !important;
-      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      border: 1px solid var(--line) !important;
       border-radius: 0.875rem;
       padding: 0.5rem;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8) !important;
@@ -1062,7 +1062,7 @@
       color: #d8d3c9;
       background: transparent;
       border: 1px solid transparent;
-      transition: all 0.15s ease;
+      transition: all var(--t-fast) ease;
       cursor: pointer;
       text-align: left;
     }
@@ -1084,13 +1084,13 @@
       width: 1rem;
       height: 1rem;
       border-radius: 0.25rem;
-      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      border: 1.5px solid var(--line-strong);
       background: rgba(0, 0, 0, 0.3);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      transition: all 0.15s ease;
+      transition: all var(--t-fast) ease;
     }
 
     .custom-filter-item.selected .custom-filter-checkbox {
@@ -1103,13 +1103,13 @@
       width: 1rem;
       height: 1rem;
       border-radius: 9999px;
-      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      border: 1.5px solid var(--line-strong);
       background: rgba(0, 0, 0, 0.3);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      transition: all 0.15s ease;
+      transition: all var(--t-fast) ease;
     }
 
     .custom-filter-item.selected .custom-filter-radio {
@@ -1142,20 +1142,20 @@
 
     .page-btn {
       background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--line);
       color: white;
       padding: 0.5rem 1.2rem;
       border-radius: 99px;
       font-size: 0.875rem;
       font-weight: 700;
-      transition: all 0.2s ease;
+      transition: all var(--t-fast) ease;
       cursor: pointer;
     }
 
     @media (hover: hover) and (pointer: fine) {
       .page-btn:hover:not(:disabled) {
         background: rgba(255, 255, 255, 0.1);
-        border-color: rgba(255, 255, 255, 0.2);
+        border-color: var(--line-strong);
       }
     }
 
@@ -1171,8 +1171,8 @@
     .glow-card {
       position: relative;
       overflow: visible !important;
-      transition: border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-        box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+      transition: border-color var(--t-med) cubic-bezier(0.4, 0, 0.2, 1),
+        box-shadow var(--t-med) cubic-bezier(0.4, 0, 0.2, 1) !important;
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -1206,7 +1206,7 @@
       background: linear-gradient(90deg, #7a2412, #ff5a36, #ffb09c, #ff5a36, #7a2412);
       background-size: 300% 100%;
       animation: sleekGradient 2.5s ease-in-out infinite;
-      transition: width 0.3s ease-out;
+      transition: width var(--t-med) ease-out;
       border-radius: 9999px;
       box-shadow: 0 0 12px rgba(255, 90, 54, 0.4), inset 0 0 6px rgba(255, 255, 255, 0.4);
     }
@@ -1283,14 +1283,14 @@
       background: rgba(10, 10, 11, 0.96);
       backdrop-filter: blur(24px);
       -webkit-backdrop-filter: blur(24px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--line);
       box-shadow: 0 30px 90px rgba(0, 0, 0, 0.9), 0 0 50px rgba(255, 90, 54, 0.08);
       position: relative;
     }
 
     @media (min-width: 640px) {
       .premium-popup-panel {
-        border-color: rgba(255, 255, 255, 0.12);
+        border-color: var(--line);
       }
     }
 
@@ -1302,7 +1302,7 @@
       gap: 1rem;
       padding-bottom: 1.25rem;
       margin-bottom: 1.5rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid var(--line);
       width: 100%;
     }
 
@@ -1339,7 +1339,7 @@
       gap: 1rem;
       padding-bottom: 1.25rem;
       margin-bottom: 1.5rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid var(--line);
       width: 100%;
     }
 
@@ -1370,12 +1370,12 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
       position: relative;
       overflow: hidden;
-      transition: all 0.25s ease;
+      transition: all var(--t-med) ease;
     }
 
     @media (hover: hover) and (pointer: fine) {
       .insight-stat-card:hover {
-        border-color: rgba(255, 255, 255, 0.2);
+        border-color: var(--line-strong);
         background: rgba(255, 255, 255, 0.06);
         transform: translateY(-2px);
       }
@@ -1438,7 +1438,7 @@
     .premium-text-body::-webkit-scrollbar-thumb {
       background: rgba(255, 255, 255, 0.28);
       border-radius: 9999px;
-      transition: background 0.2s ease;
+      transition: background var(--t-fast) ease;
     }
 
     .premium-text-body::-webkit-scrollbar-thumb:hover {
@@ -1627,7 +1627,7 @@
         align-items: center;
         justify-content: center;
         background: rgba(255, 255, 255, 0.1);
-        border: 1px solid rgba(255, 255, 255, 0.2);
+        border: 1px solid var(--line-strong);
         border-radius: 4px;
         padding: 0 6px;
         font-size: 10px;
@@ -1643,8 +1643,8 @@
     }
 
     #vpnToggleBtn {
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: border-color var(--t-fast) ease, box-shadow var(--t-fast) ease, color var(--t-fast) ease;
+      border: 1px solid var(--line);
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -1735,7 +1735,7 @@
       #regionTriggerBtn:focus,
       #regionTriggerBtn:active {
         background-color: rgba(0, 0, 0, 0.4) !important;
-        border-color: rgba(255, 255, 255, 0.1) !important;
+        border-color: var(--line) !important;
         color: #d8d3c9 !important;
         box-shadow: none !important;
         transform: none !important;
@@ -1768,7 +1768,7 @@
       .custom-filter-trigger:not(.active-custom):not(.is-open):focus,
       .custom-filter-trigger:not(.active-custom):not(.is-open):active {
         background-color: rgba(0, 0, 0, 0.4) !important;
-        border-color: rgba(255, 255, 255, 0.1) !important;
+        border-color: var(--line) !important;
         color: #d8d3c9 !important;
       }
 
@@ -1782,7 +1782,7 @@
 
     /* Inline Service Browser Styles */
     .add-services-btn {
-      border: 2px dashed rgba(255, 255, 255, 0.12);
+      border: 2px dashed var(--line);
       background: rgba(255, 255, 255, 0.02);
       border-radius: 1.5rem;
       padding: 2.5rem 1.5rem;
@@ -1791,12 +1791,12 @@
       flex-direction: column;
       align-items: center;
       gap: 0.9rem;
-      transition: all 0.25s ease;
+      transition: all var(--t-med) ease;
       cursor: pointer;
     }
 
     #serviceAllGrid .service-tile {
-      transition: all 0.2s ease;
+      transition: all var(--t-fast) ease;
     }
 
     /* Actor Modal */
@@ -1820,7 +1820,7 @@
       height: 175px;
       border-radius: 1.25rem;
       object-fit: cover;
-      border: 2px solid rgba(255, 255, 255, 0.1);
+      border: 2px solid var(--line);
       box-shadow: 0 15px 30px rgba(0, 0, 0, 0.8);
     }
 
@@ -1839,11 +1839,11 @@
       text-transform: uppercase;
       letter-spacing: 0.08em;
       border-radius: 99px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--line);
       background: rgba(0, 0, 0, 0.4);
       color: #a5a097;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all var(--t-fast) ease;
       white-space: nowrap;
     }
 
@@ -1899,7 +1899,7 @@
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
-      transition: all 0.3s ease;
+      transition: all var(--t-med) ease;
     }
 
     .actor-bio-text.expanded {
@@ -1942,7 +1942,7 @@
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
-      transition: all 0.3s ease;
+      transition: all var(--t-med) ease;
     }
 
     .movie-overview-text.expanded {
@@ -2259,7 +2259,7 @@
     .ctx-more-chev {
       width: 15px;
       height: 15px;
-      transition: transform 0.15s;
+      transition: transform var(--t-fast);
     }
 
     .ctx-more-btn.is-open .ctx-more-chev {
@@ -2438,7 +2438,7 @@
       font-size: 15px;
       font-weight: 500;
       text-decoration: none;
-      transition: color 0.15s;
+      transition: color var(--t-fast);
     }
 
     .topbar-nav #scanCompactBar .link-btn:active {
@@ -2471,7 +2471,7 @@
       font-weight: 500;
       white-space: nowrap;
       cursor: pointer;
-      transition: color 0.15s, background-color 0.15s;
+      transition: color var(--t-fast), background-color var(--t-fast);
     }
 
     .ghost-btn:hover,
@@ -2504,7 +2504,7 @@
       height: 7px;
       border-radius: 50%;
       background: #57544f;
-      transition: background-color 0.15s, box-shadow 0.15s;
+      transition: background-color var(--t-fast), box-shadow var(--t-fast);
     }
 
     .vpn-active .toggle-dot {
@@ -2557,7 +2557,7 @@
       text-decoration-thickness: 1px;
       text-underline-offset: 5px;
       cursor: pointer;
-      transition: text-decoration-color 0.15s;
+      transition: text-decoration-color var(--t-fast);
     }
 
     .link-btn:hover {
@@ -2579,7 +2579,7 @@
       white-space: nowrap;
       text-decoration: none;
       cursor: pointer;
-      transition: transform 0.12s var(--ease-out), background-color 0.15s, border-color 0.15s, opacity 0.15s;
+      transition: transform var(--t-fast) var(--ease-out), background-color var(--t-fast), border-color var(--t-fast), opacity var(--t-fast);
     }
 
     .btn:active:not(:disabled) {
@@ -2614,7 +2614,7 @@
 
     .btn-quiet {
       background: rgba(255, 255, 255, 0.1);
-      border-color: rgba(255, 255, 255, 0.16);
+      border-color: var(--line);
       color: var(--text);
     }
 
@@ -2669,7 +2669,7 @@
       border-radius: 999px;
       background: var(--surface);
       border: 1px solid var(--line);
-      transition: border-color 0.15s;
+      transition: border-color var(--t-fast);
     }
 
     .quick-search-field:focus-within {
@@ -2876,7 +2876,7 @@
       align-items: center;
       padding: 6px;
       border-radius: 38px;
-      transition: border-radius 0.3s var(--ease-out);
+      transition: border-radius var(--t-med) var(--ease-out);
     }
 
     .ask-bar.is-open {
@@ -2902,7 +2902,7 @@
       background: var(--surface);
       border: 1px solid var(--line);
       box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.9);
-      transition: border-color 0.15s;
+      transition: border-color var(--t-fast);
       pointer-events: none;
     }
 
@@ -2940,7 +2940,7 @@
       padding: 0 24px;
       border-radius: 999px;
       cursor: text;
-      transition: background-color 0.15s;
+      transition: background-color var(--t-fast);
     }
 
     .ask-seg-user {
@@ -2961,7 +2961,7 @@
       bottom: 24%;
       width: 1px;
       background: var(--line);
-      transition: opacity 0.15s;
+      transition: opacity var(--t-fast);
     }
 
     .ask-seg:focus-within {
@@ -3070,7 +3070,7 @@
       height: 16px;
       margin-top: -8px;
       color: var(--muted);
-      transition: transform 0.2s var(--ease-out);
+      transition: transform var(--t-fast) var(--ease-out);
     }
 
     .ask-seg-btn[aria-expanded="true"] .ask-seg-chevron {
@@ -3224,13 +3224,13 @@
       grid-column: 1 / -1;
       grid-row: 2;
       grid-template-rows: 1fr;
-      transition: grid-template-rows 0.38s var(--ease-out), visibility 0s;
+      transition: grid-template-rows var(--t-med) var(--ease-out), visibility 0s;
     }
 
     .svc-panel.hidden {
       grid-template-rows: 0fr;
       visibility: hidden;
-      transition: grid-template-rows 0.26s cubic-bezier(0.4, 0, 0.6, 1), visibility 0s 0.26s;
+      transition: grid-template-rows var(--t-med) cubic-bezier(0.4, 0, 0.6, 1), visibility 0s var(--t-med);
     }
 
     .svc-panel-clip {
@@ -3245,13 +3245,13 @@
       margin: 6px 18px 0;
       padding: 18px 0 12px;
       border-top: 1px solid var(--line);
-      transition: opacity 0.24s ease-out, transform 0.38s var(--ease-out);
+      transition: opacity var(--t-med) ease-out, transform var(--t-med) var(--ease-out);
     }
 
     .svc-panel.hidden .svc-panel-body {
       opacity: 0;
       transform: translate3d(0, -14px, 0);
-      transition-duration: 0.18s, 0.26s;
+      transition-duration: var(--t-fast), var(--t-med);
     }
 
     .svc-panel-head {
@@ -3295,7 +3295,7 @@
       font-weight: 500;
       white-space: nowrap;
       cursor: pointer;
-      transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.12s ease-out;
+      transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast), transform var(--t-fast) ease-out;
     }
 
     .svc-option-logo {
@@ -3306,7 +3306,7 @@
       border-radius: 9px;
       opacity: 0.45;
       filter: saturate(0.2);
-      transition: opacity 0.2s, filter 0.2s;
+      transition: opacity var(--t-fast), filter var(--t-fast);
     }
 
     .svc-option-logo img,
@@ -3324,7 +3324,7 @@
       flex: none;
       color: var(--accent);
       opacity: 0;
-      transition: width 0.2s var(--ease-out), margin 0.2s var(--ease-out), opacity 0.15s;
+      transition: width var(--t-fast) var(--ease-out), margin var(--t-fast) var(--ease-out), opacity var(--t-fast);
     }
 
     .svc-option.selected {
@@ -3443,7 +3443,7 @@
       left: 0;
       background: rgba(255, 90, 54, 0.13);
       box-shadow: inset -2px 0 0 var(--accent);
-      transition: width 0.6s var(--ease-out);
+      transition: width var(--t-slow) var(--ease-out);
       pointer-events: none;
     }
 
@@ -3503,7 +3503,7 @@
 
     /* The posters behind lean in a little while it works. */
     .poster-wall {
-      transition: opacity 0.8s ease;
+      transition: opacity var(--t-slow) ease;
     }
 
     .landing:has(.ask-progress:not(.hidden)) .poster-wall {
@@ -3608,7 +3608,7 @@
        then whichever arrives fades up into place. Hiding is instant, so the old film's title
        never lingers. */
     .pick-title {
-      transition: opacity 0.45s ease-out;
+      transition: opacity var(--t-slow) ease-out;
     }
 
     .pick.logo-pending .pick-title {
@@ -3711,7 +3711,7 @@
     .custom-filter-trigger[class],
     .custom-filter-item[class] {
       transition-property: transform, background-color, border-color, color, opacity, box-shadow;
-      transition-duration: 0.12s;
+      transition-duration: var(--t-fast);
       transition-timing-function: ease-out;
     }
 
@@ -3778,7 +3778,7 @@
       object-fit: cover;
       object-position: center 22%;
       pointer-events: none;
-      transition: opacity 0.4s ease-out;
+      transition: opacity var(--t-med) ease-out;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -3885,7 +3885,7 @@
       background: var(--surface);
       color: var(--muted);
       cursor: text;
-      transition: border-color 0.15s, width 0.3s var(--ease-out);
+      transition: border-color var(--t-fast), width var(--t-med) var(--ease-out);
     }
 
     .search-field:focus-within {
@@ -4251,7 +4251,7 @@
       background: none;
       color: var(--muted);
       cursor: pointer;
-      transition: color 0.15s;
+      transition: color var(--t-fast);
     }
 
     .new-since-dismiss svg {
@@ -4319,7 +4319,7 @@
       color: var(--muted);
       font-size: 15px;
       cursor: pointer;
-      transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+      transition: border-color var(--t-fast), background-color var(--t-fast), color var(--t-fast);
     }
 
     .svc-chip:has(img) {
@@ -4397,7 +4397,7 @@
       height: 100%;
       object-fit: cover;
       object-position: center 22%;
-      transition: opacity 0.35s ease, transform 1.4s var(--ease-out);
+      transition: opacity var(--t-med) ease, transform var(--t-slow) var(--ease-out);
     }
 
     .pick-art img:not([src]) {
@@ -4455,7 +4455,7 @@
     /* The whole card opens the film; its buttons keep their own actions. */
     .pick-card {
       cursor: pointer;
-      transition: border-color 0.15s;
+      transition: border-color var(--t-fast);
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -4602,17 +4602,17 @@
     /* Changing pick: the words fade out, the new film's fade in; the card's height, if it
        differs at all, glides to the new one instead of snapping. */
     .pick-body {
-      transition: opacity 0.22s ease-out, transform 0.32s var(--ease-out);
+      transition: opacity var(--t-fast) ease-out, transform var(--t-med) var(--ease-out);
     }
 
     .pick.is-changing .pick-body {
       opacity: 0;
       transform: translateY(6px);
-      transition-duration: 0.16s;
+      transition-duration: var(--t-fast);
     }
 
     .pick-card.is-resizing {
-      transition: height 0.38s var(--ease-out);
+      transition: height var(--t-med) var(--ease-out);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -4671,7 +4671,7 @@
       font-weight: 500;
       white-space: nowrap;
       cursor: pointer;
-      transition: background-color 0.15s, transform 0.12s ease-out;
+      transition: background-color var(--t-fast), transform var(--t-fast) ease-out;
     }
 
     .pick-box-btn svg {
@@ -4880,7 +4880,7 @@
       padding: 0 6px 0 14px;
       border-radius: 999px;
       border: 1px solid var(--line);
-      transition: border-color 0.15s;
+      transition: border-color var(--t-fast);
     }
 
     .filter-field:focus-within {
@@ -5027,7 +5027,7 @@
       aspect-ratio: 2 / 3;
       border-radius: 10px;
       background: var(--surface);
-      transition: transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
+      transition: transform var(--t-med) var(--ease-out), box-shadow var(--t-med) var(--ease-out);
     }
 
     .poster-card-clip {
@@ -5292,7 +5292,7 @@
 
     .liquid-glass[class] {
       background: rgba(255, 255, 255, 0.09);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid var(--line);
       box-shadow: none;
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
@@ -5453,7 +5453,7 @@
       color: var(--text);
       pointer-events: auto;
       cursor: pointer;
-      transition: background-color 0.15s, border-color 0.15s, transform 0.12s ease-out;
+      transition: background-color var(--t-fast), border-color var(--t-fast), transform var(--t-fast) ease-out;
     }
 
     .page-nav-btn svg {
@@ -5591,7 +5591,7 @@
       overflow: hidden;
       border-radius: 12px;
       background: var(--surface);
-      transition: transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
+      transition: transform var(--t-med) var(--ease-out), box-shadow var(--t-med) var(--ease-out);
     }
 
     .person-card-photo img {
@@ -5744,7 +5744,7 @@
       font-size: 15px;
       font-weight: 500;
       cursor: pointer;
-      transition: color 0.15s, opacity 0.12s;
+      transition: color var(--t-fast), opacity var(--t-fast);
     }
 
     .page-link-ico {
@@ -5835,7 +5835,7 @@
       text-decoration: underline;
       text-decoration-color: var(--line-strong);
       text-underline-offset: 3px;
-      transition: color 0.15s, text-decoration-color 0.15s;
+      transition: color var(--t-fast), text-decoration-color var(--t-fast);
     }
 
     .credits-sources a {
@@ -6110,7 +6110,7 @@
       object-fit: cover;
       object-position: center 22%;
       opacity: 0;
-      transition: opacity 0.5s ease-out;
+      transition: opacity var(--t-slow) ease-out;
     }
 
     .person-hero-art img.is-loaded {
@@ -6402,7 +6402,7 @@
       color: var(--text);
       text-align: left;
       cursor: pointer;
-      transition: border-color 0.15s, background-color 0.15s, transform 0.12s ease-out;
+      transition: border-color var(--t-fast), background-color var(--t-fast), transform var(--t-fast) ease-out;
     }
 
     .landing-return.hidden {
@@ -6494,7 +6494,7 @@
     .landing-return-go svg {
       width: 16px;
       height: 16px;
-      transition: transform 0.2s var(--ease-out);
+      transition: transform var(--t-fast) var(--ease-out);
     }
 
     @media (max-width: 479px) {
@@ -6598,7 +6598,7 @@
       font-size: 14px;
       font-weight: 500;
       cursor: pointer;
-      transition: border-color 0.15s, color 0.15s;
+      transition: border-color var(--t-fast), color var(--t-fast);
     }
 
     .wp-vpn[class]:hover {
@@ -6651,7 +6651,7 @@
       color: var(--text);
       text-align: left;
       cursor: pointer;
-      transition: border-color 0.15s, background-color 0.15s, transform 0.12s ease-out;
+      transition: border-color var(--t-fast), background-color var(--t-fast), transform var(--t-fast) ease-out;
     }
 
     .wp-more-btn {
@@ -6751,7 +6751,7 @@
       flex: none;
       margin-right: 4px;
       color: var(--faint);
-      transition: transform 0.2s var(--ease-out), color 0.15s;
+      transition: transform var(--t-fast) var(--ease-out), color var(--t-fast);
     }
 
     /* Overlapping logos on the Rent or buy / Other services buttons. */
@@ -7096,7 +7096,7 @@
       color: var(--text);
       text-align: left;
       cursor: pointer;
-      transition: border-color 0.15s;
+      transition: border-color var(--t-fast);
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -7131,7 +7131,7 @@
       color: var(--text);
       font-size: 16px;
       font-weight: 600;
-      transition: background-color 0.15s;
+      transition: background-color var(--t-fast);
     }
 
     .landing-return:hover .landing-return-go {
@@ -7433,14 +7433,14 @@
       font-size: 15px;
       font-weight: 600;
       white-space: nowrap;
-      transition: transform 0.12s ease-out, opacity 0.15s;
+      transition: transform var(--t-fast) ease-out, opacity var(--t-fast);
     }
 
     .wp-watch svg {
       width: 17px;
       height: 17px;
       flex: none;
-      transition: transform 0.2s var(--ease-out);
+      transition: transform var(--t-fast) var(--ease-out);
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -7466,7 +7466,7 @@
       overflow: hidden;
       border-radius: 12px;
       background: var(--surface);
-      transition: box-shadow 0.15s, transform 0.12s ease-out;
+      transition: box-shadow var(--t-fast), transform var(--t-fast) ease-out;
     }
 
     .wp-mini img {
@@ -7593,7 +7593,7 @@
       background: transparent;
       color: var(--muted);
       cursor: pointer;
-      transition: border-color 0.15s, background-color 0.15s, color 0.15s, transform 0.12s ease-out;
+      transition: border-color var(--t-fast), background-color var(--t-fast), color var(--t-fast), transform var(--t-fast) ease-out;
     }
 
     .wp-pick-logo {
@@ -7696,6 +7696,388 @@
     }
 
   
+    /* ── Design system: one look per kind of thing, on every page ──
+       Like the type roles below, this block has the last word on components. Each thing is
+       defined once here; older rules above may still set other values, which these override.
+
+         corners     xs 6 (badges) · sm 8 (logos) · img 12 (posters, photos, inner cards)
+                     panel 20 (cards, menus, popups, sheets) · pill (buttons, chips, fields)
+         heights     lg 52 (main actions) · md 44 (buttons, fields, dropdowns, icon buttons)
+                     sm 36 (small toggles, page numbers)
+         buttons     primary: cream fill · secondary: raised fill + hairline · plain: text only
+         icon btn    44px circle, dark fill + hairline, 20px icon (back, close, sound)
+         selected    tabs: ember underline · chips: cream fill · menu rows: raised fill and
+                     the ember mark · outlined controls (service picks, Filters when on, an open
+                     dropdown): raised fill or strong line, ember tick where there is one
+         lines       --line for every hairline, --line-strong for hover / selected
+         surfaces    --bg, --surface (cards, menus, popups), --surface-2 (raised controls);
+                     dimmed backdrop --scrim; no blur anywhere
+         shadows     --shadow-float (menus, panels, popups) · --shadow-badge (labels on pictures)
+         icons       stroke 2; 16 in buttons, 18 in large buttons, 20 in icon buttons
+         press       controls scale to .96, cards to .985; hover lifts cards 4px
+         motion      --t-fast .15s (colour, press) · --t-med .28s (open, move) · --t-slow .45s (fade in)
+         spacing     sections --gap-section (56, 44 on phones); 16 under a section heading */
+    :root {
+      --r-xs: 6px;
+      --r-sm: 8px;
+      --r-img: 12px;
+      --r-panel: 20px;
+      --r-pill: 999px;
+      --h-lg: 52px;
+      --h-md: 44px;
+      --h-sm: 36px;
+      --scrim: rgba(0, 0, 0, 0.8);
+      --shadow-float: 0 24px 60px -20px rgba(0, 0, 0, 0.9);
+      --shadow-badge: 0 2px 10px rgba(0, 0, 0, 0.6);
+      --t-fast: 0.15s;
+      --t-med: 0.28s;
+      --t-slow: 0.45s;
+      --press: 0.96;
+      --press-card: 0.985;
+      --lift: -4px;
+      --gap-section: 56px;
+    }
+
+    @media (max-width: 639px) {
+      :root {
+        --gap-section: 44px;
+      }
+    }
+
+    /* 1. Buttons: three kinds, three heights. */
+    .btn[class] {
+      height: var(--h-md);
+      min-height: 0;
+      padding: 0 20px;
+      gap: 8px;
+      border-radius: var(--r-pill);
+    }
+
+    .btn-lg[class],
+    .pick-box-btn[class],
+    .hero-trailer-btn[class],
+    #startButton[class] {
+      height: var(--h-lg);
+      padding: 0 24px;
+    }
+
+    /* The film's sound toggle sits beside Trailer: a large round icon button. */
+    .hero-actions .hero-icon-btn[class] {
+      width: var(--h-lg);
+      height: var(--h-lg);
+      padding: 0;
+    }
+
+    .btn-primary[class],
+    .wp-watch[class] {
+      background: var(--text);
+      color: var(--bg);
+      border: 1px solid transparent;
+    }
+
+    .btn-quiet[class],
+    .pick-box-btn[class] {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-quiet[class]:hover:not(:disabled),
+      .pick-box-btn[class]:hover:not(:disabled) {
+        background: var(--surface-2);
+        border-color: var(--line-strong);
+      }
+    }
+
+    .wp-watch[class] {
+      height: var(--h-md);
+      border-radius: var(--r-pill);
+    }
+
+    /* The VPN switch: one control wherever it appears (results tools, the film's watch box). */
+    #vpnToggleBtnInline[class],
+    .wp-vpn[class] {
+      height: var(--h-sm);
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-pill);
+      background: transparent;
+      font-size: 14px;
+    }
+
+    /* 2. Icon buttons: back, close and sound are the same 44px circle everywhere. */
+    .page-nav-btn[class],
+    .liquid-glass.rounded-full[class]:not(.w-9),
+    .icon-btn[aria-label="Close"][class] {
+      width: var(--h-md);
+      height: var(--h-md);
+      flex: none;
+    }
+
+    .page-nav-btn[class],
+    .liquid-glass[class],
+    .icon-btn[aria-label="Close"][class] {
+      background: rgba(10, 10, 11, 0.72);
+      border: 1px solid var(--line);
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      color: var(--text);
+    }
+
+    .liquid-glass[class]::before {
+      display: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .page-nav-btn[class]:hover,
+      .liquid-glass[class]:hover {
+        background: var(--surface-2);
+        border-color: var(--line-strong);
+      }
+    }
+
+    .page-nav-btn svg,
+    .liquid-glass.rounded-full:not(.w-9) svg,
+    .icon-btn[aria-label="Close"] svg {
+      width: 20px !important;
+      height: 20px !important;
+    }
+
+    /* 3. Corners. */
+    .poster-card-art[class],
+    .person-card-photo[class],
+    .person-hero-photo[class],
+    .crew-row[class],
+    .wp-feature[class] {
+      border-radius: var(--r-img);
+    }
+
+    .pick-card[class],
+    .watch-panel[class],
+    .premium-popup-panel[class],
+    .custom-filter-popover[class],
+    .filter-panel-responsive[class] {
+      border-radius: var(--r-panel) !important;
+    }
+
+    @media (max-width: 639px) {
+      /* The phone filter panel is a sheet from the bottom: rounded on top only. */
+      .filter-panel-responsive[class] {
+        border-radius: var(--r-panel) var(--r-panel) 0 0 !important;
+      }
+    }
+
+    .svc-option-logo[class],
+    .pick-where-logo[class],
+    .wp-logo[class] {
+      border-radius: var(--r-sm);
+    }
+
+    .poster-corner-badge[class],
+    .context .svc-stack-logo,
+    .ctx-menu-stack .svc-stack-logo {
+      border-radius: var(--r-xs);
+    }
+
+    /* 4. Dropdowns are pills, like the rest of the controls. */
+    .custom-filter-trigger[class]:not(.ctx-more-btn) {
+      height: var(--h-md);
+      padding: 0 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-pill);
+      background: transparent;
+    }
+
+    .custom-filter-trigger[class]:not(.ctx-more-btn).is-open {
+      border-color: var(--line-strong) !important;
+    }
+
+    /* 5. Selected / on. */
+    .custom-filter-item.selected[class] {
+      background: var(--surface-2) !important;
+      border-color: transparent !important;
+      color: var(--text) !important;
+    }
+
+    #homeFilterToggleBtn.border-blue-500[class],
+    #actorFilterToggleBtn.border-blue-500[class] {
+      background: var(--surface-2) !important;
+      border: 1px solid var(--line-strong) !important;
+      color: var(--text) !important;
+    }
+
+    /* 6. Fields: one height, one outline; the outline strengthens while you type in it. */
+    label.filter-field[class],
+    .search-field[class] {
+      height: var(--h-md);
+      border-radius: var(--r-pill);
+    }
+
+    label.filter-field[class] {
+      border: 1px solid var(--line);
+      background: transparent;
+      transition: border-color var(--t-fast);
+    }
+
+    label.filter-field[class]:focus-within {
+      border-color: var(--line-strong);
+    }
+
+    @media (min-width: 640px) {
+      label.filter-field input,
+      .search-field input {
+        font-size: 15px !important;
+      }
+    }
+
+    /* 8. Surfaces: solid, no frosted glass. Menus, panels and popups sit on --surface. */
+    .custom-filter-popover[class],
+    .premium-popup-panel[class],
+    .filter-panel-responsive[class] {
+      background: var(--surface) !important;
+      border: 1px solid var(--line) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: var(--shadow-float) !important;
+    }
+
+    #genericPopupOverlay[class],
+    #mobileSocialSheet[class],
+    .filter-backdrop-responsive[class] {
+      background: var(--scrim) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    .modal-header-container[class] {
+      border-bottom-color: var(--line);
+    }
+
+    /* 9. Shadows. */
+    .poster-corner-badge[class],
+    .poster-card-art img + .poster-corner-badge {
+      box-shadow: var(--shadow-badge);
+      border-color: var(--line);
+    }
+
+    .person-hero-photo[class] {
+      box-shadow: var(--shadow-float);
+    }
+
+    /* 10. Icons: one stroke weight; sizes by where they sit. */
+    button svg[stroke] path,
+    a svg[stroke] path,
+    button svg[stroke],
+    a svg[stroke] {
+      stroke-width: 2;
+    }
+
+    .btn svg,
+    .ghost-btn svg,
+    .pick-box-btn svg,
+    .link-btn svg,
+    .wp-watch svg,
+    .custom-filter-trigger svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .btn-lg svg,
+    .pick-watch svg,
+    .pick-box-btn[class] svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* 11. Menus: rows the same height and shape in every dropdown. */
+    .custom-filter-popover[class] {
+      padding: 6px;
+    }
+
+    .custom-filter-item[class] {
+      min-height: var(--h-md);
+      padding: 0 14px;
+      border-radius: var(--r-img);
+      transition: background-color var(--t-fast), color var(--t-fast);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .custom-filter-item[class]:hover {
+        background: rgba(255, 255, 255, 0.06);
+      }
+    }
+
+    /* 12. Badges: labels on pictures (rating, Watchlist, Viewing) share one shape; counts are
+       quiet numbers that don't shift width as they change. */
+    .poster-corner-badge[class] {
+      height: 24px;
+      padding: 0 8px;
+      background: rgba(10, 10, 11, 0.86);
+      border: 1px solid var(--line);
+    }
+
+    .tab-badge,
+    .svc-chip-count,
+    .section-count {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 13. Press and hover. */
+    :is(.btn, .ghost-btn, .pick-box-btn, .page-nav-btn, .liquid-glass, .svc-chip, .svc-option, .custom-filter-trigger, .icon-btn, .wp-vpn, .wp-watch):active:not(:disabled) {
+      transform: scale(var(--press)) !important;
+    }
+
+    :is(.poster-card-art, .pick-art):active,
+    .person-card:active .person-card-photo {
+      transform: scale(var(--press-card)) !important;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .poster-card-art[class]:hover {
+        transform: translateY(var(--lift));
+      }
+
+      .person-card[class]:hover .person-card-photo {
+        transform: translateY(var(--lift));
+      }
+    }
+
+    /* 15. Spacing between sections, and under their headings. */
+    .film-body[class],
+    .cast-sections[class] {
+      gap: var(--gap-section);
+    }
+
+    @media (max-width: 1023px) {
+      .film-top[class] {
+        gap: var(--gap-section);
+      }
+    }
+
+    .pick[class],
+    .results-controls-card[class] {
+      margin-top: var(--gap-section);
+    }
+
+    .page-footer[class] {
+      margin-top: var(--gap-section);
+    }
+
+    .section-head[class],
+    .film-top .section-head[class] {
+      margin-bottom: 16px;
+    }
+
+    /* 16. Keyboard focus: the ember outline on everything you can reach with Tab; fields show
+       their stronger outline instead (above). */
+    :is(button, a, [role="menuitem"], [tabindex]):focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
     /* ── Type roles: one look per kind of text, on every page ──
        The last word on type, after everything above (some of it older, some generated by
        Tailwind classes in the markup). Each kind of text has one size, weight and colour, so a

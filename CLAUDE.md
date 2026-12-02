@@ -64,6 +64,12 @@ Tokens and components live in the "FILM-NIGHT WORLD" block at the end of the `<s
   `<style>` sets them and lists the values. New text should use one of those roles, not a new size.
 - Buttons are pills (`.btn`, `.btn-primary`, `.btn-quiet`, `.ghost-btn`, `.link-btn`), sentence
   case, never all caps. No small labels above headings.
+- Components follow the "Design system" block just before "Type roles" (end of the `<style>`): corners
+  (`--r-xs/sm/img/panel/pill`), heights (`--h-lg` 52, `--h-md` 44, `--h-sm` 36), button kinds, the 44px
+  round icon button, selected states, fields, `--line`/`--line-strong`, surfaces (no blur), shadows
+  (`--shadow-float`, `--shadow-badge`), icon sizes, menu rows, badges, press/hover (`--press`, `--lift`),
+  durations (`--t-fast/med/slow`) and section spacing (`--gap-section`). Its header comment lists the
+  values; new components should use these tokens, not new numbers.
 - No emoji as icons. Inline SVG or nothing. Region flags are the exception.
 - Landing: the whole scan form is one bar (`.ask-bar`: username, optional friend, "Streaming on"
   pill, button) that stacks into a card on phones. "Streaming on" grows the bar itself downwards
