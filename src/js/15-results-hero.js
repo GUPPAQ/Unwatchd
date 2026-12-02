@@ -171,10 +171,41 @@
     // "Choose your services" in the results line when none are picked: open the start page's
     // form (results wait behind "Back to your results") with the service picker open.
     function chooseServicesFromResults() {
-      if (!scanPanelExpanded) expandScanPanel();
-      window.scrollTo({ top: 0, behavior: prefersReducedMotion.matches ? 'auto' : 'smooth' });
-      const pill = document.getElementById('servicePill');
-      if (pill && pill.getAttribute('aria-expanded') !== 'true') pill.click();
+      openServicesPopup();
+    }
+
+    // "Your services" on the results: the start page's service chips in a popup. The scan keeps
+    // every service for each film, so picks need no new scan: the results catch up once, when
+    // the popup closes.
+    function openServicesPopup() {
+      if (isScanning) return;
+      closeAllCustomFilterPopovers();
+      const region = REGION_META[currentRegion]?.name || currentRegion;
+      openCustomPopup('Your services', `<p class="svc-pop-lede">Tap the services you pay for in ${escapeHTML(region)}. Your results update right away, no new scan needed.</p>
+        <div id="servicesPopupGrid" class="svc-options"></div>
+        <div class="svc-pop-foot"><span id="servicesPopupCount" class="svc-pop-count"></span><button type="button" class="btn btn-primary" onclick="closeGenericPopup()">Done</button></div>`);
+      const grid = document.getElementById('servicesPopupGrid');
+      if (grid) {
+        [...currentProviders]
+          .sort((a, b) => (a.priority || 100) - (b.priority || 100))
+          .forEach(provider => grid.appendChild(createBrowserTile(provider)));
+      }
+      servicesChangedWhileOpen = false;
+      updateBrowserSaveBtn();
+      window._onGenericPopupClose = () => {
+        renderSelectedView();
+        if (servicesChangedWhileOpen && scannedMovies.length > 0) {
+          // A one-service chip for a service that's no longer picked would show nothing.
+          const picked = new Set(getSelectedProviderList().map(p => p.name));
+          if (!homeFilterProviders.has('all') && [...homeFilterProviders].some(n => !picked.has(n))) homeFilterProviders = new Set(['all']);
+          tonightPickKey = null;
+          currentPage = 1;
+          if (typeof renderAllCustomFilters === 'function') renderAllCustomFilters('home');
+          applyFiltersAndRender();
+        }
+        servicesChangedWhileOpen = false;
+        updateScanPanelMode();
+      };
     }
 
     // Tablets and up: the results bar lives in the top bar, after the logo (like a streaming app's
@@ -473,6 +504,10 @@
       const friend = isFriendMatchActive ? (localStorage.getItem('ps_friend_username') || '').trim() : '';
       const userEl = document.getElementById('scanCompactUser');
       if (userEl) userEl.textContent = friend ? `${user} and ${friend}` : user;
+      const userNameEl = document.getElementById('scanCompactUserName');
+      if (userNameEl) userNameEl.textContent = friend ? `${user} and ${friend}` : user;
+      const menuStack = document.getElementById('scanCompactUserServices');
+      if (menuStack) menuStack.innerHTML = serviceStackHTML(getSelectedProviderList(), 3);
 
       const compactBar = document.getElementById('scanCompactBar');
       if (compactBar) compactBar.classList.toggle('no-services', selectedServiceIds.size === 0);
