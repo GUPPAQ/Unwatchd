@@ -169,6 +169,8 @@
       const n = selectedServiceIds.size;
       const count = document.getElementById('serviceBrowserCount');
       if (count) count.textContent = n === 0 ? 'None picked yet' : `${n} picked`;
+      const popCount = document.getElementById('servicesPopupCount');
+      if (popCount) popCount.textContent = n === 0 ? 'None picked yet' : `${n} picked`;
     }
 
     // The panel unfolds out of the bar (desktop: hanging under it at full width; phones: inside

@@ -3,6 +3,10 @@
       const overlay = document.getElementById('genericPopupOverlay');
       const content = document.getElementById('genericPopupContent');
       if (!overlay) return;
+      // A popup that needs to act on closing (Your services) leaves a one-time callback.
+      const onClose = window._onGenericPopupClose;
+      window._onGenericPopupClose = null;
+      if (onClose) { try { onClose(); } catch (e) { logIgnored('closeGenericPopup', e); } }
 
       // Animate out
       if (content) {

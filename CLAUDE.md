@@ -68,8 +68,10 @@ Tokens and components live in the "FILM-NIGHT WORLD" block at the end of the `<s
 - Landing: the whole scan form is one bar (`.ask-bar`: username, optional friend, "Streaming on"
   pill, button) that stacks into a card on phones. "Streaming on" grows the bar itself downwards
   into a card of service chips (a second grid row); picks apply as you tap. While scanning, the bar
-  itself shows the progress. "Change" on the results puts `body.landing-mode` on, which hides the
-  results until "Back to your results". The poster wall drifts (CSS), still for reduced motion.
+  itself shows the progress. "Change watchlist" on the results puts `body.landing-mode` on, which hides the
+  results until "Back to your results". "Your services" (`openServicesPopup()`) changes services in
+  a popup on the results with no rescan (the scan keeps every service). The results bar is a row of
+  links in the top bar from 1280px, and one name-with-menu control below that. The poster wall drifts (CSS), still for reduced motion.
 - Film, person and cast pages build from the shared pieces in `src/js/17-pages.js`
   (`posterCardHTML`, `personCardHTML`, `pageNavHTML`, `pageFooterHTML`), so a film or a person looks
   the same everywhere. Section headings are `.section-head` > `.section-title` (serif).

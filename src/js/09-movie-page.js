@@ -314,6 +314,7 @@
     // with the service picker open.
     function chooseServicesFromFilm() {
       goHomeFromPage();
+      if (scannedMovies.length && typeof openServicesPopup === 'function') { openServicesPopup(); return; }
       if (scannedMovies.length && !scanPanelExpanded && typeof expandScanPanel === 'function') expandScanPanel();
       window.scrollTo({ top: 0 });
       const pill = document.getElementById('servicePill');

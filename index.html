@@ -2250,48 +2250,10 @@
       margin-left: 40px;
     }
 
-    /* "More" (Send to a friend, Compare with a friend) is only for tablets, where the whole row
-       doesn't fit in the top bar; laptops show both links, phones keep the row under the bar. */
-    .ctx-more {
-      display: none;
-      position: relative;
-    }
-
     @media (min-width: 640px) and (max-width: 1023px) {
       .topbar-nav {
         margin-left: 28px;
       }
-
-      .topbar-nav .ctx-more {
-        display: block;
-      }
-
-      .topbar-nav #scanCompactShareBtn,
-      .topbar-nav #scanCompactFriendBtn {
-        display: none !important;
-      }
-    }
-
-    .topbar-nav .ctx-more-btn[class] {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      width: auto;
-      height: auto;
-      min-height: 32px;
-      padding: 0;
-      border: 0;
-      border-radius: 0;
-      background: none;
-      box-shadow: none;
-      color: var(--muted);
-      font-size: 15px !important;
-      font-weight: 500 !important;
-      text-decoration: none;
-    }
-
-    .topbar-nav .ctx-more-btn.is-open[class] {
-      color: var(--text);
     }
 
     .ctx-more-chev {
@@ -2310,8 +2272,132 @@
       min-width: 220px;
     }
 
-    #scanCompactBar:has(#scanCompactFriendBtn.hidden) #scanCompactMoreFriend {
+    #scanCompactBar:has(#scanCompactFriendBtn.hidden) #scanCompactUserFriend {
       display: none;
+    }
+
+    /* Below 1280px the row is one control, the name with a menu (Your services, Change watchlist,
+       Send to a friend, Compare with a friend): under the top bar on phones, in it on tablets and
+       small laptops. A long name ends in "…" instead of wrapping. Wider screens show the links. */
+    .ctx-user {
+      display: none;
+      position: relative;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    @media (max-width: 1279px) {
+      #scanCompactBar:not(.hidden) > :not(.ctx-user) {
+        display: none !important;
+      }
+
+      #scanCompactBar .ctx-user {
+        display: block;
+      }
+    }
+
+    #scanCompactBar .ctx-user-btn[class] {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: auto !important;
+      max-width: 100%;
+      height: auto !important;
+      min-height: 44px;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: none !important;
+      box-shadow: none !important;
+      color: var(--text) !important;
+      font-size: 16px !important;
+      font-weight: 600 !important;
+      text-decoration: none;
+    }
+
+    .topbar-nav #scanCompactBar .ctx-user-btn[class] {
+      font-size: 15px !important;
+      max-width: 260px;
+    }
+
+    /* Wide screens: the name in the row of links, cut short if it's very long. */
+    .topbar-nav #scanCompactBar > .ctx-user-plain {
+      display: inline-block;
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      vertical-align: middle;
+    }
+
+    /* The menu always uses the full labels (the phone row used to have short ones). */
+    #scanCompactBar .ctx-user-menu .lbl-long {
+      display: inline !important;
+    }
+
+    #scanCompactBar .ctx-user-menu .is-copied .lbl-long {
+      display: none !important;
+    }
+
+    .ctx-user-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ctx-user-btn .ctx-more-chev {
+      flex: none;
+      color: var(--muted);
+    }
+
+    .ctx-user-menu[class] {
+      left: 0;
+      min-width: 250px;
+      max-width: calc(100vw - 2 * var(--pad));
+    }
+
+    .ctx-menu-services[class] {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .ctx-menu-stack:empty {
+      display: none;
+    }
+
+    .ctx-menu-stack .svc-stack-logo {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      box-shadow: 0 0 0 2px var(--surface);
+    }
+
+    .ctx-menu-stack .svc-stack-more {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* "Your services" popup on the results: the same chips as the start page's picker. */
+    .svc-pop-lede {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .svc-pop-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 22px;
+    }
+
+    .svc-pop-count {
+      color: var(--muted);
+      font-size: 14px;
     }
 
     .topbar-nav:empty {
@@ -2340,7 +2426,7 @@
       display: none;
     }
 
-    .topbar-nav #scanCompactBar > span:first-child {
+    .topbar-nav #scanCompactBar > .ctx-user-plain {
       color: var(--text);
       font-weight: 600;
     }
@@ -3587,7 +3673,7 @@
         display: inline;
       }
 
-      #scanCompactBar:not(.hidden) > span:first-child {
+      #scanCompactBar:not(.hidden) > .ctx-user-plain {
         color: var(--text);
       }
     }
@@ -7877,20 +7963,23 @@
       <section id="resultsSection" class="results hidden">
         <!-- Context line: replaces the scan form while results are showing (see 15-results-hero.js) -->
         <div id="scanCompactBar" class="context hidden" aria-label="Current scan">
-          <span><span class="ctx-label">Watchlist </span><strong id="scanCompactUser"></strong></span><span class="context-dot" aria-hidden="true"></span>
-          <span id="scanCompactServices" class="context-services"></span><span class="context-dot context-services" aria-hidden="true"></span>
-          <button id="scanCompactChangeBtn" type="button" class="link-btn"><svg class="ctx-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></svg>Change</button>
+          <!-- Phones: the whole row is one menu under the name. -->
+          <div class="ctx-user custom-filter-dropdown-container">
+            <button id="scanCompactUserBtn" type="button" class="link-btn custom-filter-trigger ctx-more-btn ctx-user-btn" aria-haspopup="menu" aria-expanded="false" onclick="toggleCustomFilterMenu(this, 'scanCompactUserMenu')"><span id="scanCompactUserName" class="ctx-user-name"></span><svg class="ctx-more-chev" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></button>
+            <div id="scanCompactUserMenu" class="custom-filter-popover hidden ctx-more-menu ctx-user-menu" role="menu">
+              <button type="button" role="menuitem" class="custom-filter-item ctx-menu-services" onclick="openServicesPopup()"><span>Your services</span><span id="scanCompactUserServices" class="ctx-menu-stack"></span></button>
+              <button type="button" role="menuitem" class="custom-filter-item" onclick="closeAllCustomFilterPopovers(); document.getElementById('scanCompactChangeBtn').click()">Change watchlist</button>
+              <button type="button" role="menuitem" class="custom-filter-item" onclick="shareInviteLink(this); setTimeout(closeAllCustomFilterPopovers, 1200)"><span class="lbl-long">Send to a friend</span><span class="lbl-copied" aria-live="polite">Link copied</span></button>
+              <button id="scanCompactUserFriend" type="button" role="menuitem" class="custom-filter-item" onclick="closeAllCustomFilterPopovers(); document.getElementById('scanCompactFriendBtn').click()">Compare with a friend</button>
+            </div>
+          </div>
+          <span class="ctx-user-plain"><span class="ctx-label">Watchlist </span><strong id="scanCompactUser"></strong></span><span class="context-dot" aria-hidden="true"></span>
+          <button id="scanCompactServicesBtn" type="button" class="link-btn" onclick="openServicesPopup()">Your services</button><span class="context-dot" aria-hidden="true"></span>
+          <button id="scanCompactChangeBtn" type="button" class="link-btn"><svg class="ctx-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></svg>Change watchlist</button>
           <span class="context-dot" aria-hidden="true"></span>
           <button id="scanCompactShareBtn" type="button" class="link-btn"><svg class="ctx-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15V4m0 0L8 8m4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg><span class="lbl-long">Send to a friend</span><span class="lbl-short">Send link</span><span class="lbl-copied" aria-live="polite">Link copied</span></button>
           <span class="context-dot" aria-hidden="true"></span>
           <button id="scanCompactFriendBtn" type="button" class="link-btn"><svg class="ctx-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6 9a6 6 0 0 1 12 0m1-9a3 3 0 1 0 0-6m2.5 15H21a5 5 0 0 0-4-4.9"/></svg><span class="lbl-long">Compare with a friend</span><span class="lbl-short">Compare</span></button>
-          <div class="ctx-more custom-filter-dropdown-container">
-            <button id="scanCompactMoreBtn" type="button" class="link-btn custom-filter-trigger ctx-more-btn" aria-haspopup="menu" aria-expanded="false" onclick="toggleCustomFilterMenu(this, 'scanCompactMoreMenu')">More<svg class="ctx-more-chev" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></button>
-            <div id="scanCompactMoreMenu" class="custom-filter-popover hidden ctx-more-menu" role="menu">
-              <button id="scanCompactMoreShare" type="button" role="menuitem" class="custom-filter-item" onclick="shareInviteLink(this); setTimeout(closeAllCustomFilterPopovers, 1200)"><span class="lbl-long">Send to a friend</span><span class="lbl-copied" aria-live="polite">Link copied</span></button>
-              <button id="scanCompactMoreFriend" type="button" role="menuitem" class="custom-filter-item" onclick="closeAllCustomFilterPopovers(); document.getElementById('scanCompactFriendBtn').click()">Compare with a friend</button>
-            </div>
-          </div>
         </div>
 
         <h2 id="resultsHeadline" class="display display-sm"></h2>
