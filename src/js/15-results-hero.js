@@ -325,18 +325,22 @@
         region = m.vpnInfo.region;
         viaVpn = true;
       }
-      // Where it streams: the service's logo and name, and whether it's included or needs a VPN.
+      // Where it streams, in the film page's watch card: logo, name, and whether it's included or
+      // needs a VPN (other services that have it are named under it), then Watch.
+      const box = document.getElementById('tonightPickWatchBox');
+      if (box) box.classList.toggle('hidden', !serviceName);
       const where = document.getElementById('tonightPickWhere');
       if (where) {
         if (!serviceName) where.innerHTML = '';
         else {
           const logoUrl = getProviderLogoUrl(serviceName);
           const others = viaVpn ? [] : [...new Set(local.map(cleanProviderName))].filter(n => n !== serviceName);
-          const name = others.length ? `${serviceName} and ${others.length === 1 ? others[0] : `${others.length} more`}` : serviceName;
           const status = viaVpn
-            ? `<span class="pick-where-status is-vpn">Needs a VPN set to ${escapeHTML(REGION_META[region]?.name || region)}</span>`
-            : `<span class="pick-where-status">${selectedServiceIds.size === 0 ? `Streaming in ${escapeHTML(REGION_META[currentRegion]?.name || currentRegion)}` : 'Included with your subscription'}</span>`;
-          where.innerHTML = `<span class="pick-where-logo">${logoUrl ? `<img src="${escapeHTML(logoUrl)}" alt="">` : ''}</span><span class="pick-where-text"><span class="pick-where-name">On ${escapeHTML(name)}</span>${status}</span>`;
+            ? `Needs a VPN set to ${REGION_META[region]?.name || region}`
+            : others.length
+              ? `Also on ${others.length === 1 ? others[0] : `${others[0]} and ${others.length - 1} more`}`
+              : (selectedServiceIds.size === 0 ? `Streaming in ${REGION_META[currentRegion]?.name || currentRegion}` : 'Included with your subscription');
+          where.innerHTML = `<span class="wp-logo">${logoUrl ? `<img src="${escapeHTML(logoUrl)}" alt="">` : `<span>${escapeHTML(serviceName.slice(0, 2))}</span>`}</span><span class="wp-text"><span class="wp-name">${escapeHTML(serviceName)}</span><span class="wp-sub${viaVpn ? ' is-vpn' : ''}">${escapeHTML(status)}</span></span>`;
         }
       }
 
@@ -350,7 +354,8 @@
           const directLink = getJustWatchLink(m, region, serviceName, false); // the film's own page, once known
           if (directLink) { link = directLink; appLink = null; }
           watch.href = link;
-          watch.textContent = `Watch on ${serviceName}`;
+          const label = watch.querySelector('.wp-watch-label');
+          if (label) label.textContent = `Watch on ${serviceName}`;
           watch.onclick = (e) => { if (appLink) { e.preventDefault(); openStreamingService(link, appLink); } };
           watch.classList.remove('hidden');
         } else {
