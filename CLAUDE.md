@@ -59,6 +59,9 @@ Tokens and components live in the "FILM-NIGHT WORLD" block at the end of the `<s
   sizes. No text below 12px, no letter-spaced capitals, no other faces (ratings show the IMDb logo,
   `IMDB_TAG_HTML`). The "Type system" block at the end of the `<style>` folds older utility classes
   (font-black, uppercase, tracking-*, text-[10px]) into these rules.
+  Each kind of text has one look everywhere (page title, details line, synopsis, lede, card title,
+  card line, field label/value, panel title, buttons): the "Type roles" block at the very end of the
+  `<style>` sets them and lists the values. New text should use one of those roles, not a new size.
 - Buttons are pills (`.btn`, `.btn-primary`, `.btn-quiet`, `.ghost-btn`, `.link-btn`), sentence
   case, never all caps. No small labels above headings.
 - No emoji as icons. Inline SVG or nothing. Region flags are the exception.
