@@ -2238,7 +2238,7 @@
       gap: 2px;
     }
 
-    /* Laptops and up: the results bar ("gp12 · Change · Send to a friend · Compare with a friend")
+    /* Tablets and up: the results bar ("gp12 · Change · Send to a friend · Compare with a friend")
        sits in the top bar after the logo, like a streaming app's menu (placeResultsBar() in
        15-results-hero.js moves it there and back). Plain text links: your name in white, the
        rest grey until hovered, no dots, no logos. */
@@ -2248,6 +2248,70 @@
       display: flex;
       align-items: center;
       margin-left: 40px;
+    }
+
+    /* "More" (Send to a friend, Compare with a friend) is only for tablets, where the whole row
+       doesn't fit in the top bar; laptops show both links, phones keep the row under the bar. */
+    .ctx-more {
+      display: none;
+      position: relative;
+    }
+
+    @media (min-width: 640px) and (max-width: 1023px) {
+      .topbar-nav {
+        margin-left: 28px;
+      }
+
+      .topbar-nav .ctx-more {
+        display: block;
+      }
+
+      .topbar-nav #scanCompactShareBtn,
+      .topbar-nav #scanCompactFriendBtn {
+        display: none !important;
+      }
+    }
+
+    .topbar-nav .ctx-more-btn[class] {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      width: auto;
+      height: auto;
+      min-height: 32px;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      color: var(--muted);
+      font-size: 15px !important;
+      font-weight: 500 !important;
+      text-decoration: none;
+    }
+
+    .topbar-nav .ctx-more-btn.is-open[class] {
+      color: var(--text);
+    }
+
+    .ctx-more-chev {
+      width: 15px;
+      height: 15px;
+      transition: transform 0.15s;
+    }
+
+    .ctx-more-btn.is-open .ctx-more-chev {
+      transform: rotate(180deg);
+    }
+
+    .ctx-more-menu[class] {
+      left: -12px;
+      width: max-content;
+      min-width: 220px;
+    }
+
+    #scanCompactBar:has(#scanCompactFriendBtn.hidden) #scanCompactMoreFriend {
+      display: none;
     }
 
     .topbar-nav:empty {
@@ -4616,6 +4680,35 @@
       position: relative;
       margin-top: 0;
       margin-bottom: 0;
+    }
+
+    /* Below laptop width the tabs and the tools don't fit on one line, so the bar is two rows on
+       purpose: the tabs on their own line (their hairline runs under them, edge to edge), then
+       the tools across the full width under it, the search field taking what's left. */
+    @media (max-width: 1199px) {
+      .results-controls-card > .results-bar {
+        row-gap: 0;
+        border-bottom: 0;
+      }
+
+      .results-controls-card > .results-bar > .tabs {
+        flex: 1 1 100%;
+        margin-inline: calc(var(--pad) * -1);
+        padding-inline: var(--pad);
+        max-width: none;
+        box-shadow: inset 0 -1px 0 var(--line);
+      }
+
+      .results-controls-card > .results-bar > .results-tools {
+        flex: 1 1 100%;
+        justify-content: flex-start;
+        gap: 8px;
+        padding: 12px 0;
+      }
+
+      .results-controls-card > .results-bar > .results-tools .filter-field {
+        max-width: none;
+      }
     }
 
     .tabs[id] {
@@ -7804,6 +7897,13 @@
           <button id="scanCompactShareBtn" type="button" class="link-btn"><svg class="ctx-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15V4m0 0L8 8m4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg><span class="lbl-long">Send to a friend</span><span class="lbl-short">Send link</span><span class="lbl-copied" aria-live="polite">Link copied</span></button>
           <span class="context-dot" aria-hidden="true"></span>
           <button id="scanCompactFriendBtn" type="button" class="link-btn"><svg class="ctx-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6 9a6 6 0 0 1 12 0m1-9a3 3 0 1 0 0-6m2.5 15H21a5 5 0 0 0-4-4.9"/></svg><span class="lbl-long">Compare with a friend</span><span class="lbl-short">Compare</span></button>
+          <div class="ctx-more custom-filter-dropdown-container">
+            <button id="scanCompactMoreBtn" type="button" class="link-btn custom-filter-trigger ctx-more-btn" aria-haspopup="menu" aria-expanded="false" onclick="toggleCustomFilterMenu(this, 'scanCompactMoreMenu')">More<svg class="ctx-more-chev" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></button>
+            <div id="scanCompactMoreMenu" class="custom-filter-popover hidden ctx-more-menu" role="menu">
+              <button id="scanCompactMoreShare" type="button" role="menuitem" class="custom-filter-item" onclick="shareInviteLink(this); setTimeout(closeAllCustomFilterPopovers, 1200)"><span class="lbl-long">Send to a friend</span><span class="lbl-copied" aria-live="polite">Link copied</span></button>
+              <button id="scanCompactMoreFriend" type="button" role="menuitem" class="custom-filter-item" onclick="closeAllCustomFilterPopovers(); document.getElementById('scanCompactFriendBtn').click()">Compare with a friend</button>
+            </div>
+          </div>
         </div>
 
         <h2 id="resultsHeadline" class="display display-sm"></h2>

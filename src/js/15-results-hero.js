@@ -177,10 +177,10 @@
       if (pill && pill.getAttribute('aria-expanded') !== 'true') pill.click();
     }
 
-    // Laptops and up: the results bar lives in the top bar, after the logo (like a streaming app's
+    // Tablets and up: the results bar lives in the top bar, after the logo (like a streaming app's
     // menu); narrower screens keep it above the headline. The bar is moved, not copied, so its
     // buttons and the code that fills it don't need to know where it is.
-    const RESULTS_BAR_IN_TOPBAR = window.matchMedia('(min-width: 1024px)');
+    const RESULTS_BAR_IN_TOPBAR = window.matchMedia('(min-width: 640px)'); // tablets fold two links into "More"
     let resultsBarHome = null;
     function placeResultsBar() {
       const bar = document.getElementById('scanCompactBar');
