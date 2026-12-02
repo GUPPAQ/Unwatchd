@@ -257,12 +257,10 @@
       return info;
     }
 
-    // Tagline and synopsis for the pick shown now (filled in when the lookup lands).
+    // Synopsis for the pick shown now (filled in when the lookup lands). Two lines at most.
     function fillTonightPickText(m, info) {
       if (currentTonightPick !== m) return;
-      const tagline = document.getElementById('tonightPickTagline');
       const overview = document.getElementById('tonightPickOverview');
-      if (tagline) tagline.textContent = info ? info.tagline : '';
       if (overview) overview.textContent = info ? info.overview : '';
     }
 
