@@ -5342,9 +5342,11 @@
       }
     }
 
-    /* Back and close: solid, quiet circles, the same on every page. */
+    /* Back and close: solid, quiet circles, the same on every page. They sit at the top of the
+       page and scroll away with it, so they never cover what's below (the browser's back and the
+       phone's swipe-back still work further down). */
     .page-nav {
-      position: fixed;
+      position: absolute;
       top: 0;
       left: 0;
       right: 0;
@@ -7239,6 +7241,16 @@
     @media (max-width: 639px) {
       .rail[class] {
         --gap: 12px;
+      }
+    }
+
+    /* Wide screens: a little room at the row's ends, so the light edge a card gets on hover isn't
+       cut off on the first and last card. The negative margin keeps the cards where they were. */
+    @media (min-width: 900px) {
+      .rail[class] {
+        margin-inline: -3px;
+        padding-inline: 3px;
+        scroll-padding-inline: 3px;
       }
     }
 
