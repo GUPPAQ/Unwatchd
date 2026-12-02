@@ -4111,8 +4111,9 @@
       color: #0a0a0b;
     }
 
-    /* Tonight's pick: a section of its own (heading, "Another pick"), then a raised card: the film's
-       words on the left, its still on the right, the still melting into the card (not the page). */
+    /* Tonight's pick: a billboard. The film's still fills the whole card and the words and buttons
+       sit over its lower left, on a dark fade so they stay readable (on phones: the still on top,
+       the words under it). */
     .pick {
       margin-top: 40px;
     }
@@ -4129,8 +4130,8 @@
     .pick-card {
       position: relative;
       display: grid;
-      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-      min-height: clamp(380px, 30vw, 500px);
+      grid-template-columns: minmax(0, 1fr);
+      min-height: clamp(460px, 42vw, 640px);
       overflow: hidden;
       border: 1px solid var(--line);
       border-radius: 22px;
@@ -4140,7 +4141,7 @@
 
     .pick-art {
       position: relative;
-      grid-column: 2;
+      grid-column: 1;
       grid-row: 1;
       padding: 0;
       border: 0;
@@ -4163,13 +4164,15 @@
       visibility: hidden;
     }
 
-    /* The still's left edge fades into the card's own surface. */
+    /* Darkened towards the lower left, where the words are, and clear where the picture is. */
     .pick-art::after {
       content: '';
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: linear-gradient(to right, var(--surface) 0%, rgba(21, 21, 23, 0.6) 14%, rgba(21, 21, 23, 0) 38%);
+      background:
+        linear-gradient(to right, rgba(10, 10, 11, 0.9) 0%, rgba(10, 10, 11, 0.62) 30%, rgba(10, 10, 11, 0) 62%),
+        linear-gradient(to top, rgba(10, 10, 11, 0.85) 0%, rgba(10, 10, 11, 0) 50%);
     }
 
     .pick.is-swapping .pick-art img {
@@ -4177,7 +4180,7 @@
     }
 
     @media (hover: hover) and (pointer: fine) {
-      .pick-art:hover img {
+      .pick-card:hover .pick-art img {
         transform: scale(1.03);
       }
     }
@@ -4189,10 +4192,11 @@
       grid-row: 1;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-end;
       gap: 14px;
       min-width: 0;
-      padding: clamp(24px, 3vw, 48px);
+      max-width: min(46rem, 70%);
+      padding: clamp(28px, 3.4vw, 56px);
     }
 
     .pick-logo {
@@ -4291,16 +4295,16 @@
     .pick-where {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-top: 4px;
+      gap: 10px;
+      margin-top: 2px;
     }
 
     .pick-where-logo {
-      width: 40px;
-      height: 40px;
+      width: 28px;
+      height: 28px;
       flex: none;
       overflow: hidden;
-      border-radius: 11px;
+      border-radius: 8px;
       background: var(--surface-2);
     }
 
@@ -4312,7 +4316,9 @@
 
     .pick-where-text {
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
+      align-items: baseline;
+      column-gap: 8px;
       min-width: 0;
       line-height: 1.35;
     }
@@ -4388,35 +4394,25 @@
       font-weight: 500;
     }
 
-    /* Where it streams and what to do about it, in one inset box: the service (logo, name,
-       status), Watch across the full width, and Trailer and Another pick side by side under it.
-       Darker than the card, so it reads as a well in it rather than another grey panel. */
-    .pick-watchbox {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      width: 100%;
-      max-width: 26rem;
-      margin-top: 6px;
-      padding: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      border-radius: 18px;
-      background: var(--bg);
-    }
-
-    .pick-watchbox .wp-feature-top:empty,
-    .pick-watchbox .wp-watch.hidden {
-      display: none;
-    }
-
-    .pick-watchbox .wp-watch {
-      flex: none; /* .wp-watch grows sideways in the film page's row; here it's a full-width row of its own */
-    }
-
     .pick-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .pick-watch {
+      gap: 10px;
+      flex: none;
+    }
+
+    .pick-watch svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .pick-watch.hidden {
+      display: none;
     }
 
     .pick-box-btn {
@@ -4425,11 +4421,11 @@
       justify-content: center;
       gap: 8px;
       min-width: 0;
-      height: 44px;
-      padding: 0 12px;
+      height: 54px;
+      padding: 0 22px;
       border: 0;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.07);
+      background: rgba(52, 52, 56, 0.78);
       color: var(--text);
       font-size: 15px;
       font-weight: 500;
@@ -4456,16 +4452,11 @@
 
     @media (hover: hover) and (pointer: fine) {
       .pick-box-btn:hover:not(:disabled) {
-        background: rgba(255, 255, 255, 0.12);
+        background: rgba(72, 72, 77, 0.85);
       }
     }
 
     /* Laptops: the words get half the card, so the details and buttons have room. */
-    @media (min-width: 900px) and (max-width: 1599px) {
-      .pick-card {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      }
-    }
 
     /* Narrower screens: the still on top, the words under it. */
     @media (max-width: 899px) {
@@ -4487,6 +4478,7 @@
       .pick-body {
         grid-column: 1;
         grid-row: 2;
+        max-width: none;
         margin-top: -36px;
         padding-top: 0;
       }
@@ -4502,6 +4494,16 @@
         padding: 0 18px 20px;
       }
 
+      /* Phones: Watch across the width, Trailer and Another pick sharing the row under it. */
+      .pick-watch {
+        flex: 1 1 100%;
+      }
+
+      .pick-box-btn {
+        flex: 1 1 0;
+        height: 48px;
+        padding: 0 12px;
+      }
     }
 
     /* Tabs, tools, filter panel */
@@ -7586,10 +7588,9 @@
               </div>
               <p id="tonightPickMeta" class="pick-meta"></p>
               <p id="tonightPickOverview" class="pick-overview"></p>
-              <div id="tonightPickWatchBox" class="pick-watchbox">
-                <div id="tonightPickWhere" class="wp-feature-top"></div>
-                <a id="tonightPickWatch" href="#" target="_blank" rel="noopener noreferrer" class="wp-watch"><span class="wp-watch-label"></span><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
-                <div class="pick-actions">
+              <div id="tonightPickWhere" class="pick-where"></div>
+              <div class="pick-actions">
+                <a id="tonightPickWatch" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg pick-watch"><span class="pick-watch-label"></span><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
                 <button id="tonightPickTrailer" type="button" class="pick-box-btn">
                   <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
                   Trailer
@@ -7598,7 +7599,6 @@
                   <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.6 15a7 7 0 0011.9 2.5L20 15M4 9l2.5-2.5A7 7 0 0118.4 9"></path></svg>
                   Another pick
                 </button>
-                </div>
               </div>
             </div>
             <button id="tonightPickArt" type="button" class="pick-art" aria-label="Open film details">
