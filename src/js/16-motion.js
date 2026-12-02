@@ -198,3 +198,29 @@
       queue();
     }
     watchStuckBars();
+
+    // Back/close on full pages float over the content. Tuck them away while scrolling down and
+    // bring them back on the first scroll up, near the top, or when one gets keyboard focus.
+    function watchPageNav() {
+      const last = new WeakMap();
+      // Tuck only the nav on screen (a hidden page's nav keeps showing when it opens again);
+      // bring every one back.
+      const setTucked = (on) => document.querySelectorAll('.page-nav').forEach(n => {
+        if (!on) n.classList.remove('is-tucked');
+        else if (n.getClientRects().length) n.classList.add('is-tucked');
+      });
+      document.addEventListener('scroll', (e) => {
+        const el = e.target === document ? document.scrollingElement : e.target;
+        if (!el || el.scrollHeight <= el.clientHeight) return;
+        const y = el.scrollTop;
+        const prev = last.has(el) ? last.get(el) : y;
+        last.set(el, y);
+        if (y < 80) { setTucked(false); return; }
+        if (y - prev > 6) setTucked(true);
+        else if (prev - y > 6) setTucked(false);
+      }, { capture: true, passive: true });
+      document.addEventListener('focusin', (e) => {
+        if (e.target.closest && e.target.closest('.page-nav')) setTucked(false);
+      });
+    }
+    watchPageNav();

@@ -5373,6 +5373,24 @@
       height: 20px;
     }
 
+    /* Scrolling down tucks back/close away so they don't sit on top of the page; scrolling up
+       (or reaching the top) brings them back. Set by watchPageNav() in 16-motion.js. */
+    .page-nav .page-nav-btn {
+      transition: background-color 0.15s, border-color 0.15s, transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease-out;
+    }
+
+    .page-nav.is-tucked .page-nav-btn {
+      transform: translateY(calc(-100% - 24px));
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .page-nav.is-tucked .page-nav-btn {
+        transform: none;
+      }
+    }
+
     .page-nav-btn:active {
       transform: scale(0.94);
       transition-duration: 0.06s;
