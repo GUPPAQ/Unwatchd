@@ -177,6 +177,27 @@
       if (pill && pill.getAttribute('aria-expanded') !== 'true') pill.click();
     }
 
+    // Laptops and up: the results bar lives in the top bar, after the logo (like a streaming app's
+    // menu); narrower screens keep it above the headline. The bar is moved, not copied, so its
+    // buttons and the code that fills it don't need to know where it is.
+    const RESULTS_BAR_IN_TOPBAR = window.matchMedia('(min-width: 1024px)');
+    let resultsBarHome = null;
+    function placeResultsBar() {
+      const bar = document.getElementById('scanCompactBar');
+      const nav = document.getElementById('topbarNav');
+      if (!bar || !nav) return;
+      if (!resultsBarHome) {
+        resultsBarHome = document.createComment('results bar');
+        bar.parentNode.insertBefore(resultsBarHome, bar);
+      }
+      if (RESULTS_BAR_IN_TOPBAR.matches) {
+        if (bar.parentNode !== nav) nav.appendChild(bar);
+      } else if (bar.parentNode !== resultsBarHome.parentNode) {
+        resultsBarHome.parentNode.insertBefore(bar, resultsBarHome.nextSibling);
+      }
+    }
+    if (RESULTS_BAR_IN_TOPBAR.addEventListener) RESULTS_BAR_IN_TOPBAR.addEventListener('change', placeResultsBar);
+
     // Runs the scan the results came from: same username, and the friend only if the results
     // were a comparison (the friend field can hold a name from an invite link or an unfinished edit).
     function rerunLastScan() {
@@ -632,6 +653,7 @@
       on('scanCompactChangeBtn', () => { expandScanPanel(); if (el.usernameInput) el.usernameInput.focus({ preventScroll: true }); });
       on('scanCompactFriendBtn', () => { expandScanPanel(); if (el.friendInput) el.friendInput.focus({ preventScroll: true }); });
       on('landingBackBtn', collapseScanPanel);
+      placeResultsBar();
       on('scanAgeRefreshBtn', rerunLastScan);
       on('newSinceBtn', toggleNewOnly);
       on('newSinceDismiss', dismissNewSince);

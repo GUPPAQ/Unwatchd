@@ -2238,6 +2238,75 @@
       gap: 2px;
     }
 
+    /* Laptops and up: the results bar ("gp12 · Change · Send to a friend · Compare with a friend")
+       sits in the top bar after the logo, like a streaming app's menu (placeResultsBar() in
+       15-results-hero.js moves it there and back). Plain text links: your name in white, the
+       rest grey until hovered, no dots, no logos. */
+    .topbar-nav {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      margin-left: 40px;
+    }
+
+    .topbar-nav:empty {
+      display: none;
+    }
+
+    /* With the bar up in the top bar, the headline keeps the distance the bar used to give it. */
+    body:has(#topbarNav #scanCompactBar:not(.hidden)) #resultsHeadline {
+      margin-top: 36px;
+    }
+
+    .topbar-nav #scanCompactBar:not(.hidden) {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 28px;
+      margin: 0;
+      padding: 0;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    .topbar-nav #scanCompactBar > .context-dot,
+    .topbar-nav #scanCompactBar .ctx-label,
+    .topbar-nav #scanCompactBar .ctx-ico {
+      display: none;
+    }
+
+    .topbar-nav #scanCompactBar > span:first-child {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .topbar-nav #scanCompactBar .link-btn {
+      padding: 0;
+      border: 0;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .topbar-nav #scanCompactBar .link-btn:active {
+      opacity: 0.6;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .topbar-nav #scanCompactBar .link-btn:hover {
+        color: var(--text);
+      }
+    }
+
+    /* The services' logos are gone from the results bar everywhere: the chips under the headline
+       already show which services, with counts. */
+    #scanCompactBar .context-services {
+      display: none !important;
+    }
+
     .ghost-btn {
       display: inline-flex;
       align-items: center;
@@ -3746,53 +3815,80 @@
       padding: 6px;
     }
 
-    /* Phones: the logo, the region and a full search field don't fit on one line without
-       squeezing all three. Search is a round icon there; tapping it (the invisible input fills the
-       circle, so it's a real tap on the field and the keyboard opens) widens it across the top bar
-       over the logo. It folds back when you leave it empty. */
+    /* Search is just a magnifier in the top bar (as on Netflix). Tapping it (the invisible input
+       fills the icon, so it's a real tap on the field and a phone's keyboard opens) or Ctrl/⌘K opens
+       the field: on phones across the whole top bar over the logo, on wider screens growing leftwards
+       from the icon. It folds back when you leave it empty. */
+    .search-field {
+      width: 44px;
+      height: 44px;
+      margin-right: 0;
+      padding: 0;
+      justify-content: center;
+      border-color: transparent;
+      background: none;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .search-field > svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .search-field:not(:focus-within):not(:has(input:not(:placeholder-shown))) input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .search-field:not(:focus-within):not(:has(input:not(:placeholder-shown))) .search-field-kbd {
+      display: none;
+    }
+
+    .search-field:focus-within,
+    .search-field:has(input:not(:placeholder-shown)) {
+      z-index: 60;
+      height: 44px;
+      margin: 0;
+      padding: 0 6px 0 16px;
+      justify-content: flex-start;
+      border-color: var(--line-strong);
+      background: var(--surface);
+      cursor: text;
+    }
+
     @media (max-width: 639px) {
-      .search-field {
-        width: 44px;
-        height: 44px;
-        margin-right: 0;
-        padding: 0;
-        justify-content: center;
-        border-color: transparent;
-        background: none;
-        color: var(--text);
-      }
-
-      .search-field:focus-within,
-      .search-field:has(input:not(:placeholder-shown)) {
-        border-color: var(--line-strong);
-        background: var(--surface);
-      }
-
-      .search-field > svg {
-        width: 18px;
-        height: 18px;
-      }
-
-      .search-field:not(:focus-within):not(:has(input:not(:placeholder-shown))) input {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        opacity: 0;
-        cursor: pointer;
-      }
-
       .search-field:focus-within,
       .search-field:has(input:not(:placeholder-shown)) {
         position: absolute;
         top: 50%;
         left: 0;
         right: 0;
-        z-index: 5;
         width: auto;
-        margin: 0;
-        padding: 0 6px 0 16px;
-        justify-content: flex-start;
+        transform: translateY(-50%);
+      }
+    }
+
+    @media (min-width: 640px) {
+      .topbar-actions {
+        position: relative;
+      }
+
+      /* The open field leaves the row; this keeps the region button where it was. */
+      .topbar-actions:has(.search-field:focus-within, .search-field input:not(:placeholder-shown)) {
+        padding-left: 44px;
+      }
+
+      .search-field:focus-within,
+      .search-field:has(input:not(:placeholder-shown)) {
+        position: absolute;
+        top: 50%;
+        right: calc(100% - 44px);
+        width: min(380px, 60vw);
         transform: translateY(-50%);
       }
     }
@@ -3872,16 +3968,10 @@
       line-height: 1.5;
     }
 
-    /* Phones: search is a round icon (see the search-field rules above); suggestions drop down
-       under the top bar, full width. */
+    /* Phones: suggestions drop down under the top bar, full width. */
     @media (max-width: 639px) {
       .search-field input {
         font-size: 16px;
-      }
-
-      .search-field:focus-within,
-      .search-field:has(input:not(:placeholder-shown)) {
-        z-index: 60;
       }
 
       .search-field .search-dropdown {
@@ -7597,6 +7687,7 @@
   <div class="app-shell">
     <header class="topbar">
       <a href="/" class="brand" aria-label="Unwatchd home"><img src="/icons/icon-512-transparent.png" alt="" width="26" height="26">Unwatchd</a>
+      <nav id="topbarNav" class="topbar-nav" aria-label="Your watchlist"></nav>
       <div class="topbar-actions">
         <!-- The search field itself: type for suggestions, Enter opens the best match. -->
         <div id="quickSearchBar" class="search-field" role="search">
