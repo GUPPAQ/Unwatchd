@@ -4230,6 +4230,19 @@
       display: none;
     }
 
+    /* Where it streams and Watch: the same card as the film page's Where to watch (.wp-feature),
+       so a film's watch box looks the same everywhere. */
+    .pick-watchbox {
+      flex: none;
+      width: 100%;
+      max-width: 26rem;
+      margin-top: 4px;
+    }
+
+    .pick-watchbox.hidden {
+      display: none;
+    }
+
     /* The whole card opens the film; its buttons keep their own actions. */
     .pick-card {
       cursor: pointer;
@@ -7563,9 +7576,11 @@
               </div>
               <p id="tonightPickMeta" class="pick-meta"></p>
               <p id="tonightPickOverview" class="pick-overview"></p>
-              <div id="tonightPickWhere" class="pick-where"></div>
+              <div id="tonightPickWatchBox" class="wp-feature pick-watchbox">
+                <div id="tonightPickWhere" class="wp-feature-top"></div>
+                <a id="tonightPickWatch" href="#" target="_blank" rel="noopener noreferrer" class="wp-watch"><span class="wp-watch-label"></span><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+              </div>
               <div class="pick-actions">
-                <a id="tonightPickWatch" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg"></a>
                 <button id="tonightPickTrailer" type="button" class="btn btn-quiet btn-lg">
                   <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
                   Trailer
