@@ -306,8 +306,6 @@
       }
       // Where it streams, in the film page's watch card: logo, name, and whether it's included or
       // needs a VPN (other services that have it are named under it), then Watch.
-      const box = document.getElementById('tonightPickWatchBox');
-      if (box) box.classList.toggle('hidden', !serviceName);
       const where = document.getElementById('tonightPickWhere');
       if (where) {
         if (!serviceName) where.innerHTML = '';
@@ -319,7 +317,7 @@
             : others.length
               ? `Also on ${others.length === 1 ? others[0] : `${others[0]} and ${others.length - 1} more`}`
               : (selectedServiceIds.size === 0 ? `Streaming in ${REGION_META[currentRegion]?.name || currentRegion}` : 'Included with your subscription');
-          where.innerHTML = `<span class="wp-logo">${logoUrl ? `<img src="${escapeHTML(logoUrl)}" alt="">` : `<span>${escapeHTML(serviceName.slice(0, 2))}</span>`}</span><span class="wp-text"><span class="wp-name">${escapeHTML(serviceName)}</span><span class="wp-sub${viaVpn ? ' is-vpn' : ''}">${escapeHTML(status)}</span></span>`;
+          where.innerHTML = `<span class="pick-where-logo">${logoUrl ? `<img src="${escapeHTML(logoUrl)}" alt="">` : ''}</span><span class="pick-where-text"><span class="pick-where-name">${escapeHTML(serviceName)}</span><span class="pick-where-status${viaVpn ? ' is-vpn' : ''}">${escapeHTML(status)}</span></span>`;
         }
       }
 
@@ -333,7 +331,7 @@
           const directLink = getJustWatchLink(m, region, serviceName, false); // the film's own page, once known
           if (directLink) { link = directLink; appLink = null; }
           watch.href = link;
-          const label = watch.querySelector('.wp-watch-label');
+          const label = watch.querySelector('.pick-watch-label');
           if (label) label.textContent = `Watch on ${serviceName}`;
           watch.onclick = (e) => { if (appLink) { e.preventDefault(); openStreamingService(link, appLink); } };
           watch.classList.remove('hidden');
