@@ -147,7 +147,20 @@
       box.classList.toggle('hidden', !count);
     }
 
+    // Done with the new arrivals: the line and the "New" marks go (until the next scan finds more).
+    // That's the ×, or "Show all" after "Show them".
+    function dismissNewSince() {
+      scannedMovies.forEach(m => { delete m.newOnServices; });
+      try { localStorage.removeItem('ps_new_region'); } catch (e) { logIgnored('dismissNewSince', e); }
+      homeFilterNewOnly = false;
+      tonightPickKey = null;
+      currentPage = 1;
+      try { saveScanToStorage(scannedMovies, isFriendMatchActive); } catch (e) { logIgnored('dismissNewSince save', e); }
+      applyFiltersAndRender();
+    }
+
     function toggleNewOnly() {
+      if (homeFilterNewOnly) { dismissNewSince(); return; }
       homeFilterNewOnly = !homeFilterNewOnly;
       tonightPickKey = null;
       currentPage = 1;
@@ -184,39 +197,6 @@
 
     // The pick comes from the visible "Streaming" tab, so filters (genre, length...) shape it.
     // It stays put while it's still in that list, and only changes on "Another pick".
-    // "Another pick" sits beside Watch and Trailer when all three fit on one line at their natural
-    // widths; otherwise it moves up by the heading (.another-up). Re-checked on every render, since
-    // the Watch label changes with the service, and whenever the card changes width.
-    function fitAnotherPick() {
-      const section = document.getElementById('tonightPick');
-      const actions = section && section.querySelector('.pick-actions');
-      if (!section || !actions || section.classList.contains('hidden')) return;
-      section.classList.remove('another-up');
-      actions.classList.add('is-measuring');
-      const shown = [...actions.children].filter(b => b.offsetParent !== null);
-      const gap = parseFloat(getComputedStyle(actions).columnGap) || 0;
-      const needed = shown.reduce((sum, b) => sum + b.getBoundingClientRect().width, 0) + gap * Math.max(0, shown.length - 1);
-      actions.classList.remove('is-measuring');
-      section.classList.toggle('another-up', needed > actions.clientWidth + 0.5);
-    }
-
-    if (typeof ResizeObserver !== 'undefined') {
-      let fitQueued = false;
-      const fitObserver = new ResizeObserver(() => {
-        if (fitQueued) return;
-        fitQueued = true;
-        requestAnimationFrame(() => { fitQueued = false; fitAnotherPick(); });
-      });
-      document.addEventListener('DOMContentLoaded', () => {
-        const actions = document.querySelector('#tonightPick .pick-actions');
-        if (actions) fitObserver.observe(actions);
-      });
-      const actionsNow = document.querySelector('#tonightPick .pick-actions');
-      if (actionsNow) fitObserver.observe(actionsNow);
-    }
-    // Button widths change once the web font arrives.
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitAnotherPick()).catch(e => logIgnored('fitAnotherPick fonts', e));
-
     function renderTonightPick() {
       const card = document.getElementById('tonightPick');
       if (!card) return;
@@ -233,7 +213,6 @@
       }
       fillTonightPick(pick, pool.length);
       card.classList.remove('hidden');
-      fitAnotherPick();
     }
 
     // One TMDB request per pick: the film's own title logo (the artwork streaming apps show), its
@@ -642,7 +621,6 @@
       const chips = document.getElementById('serviceChips');
       if (chips) chips.addEventListener('click', (e) => { const b = e.target.closest('.svc-chip'); if (b) selectServiceChip(b.dataset.service || null); });
       setTimeout(fillPosterWall, 400); // after the saved scan (if any) has had a chance to load
-      on('tonightPickAnother', showAnotherTonightPick);
       on('tonightPickAnotherInline', showAnotherTonightPick);
       on('tonightPickTrailer', playTonightPickTrailer);
       // The whole card opens the film (the still, the title, the details), except its own buttons
@@ -658,6 +636,7 @@
       on('landingBackBtn', collapseScanPanel);
       on('scanAgeRefreshBtn', rerunLastScan);
       on('newSinceBtn', toggleNewOnly);
+      on('newSinceDismiss', dismissNewSince);
       { const shareBtn = document.getElementById('scanCompactShareBtn'); if (shareBtn) shareBtn.addEventListener('click', () => shareInviteLink(shareBtn)); }
       applyInviteLink();
       try { if (location.pathname === '/' && !location.hash && !sessionStorage.getItem('ps_visit_counted')) { sessionStorage.setItem('ps_visit_counted', '1'); trackEvent('visit'); } } catch (e) { logIgnored('visit count', e); }

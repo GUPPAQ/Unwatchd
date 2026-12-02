@@ -3997,6 +3997,34 @@
       white-space: nowrap;
     }
 
+    .new-since-dismiss {
+      flex: none;
+      align-self: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      margin: -6px 0 -6px 2px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+
+    .new-since-dismiss svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .new-since-dismiss:hover {
+        color: var(--text);
+      }
+    }
+
     .poster-new-badge[class] {
       left: 7px;
       background: var(--accent);
@@ -4097,56 +4125,6 @@
       align-items: center;
     }
 
-    .pick-head .pick-another {
-      margin-left: auto;
-    }
-
-    .pick-another svg {
-      width: 16px;
-      height: 16px;
-    }
-
-    /* "Another pick" has two homes: beside Watch and Trailer whenever all three fit on one line,
-       up by the heading otherwise (fitAnotherPick() in 15-results-hero.js measures it). Up there
-       it's a quiet icon-and-text link, not an outlined pill on its own. */
-    .pick-head .pick-another {
-      display: none;
-    }
-
-    .pick.another-up .pick-another-inline {
-      display: none;
-    }
-
-    .pick.another-up .pick-head .pick-another[class] {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      height: auto;
-      min-height: 32px;
-      padding: 0;
-      border: 0;
-      border-radius: 0;
-      background: none;
-      box-shadow: none;
-      color: var(--text);
-      font-size: 15px;
-      font-weight: 500;
-      transition: opacity 0.12s;
-    }
-
-    .pick.another-up .pick-head .pick-another[class]:active {
-      transform: none;
-      opacity: 0.6;
-    }
-
-    .pick.another-up .pick-head .pick-another svg {
-      color: var(--muted);
-    }
-
-    /* While measuring, every button keeps its natural width. */
-    .pick-actions.is-measuring > * {
-      flex: 0 0 auto !important;
-    }
 
     .pick-card {
       position: relative;
@@ -4227,19 +4205,6 @@
     }
 
     .pick-logo.hidden {
-      display: none;
-    }
-
-    /* Where it streams and Watch: the same card as the film page's Where to watch (.wp-feature),
-       so a film's watch box looks the same everywhere. */
-    .pick-watchbox {
-      flex: none;
-      width: 100%;
-      max-width: 26rem;
-      margin-top: 4px;
-    }
-
-    .pick-watchbox.hidden {
       display: none;
     }
 
@@ -4423,15 +4388,76 @@
       font-weight: 500;
     }
 
-    .pick-actions {
+    /* Where it streams and what to do about it, in one inset box: the service (logo, name,
+       status), Watch across the full width, and Trailer and Another pick side by side under it.
+       Darker than the card, so it reads as a well in it rather than another grey panel. */
+    .pick-watchbox {
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+      max-width: 26rem;
       margin-top: 6px;
+      padding: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 18px;
+      background: var(--bg);
     }
 
-    .pick-actions .btn-primary.hidden {
+    .pick-watchbox .wp-feature-top:empty,
+    .pick-watchbox .wp-watch.hidden {
       display: none;
+    }
+
+    .pick-watchbox .wp-watch {
+      flex: none; /* .wp-watch grows sideways in the film page's row; here it's a full-width row of its own */
+    }
+
+    .pick-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .pick-box-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 0;
+      height: 44px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.15s, transform 0.12s ease-out;
+    }
+
+    .pick-box-btn svg {
+      flex: none;
+      width: 15px;
+      height: 15px;
+      color: var(--muted);
+    }
+
+    .pick-box-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .pick-box-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .pick-box-btn:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.12);
+      }
     }
 
     /* Laptops: the words get half the card, so the details and buttons have room. */
@@ -4476,18 +4502,6 @@
         padding: 0 18px 20px;
       }
 
-      .pick-actions .btn-primary {
-        flex: 1 1 100%;
-      }
-
-      .pick-actions .btn-quiet {
-        flex: 1;
-      }
-
-      /* All three fit on one line (measured): keep them on it. */
-      .pick:not(.another-up) .pick-actions > * {
-        flex: 1 1 auto;
-      }
     }
 
     /* Tabs, tools, filter panel */
@@ -7555,7 +7569,7 @@
         <h2 id="resultsHeadline" class="display display-sm"></h2>
         <p id="resultsSubline" class="results-subline"></p>
         <p id="scanAge" class="scan-age hidden"><span id="scanAgeText"></span> <button id="scanAgeRefreshBtn" type="button" class="link-btn">Check again</button></p>
-        <p id="newSince" class="new-since hidden"><span class="new-since-dot" aria-hidden="true"></span><span><span id="newSinceText"></span> <button id="newSinceBtn" type="button" class="link-btn">Show them</button></span></p>
+        <p id="newSince" class="new-since hidden"><span class="new-since-dot" aria-hidden="true"></span><span><span id="newSinceText"></span> <button id="newSinceBtn" type="button" class="link-btn">Show them</button></span><button id="newSinceDismiss" type="button" class="new-since-dismiss" aria-label="Dismiss" title="Dismiss"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg></button></p>
         <p id="scanNotice" role="status" class="scan-notice hidden"></p>
 
         <div id="serviceChips" class="svc-chips" role="group" aria-label="Show films on one service"></div>
@@ -7563,10 +7577,6 @@
         <section id="tonightPick" class="pick hidden" aria-labelledby="tonightPickHeading">
           <div class="section-head pick-head">
             <h2 id="tonightPickHeading" class="section-title">Tonight's pick</h2>
-            <button id="tonightPickAnother" type="button" class="btn btn-quiet pick-another">
-              <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.6 15a7 7 0 0011.9 2.5L20 15M4 9l2.5-2.5A7 7 0 0118.4 9"></path></svg>
-              Another pick
-            </button>
           </div>
           <article class="pick-card">
             <div class="pick-body">
@@ -7576,19 +7586,19 @@
               </div>
               <p id="tonightPickMeta" class="pick-meta"></p>
               <p id="tonightPickOverview" class="pick-overview"></p>
-              <div id="tonightPickWatchBox" class="wp-feature pick-watchbox">
+              <div id="tonightPickWatchBox" class="pick-watchbox">
                 <div id="tonightPickWhere" class="wp-feature-top"></div>
                 <a id="tonightPickWatch" href="#" target="_blank" rel="noopener noreferrer" class="wp-watch"><span class="wp-watch-label"></span><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
-              </div>
-              <div class="pick-actions">
-                <button id="tonightPickTrailer" type="button" class="btn btn-quiet btn-lg">
+                <div class="pick-actions">
+                <button id="tonightPickTrailer" type="button" class="pick-box-btn">
                   <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
                   Trailer
                 </button>
-                <button id="tonightPickAnotherInline" type="button" class="btn btn-quiet btn-lg pick-another pick-another-inline">
+                <button id="tonightPickAnotherInline" type="button" class="pick-box-btn pick-another">
                   <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.6 15a7 7 0 0011.9 2.5L20 15M4 9l2.5-2.5A7 7 0 0118.4 9"></path></svg>
                   Another pick
                 </button>
+                </div>
               </div>
             </div>
             <button id="tonightPickArt" type="button" class="pick-art" aria-label="Open film details">
