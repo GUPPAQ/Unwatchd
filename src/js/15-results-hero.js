@@ -283,12 +283,28 @@
       }
     }
 
+    // No sequel before its first part: a film is left out of Tonight's pick while an earlier film
+    // of the same series (TMDB collection) is also on the watchlist, since that one is unseen.
+    // If that leaves nothing, the rule steps aside. Scans saved before collectionId was kept
+    // simply aren't filtered until the next scan.
+    function pickPool() {
+      const pool = (currentGroupedResults && currentGroupedResults.stream) || [];
+      const firstInSeries = new Map(); // collectionId -> earliest release date on the watchlist
+      scannedMovies.forEach(m => {
+        if (!m.collectionId || !m.releaseDate) return;
+        const first = firstInSeries.get(m.collectionId);
+        if (!first || m.releaseDate < first) firstInSeries.set(m.collectionId, m.releaseDate);
+      });
+      const allowed = pool.filter(m => !m.collectionId || !m.releaseDate || m.releaseDate <= firstInSeries.get(m.collectionId));
+      return allowed.length ? allowed : pool;
+    }
+
     // The pick comes from the visible "Streaming" tab, so filters (genre, length...) shape it.
     // It stays put while it's still in that list, and only changes on "Another pick".
     function renderTonightPick() {
       const card = document.getElementById('tonightPick');
       if (!card) return;
-      const pool = (currentGroupedResults && currentGroupedResults.stream) || [];
+      const pool = pickPool();
       if (!scannedMovies.length || pool.length === 0) {
         card.classList.add('hidden');
         currentTonightPick = null;
@@ -432,7 +448,7 @@
     }
 
     function showAnotherTonightPick() {
-      const pool = (currentGroupedResults && currentGroupedResults.stream) || [];
+      const pool = pickPool();
       const others = pool.filter(m => movieKeyOf(m) !== tonightPickKey);
       if (others.length === 0) return;
       const pick = others[Math.floor(Math.random() * others.length)];
