@@ -56,6 +56,7 @@
         headline.textContent = `None of ${whose} are on your services tonight.`;
       }
       const greeting = greetReturningVisitor ? returnGreeting() : '';
+      document.getElementById('resultsSubline')?.classList.toggle('is-greeted', !!greeting);
       if (greeting) {
         headline.insertAdjacentHTML('afterbegin', `<span class="headline-greet${greetAnimated ? '' : ' is-new'}">${escapeHTML(greeting)}</span>`);
         greetAnimated = true; // fade in once, not on every filter change
@@ -177,7 +178,9 @@
     // form (results wait behind "Back to your results") with the service picker open.
     let greetAnimated = false;
 
-    // "Evening, hamplars." over the results headline when someone comes back to their saved scan.
+    // A short greeting over the results headline when someone comes back to their saved scan.
+    // Special days first, then "Welcome back" when new arrivals are waiting (the line under the
+    // headline gives the count), then "Long time no see" after two weeks away, then the time of day.
     function returnGreeting() {
       const user = (localStorage.getItem('ps_username') || '').trim();
       if (!user) return '';
@@ -186,10 +189,16 @@
       const now = new Date();
       const hour = now.getHours();
       const day = now.getDay();
+      if (now.getMonth() === 11 && now.getDate() === 24) return `Merry Christmas, ${name}.`;
+      if (now.getMonth() === 11 && now.getDate() === 31) return `Last film of the year, ${name}?`;
+      let hasNew = false;
+      try { hasNew = localStorage.getItem('ps_new_region') === currentRegion && scannedMovies.some(m => m.newOnServices); } catch (e) { logIgnored('returnGreeting', e); }
+      if (hasNew) return `Welcome back, ${name}.`;
+      if (previousVisitAt && now.getTime() - previousVisitAt > 14 * 24 * 60 * 60 * 1000) return `Long time no see, ${name}.`;
       if (hour >= 23 || hour < 5) return `Up late, ${name}?`;
       if (hour < 12) return `Morning, ${name}.`;
       if (hour < 18) return `Afternoon, ${name}.`;
-      if (day === 5) return `Happy Friday, ${name}.`;
+      if (day === 5) return `Friday night, ${name}.`;
       if (day === 6) return `Saturday night, ${name}.`;
       return `Evening, ${name}.`;
     }
@@ -534,7 +543,7 @@
       const userNameEl = document.getElementById('scanCompactUserName');
       if (userNameEl) userNameEl.textContent = friend ? `${user} and ${friend}` : user;
       const suffixEl = document.getElementById('scanCompactUserSuffix');
-      if (suffixEl) suffixEl.textContent = friend ? `'s watchlists` : `'s watchlist`;
+      if (suffixEl) suffixEl.textContent = friend ? 'watchlists' : 'watchlist';
       const userBtn = document.getElementById('scanCompactUserBtn');
       if (userBtn) userBtn.setAttribute('aria-label', `${friend ? `${user} and ${friend}` : user}: watchlist menu`);
       const menuStack = document.getElementById('scanCompactUserServices');

@@ -2408,6 +2408,20 @@
       display: inline;
     }
 
+    /* While the headline greets you by name, the line under it says "From your watchlist". */
+    .ctx-user-you {
+      display: none;
+    }
+
+    .results-subline.is-greeted .results-from #scanCompactBar .ctx-user-you {
+      display: inline;
+      margin-right: 0.27em;
+    }
+
+    .results-subline.is-greeted .results-from #scanCompactBar :is(.ctx-user-name, .ctx-user-poss) {
+      display: none;
+    }
+
     .results-from #scanCompactBar .ctx-more-chev {
       align-self: center;
       width: 14px;
@@ -8527,7 +8541,7 @@
         <div id="scanCompactBar" class="context hidden" aria-label="Current scan">
           <!-- Phones: the whole row is one menu under the name. -->
           <div class="ctx-user custom-filter-dropdown-container">
-            <button id="scanCompactUserBtn" type="button" class="link-btn custom-filter-trigger ctx-more-btn ctx-user-btn" aria-haspopup="menu" aria-expanded="false" onclick="toggleCustomFilterMenu(this, 'scanCompactUserMenu')"><span id="scanCompactUserName" class="ctx-user-name"></span><span id="scanCompactUserSuffix" class="ctx-user-suffix"></span><svg class="ctx-more-chev" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></button>
+            <button id="scanCompactUserBtn" type="button" class="link-btn custom-filter-trigger ctx-more-btn ctx-user-btn" aria-haspopup="menu" aria-expanded="false" onclick="toggleCustomFilterMenu(this, 'scanCompactUserMenu')"><span id="scanCompactUserName" class="ctx-user-name"></span><span class="ctx-user-you">your</span><span class="ctx-user-suffix"><span class="ctx-user-poss">'s</span> <span id="scanCompactUserSuffix">watchlist</span></span><svg class="ctx-more-chev" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></button>
             <div id="scanCompactUserMenu" class="custom-filter-popover hidden ctx-more-menu ctx-user-menu" role="menu">
               <button type="button" role="menuitem" class="custom-filter-item ctx-menu-services" onclick="openServicesPopup()"><span>Your services</span><span id="scanCompactUserServices" class="ctx-menu-stack"></span></button>
               <button type="button" role="menuitem" class="custom-filter-item" onclick="closeAllCustomFilterPopovers(); document.getElementById('scanCompactChangeBtn').click()">Change watchlist</button>
