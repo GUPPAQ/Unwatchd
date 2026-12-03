@@ -423,7 +423,8 @@
                   url: (optimizedProviders[currentRegion] && optimizedProviders[currentRegion].link) ? optimizedProviders[currentRegion].link : `https://www.themoviedb.org/${mediaType}/${best.id}`,
                   allProviders: optimizedProviders,
                   slug: filmSlug,
-                  imdbId: pData.external_ids?.imdb_id || null
+                  imdbId: pData.external_ids?.imdb_id || null,
+                  collectionId: pData.belongs_to_collection?.id || null // the series it's part of, for Tonight's pick
                 });
                 if (filmSlug && best.id) {
                   registerSlug(filmSlug, best.id, mediaType === 'tv' ? 'series' : 'film');
