@@ -2356,6 +2356,78 @@
       max-width: calc(100vw - 2 * var(--pad));
     }
 
+    /* Phones: the results bar lives in the top bar too, as an avatar (the name's first letter)
+       after search and region, like the account button in most apps. Its menu names the watchlist
+       at the top. The region shows only its flag here, to leave room. */
+    .ctx-avatar,
+    .ctx-menu-head {
+      display: none;
+    }
+
+    @media (max-width: 639px) {
+      .topbar-actions {
+        margin-left: auto;
+      }
+
+      .topbar-nav {
+        order: 3;
+        flex: none;
+        margin-left: 4px;
+      }
+
+      .topbar-nav #scanCompactBar .ctx-user-btn[class] {
+        min-height: 44px;
+        min-width: 44px;
+        justify-content: center;
+      }
+
+      .topbar-nav #scanCompactBar .ctx-user-name,
+      .topbar-nav #scanCompactBar .ctx-user-btn .ctx-more-chev {
+        display: none;
+      }
+
+      .topbar-nav .ctx-avatar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border: 1px solid var(--line-strong);
+        border-radius: 50%;
+        background: var(--surface-2);
+        color: var(--text);
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1;
+        text-transform: uppercase;
+        transition: border-color var(--t-fast);
+      }
+
+      .topbar-nav .ctx-user-btn.is-open .ctx-avatar {
+        border-color: var(--text);
+      }
+
+      .topbar-nav .ctx-user-menu[class] {
+        left: auto;
+        right: 0;
+      }
+
+      .topbar-nav .ctx-menu-head {
+        display: block;
+        margin: 0;
+        padding: 10px 14px 8px;
+        overflow: hidden;
+        color: var(--muted);
+        font-size: 13px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      body:has(#topbarNav #scanCompactBar:not(.hidden)) #regionActiveLabel > span {
+        display: none;
+      }
+    }
+
     .ctx-menu-services[class] {
       display: flex;
       align-items: center;
@@ -3516,32 +3588,69 @@
       }
     }
 
+    /* Phones: the form card folds down to just the progress while it works: the number and
+       what it's doing, a thin ember line along the bottom, and Stop. */
     @media (max-width: 719px) {
+      .ask-bar:has(.ask-progress:not(.hidden)) > :not(.ask-progress) {
+        display: none !important;
+      }
+
       .ask-progress {
-        flex-direction: column;
-        align-items: stretch;
-        justify-content: center;
-        gap: 18px;
-        padding: 22px;
+        position: relative;
+        inset: auto;
+        flex-direction: row;
+        align-items: center;
+        gap: 16px;
+        padding: 18px 16px 30px 20px;
       }
 
       .ask-progress-text {
-        flex: none;
+        flex: 1;
         flex-direction: column;
-        gap: 8px;
+        gap: 4px;
       }
 
       .ask-progress-pct {
-        font-size: 3.2rem;
+        font-size: 2rem;
       }
 
       .ask-progress-label {
         white-space: normal;
+        font-size: 14px;
         line-height: 1.4;
+        color: var(--muted);
+      }
+
+      /* The line runs on a faint track inside the card, clear of its rounded corners. */
+      .ask-progress::before {
+        content: "";
+        position: absolute;
+        left: 20px;
+        right: 20px;
+        bottom: 14px;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--line);
+      }
+
+      .ask-progress-fill {
+        top: auto;
+        left: 20px;
+        bottom: 14px;
+        height: 3px;
+        max-width: calc(100% - 40px);
+        border-radius: 2px;
+        background: var(--accent);
+        box-shadow: none;
+      }
+
+      .ask-progress-fill::after {
+        display: none;
       }
 
       .ask-progress-stop[class] {
-        height: 52px;
+        height: var(--h-md);
+        padding: 0 18px;
       }
     }
 
@@ -5765,35 +5874,26 @@
       }
     }
 
-    /* Phones: a tidy two-column list, each link a row on a hairline, then the credits under a
-       rule of their own; the TMDB logo gets its own line above the sources. */
+    /* Phones: the links stay a wrapping row of text links (a list of full-width rows made the
+       footer very tall); the credits follow under them. */
     @media (max-width: 639px) {
       .page-footer {
         gap: 0;
+        padding: 24px 0 32px;
       }
 
       .page-links {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        column-gap: 20px;
-        row-gap: 0;
-        margin-bottom: 28px;
+        column-gap: 22px;
+        row-gap: 4px;
+        margin-bottom: 22px;
       }
 
       .page-link {
-        justify-content: space-between;
-        min-height: 48px;
-        border-bottom: 1px solid var(--line);
+        min-height: 36px;
       }
 
       .page-note {
         margin-bottom: 20px;
-      }
-
-      .credits-logo {
-        display: block;
-        width: max-content;
-        margin: 0 0 12px;
       }
     }
 
@@ -5849,15 +5949,42 @@
       }
     }
 
+    /* Phones: smaller print, the TMDB logo leading the first line, and the two links right
+       after the fine print, so the block stays a few short lines. */
     @media (max-width: 639px) {
       .page-credits {
         grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+        line-height: 1.45;
+      }
+
+      .credits-sources {
+        font-size: 13px;
+      }
+
+      .credits-fine {
+        font-size: 12px;
+      }
+
+      .credits-logo {
+        margin-right: 10px;
+      }
+
+      .credits-logo img {
+        width: 76px;
+        height: 10px;
       }
 
       .credits-links {
         grid-column: 1;
         grid-row: auto;
-        margin-top: 8px;
+        gap: 18px;
+        margin-top: 4px;
+        font-size: 13px;
+      }
+
+      .site-footer {
+        padding: 24px 0 32px;
       }
     }
 
@@ -7933,6 +8060,46 @@
       }
     }
 
+    /* The top bar's search, once open, is the same field as the others: page-coloured, a
+       hairline that strengthens while you type, a small grey icon. */
+    .search-field:is(:focus-within, :has(input:not(:placeholder-shown)))[class] {
+      gap: 8px;
+      padding: 0 6px 0 14px;
+      background: var(--bg);
+    }
+
+    .search-field:is(:focus-within, :has(input:not(:placeholder-shown))) > svg {
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+    }
+
+    /* Phones: Trailer is a small pill, so the film's hero stays compact. */
+    @media (max-width: 639px) {
+      .hero-trailer-btn[class] {
+        height: var(--h-sm);
+        padding: 0 16px;
+        gap: 6px;
+        font-size: 14px !important;
+      }
+
+      .hero-trailer-btn[class] svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      .hero-actions .hero-icon-btn[class] {
+        width: var(--h-sm);
+        height: var(--h-sm);
+      }
+    }
+
+    /* Cast page: the tabs follow the film's name closely; it's one header, not two sections. */
+    .cast-bar[class] {
+      margin-top: 4px;
+      padding-top: 0;
+    }
+
     /* 8. Surfaces: solid, no frosted glass. Menus, panels and popups sit on --surface. */
     .custom-filter-popover[class],
     .premium-popup-panel[class],
@@ -8347,8 +8514,9 @@
         <div id="scanCompactBar" class="context hidden" aria-label="Current scan">
           <!-- Phones: the whole row is one menu under the name. -->
           <div class="ctx-user custom-filter-dropdown-container">
-            <button id="scanCompactUserBtn" type="button" class="link-btn custom-filter-trigger ctx-more-btn ctx-user-btn" aria-haspopup="menu" aria-expanded="false" onclick="toggleCustomFilterMenu(this, 'scanCompactUserMenu')"><span id="scanCompactUserName" class="ctx-user-name"></span><svg class="ctx-more-chev" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></button>
+            <button id="scanCompactUserBtn" type="button" class="link-btn custom-filter-trigger ctx-more-btn ctx-user-btn" aria-haspopup="menu" aria-expanded="false" onclick="toggleCustomFilterMenu(this, 'scanCompactUserMenu')"><span id="scanCompactUserAvatar" class="ctx-avatar" aria-hidden="true"></span><span id="scanCompactUserName" class="ctx-user-name"></span><svg class="ctx-more-chev" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></button>
             <div id="scanCompactUserMenu" class="custom-filter-popover hidden ctx-more-menu ctx-user-menu" role="menu">
+              <p id="scanCompactUserMenuHead" class="ctx-menu-head"></p>
               <button type="button" role="menuitem" class="custom-filter-item ctx-menu-services" onclick="openServicesPopup()"><span>Your services</span><span id="scanCompactUserServices" class="ctx-menu-stack"></span></button>
               <button type="button" role="menuitem" class="custom-filter-item" onclick="closeAllCustomFilterPopovers(); document.getElementById('scanCompactChangeBtn').click()">Change watchlist</button>
               <button type="button" role="menuitem" class="custom-filter-item" onclick="shareInviteLink(this); setTimeout(closeAllCustomFilterPopovers, 1200)"><span class="lbl-long">Send to a friend</span><span class="lbl-copied" aria-live="polite">Link copied</span></button>
