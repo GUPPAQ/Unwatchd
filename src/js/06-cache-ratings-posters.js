@@ -199,6 +199,16 @@
       localStorage.removeItem('ps_new_region');
     }
 
+    // Set when a saved scan comes back on a later visit: the results headline then opens with a
+    // greeting for the time of day (returnGreeting() in 15-results-hero.js).
+    let greetReturningVisitor = false;
+    // When this browser last opened the site (before now), for "Long time no see".
+    let previousVisitAt = 0;
+    try {
+      previousVisitAt = Number(localStorage.getItem('ps_last_visit')) || 0;
+      localStorage.setItem('ps_last_visit', String(Date.now()));
+    } catch (e) { logIgnored('last visit', e); }
+
     loadScanFromStorage().then(scanData => {
       if (scanData && scanData.movies && scanData.movies.length > 0) {
         scannedMovies = scanData.movies;
@@ -222,6 +232,7 @@
         } else {
           isFriendMatchActive = localStorage.getItem('ps_is_friend_match_active') === 'true';
         }
+        greetReturningVisitor = true; // the headline says hello until a new scan starts
         const renderCachedGallery = () => {
           try {
             populateFilterDropdowns();
