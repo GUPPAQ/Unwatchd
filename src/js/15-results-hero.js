@@ -55,6 +55,11 @@
       } else {
         headline.textContent = `None of ${whose} are on your services tonight.`;
       }
+      const greeting = greetReturningVisitor ? returnGreeting() : '';
+      if (greeting) {
+        headline.insertAdjacentHTML('afterbegin', `<span class="headline-greet${greetAnimated ? '' : ' is-new'}">${escapeHTML(greeting)}</span>`);
+        greetAnimated = true; // fade in once, not on every filter change
+      }
       renderServiceChips(perService, streaming);
 
       const rentbuy = all.rentbuy.length;
@@ -170,6 +175,25 @@
 
     // "Choose your services" in the results line when none are picked: open the start page's
     // form (results wait behind "Back to your results") with the service picker open.
+    let greetAnimated = false;
+
+    // "Evening, hamplars." over the results headline when someone comes back to their saved scan.
+    function returnGreeting() {
+      const user = (localStorage.getItem('ps_username') || '').trim();
+      if (!user) return '';
+      const friend = isFriendMatchActive ? (localStorage.getItem('ps_friend_username') || '').trim() : '';
+      const name = friend ? `${user} and ${friend}` : user;
+      const now = new Date();
+      const hour = now.getHours();
+      const day = now.getDay();
+      if (hour >= 23 || hour < 5) return `Up late, ${name}?`;
+      if (hour < 12) return `Morning, ${name}.`;
+      if (hour < 18) return `Afternoon, ${name}.`;
+      if (day === 5) return `Happy Friday, ${name}.`;
+      if (day === 6) return `Saturday night, ${name}.`;
+      return `Evening, ${name}.`;
+    }
+
     function chooseServicesFromResults() {
       openServicesPopup();
     }

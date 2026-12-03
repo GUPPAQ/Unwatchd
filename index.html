@@ -2415,6 +2415,27 @@
       margin-left: 4px;
     }
 
+    /* A returning visitor's greeting: its own line of the headline, in the muted ink, fading in. */
+    .headline-greet {
+      display: block;
+      color: var(--muted);
+    }
+
+    .headline-greet.is-new {
+      animation: greet-in var(--t-slow) ease-out both;
+    }
+
+    @keyframes greet-in {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .headline-greet.is-new {
+        animation: none;
+      }
+    }
+
     /* The headline keeps its distance from the top bar now the row under it is gone. */
     body:has(#resultsWatchlistSlot #scanCompactBar:not(.hidden)) #resultsHeadline {
       margin-top: 32px;
