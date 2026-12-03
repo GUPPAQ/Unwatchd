@@ -14,7 +14,7 @@
 
     function renderResultsHero() {
       const headline = document.getElementById('resultsHeadline');
-      const subline = document.getElementById('resultsSubline');
+      const subline = document.getElementById('resultsSublineText'); // after the watchlist slot (phones)
       if (!headline || !subline) return;
       if (!scannedMovies.length) {
         headline.textContent = '';
@@ -211,7 +211,7 @@
     // Tablets and up: the results bar lives in the top bar, after the logo (like a streaming app's
     // menu); narrower screens keep it above the headline. The bar is moved, not copied, so its
     // buttons and the code that fills it don't need to know where it is.
-    const RESULTS_BAR_IN_TOPBAR = window.matchMedia('(min-width: 0px)'); // every width now: an avatar on phones, a name menu or links wider
+    const RESULTS_BAR_IN_TOPBAR = window.matchMedia('(min-width: 640px)'); // phones: in the line under the headline
     let resultsBarHome = null;
     function placeResultsBar() {
       const bar = document.getElementById('scanCompactBar');
@@ -221,8 +221,11 @@
         resultsBarHome = document.createComment('results bar');
         bar.parentNode.insertBefore(resultsBarHome, bar);
       }
+      const slot = document.getElementById('resultsWatchlistSlot');
       if (RESULTS_BAR_IN_TOPBAR.matches) {
         if (bar.parentNode !== nav) nav.appendChild(bar);
+      } else if (slot) {
+        if (bar.parentNode !== slot) slot.appendChild(bar);
       } else if (bar.parentNode !== resultsBarHome.parentNode) {
         resultsBarHome.parentNode.insertBefore(bar, resultsBarHome.nextSibling);
       }
@@ -506,10 +509,8 @@
       if (userEl) userEl.textContent = friend ? `${user} and ${friend}` : user;
       const userNameEl = document.getElementById('scanCompactUserName');
       if (userNameEl) userNameEl.textContent = friend ? `${user} and ${friend}` : user;
-      const avatarEl = document.getElementById('scanCompactUserAvatar');
-      if (avatarEl) avatarEl.textContent = (user || '?').trim().charAt(0);
-      const menuHead = document.getElementById('scanCompactUserMenuHead');
-      if (menuHead) menuHead.textContent = friend ? `${user} and ${friend}` : `${user}'s watchlist`;
+      const suffixEl = document.getElementById('scanCompactUserSuffix');
+      if (suffixEl) suffixEl.textContent = friend ? `'s watchlists` : `'s watchlist`;
       const userBtn = document.getElementById('scanCompactUserBtn');
       if (userBtn) userBtn.setAttribute('aria-label', `${friend ? `${user} and ${friend}` : user}: watchlist menu`);
       const menuStack = document.getElementById('scanCompactUserServices');
