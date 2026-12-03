@@ -2356,76 +2356,68 @@
       max-width: calc(100vw - 2 * var(--pad));
     }
 
-    /* Phones: the results bar lives in the top bar too, as an avatar (the name's first letter)
-       after search and region, like the account button in most apps. Its menu names the watchlist
-       at the top. The region shows only its flag here, to leave room. */
-    .ctx-avatar,
-    .ctx-menu-head {
+    /* Phones: the results bar sits in the line under the headline instead: "From hamplars's
+       watchlist ▾ · 5 more can be rented or bought." The name opens the same menu (Your
+       services, Change watchlist, Send to a friend, Compare with a friend). */
+    .ctx-user-suffix {
       display: none;
     }
 
-    @media (max-width: 639px) {
-      .topbar-actions {
-        margin-left: auto;
-      }
+    .results-subline:not(:has(#scanCompactBar:not(.hidden))):has(#resultsSublineText:empty) {
+      display: none;
+    }
 
-      .topbar-nav {
-        order: 3;
-        flex: none;
-        margin-left: 4px;
-      }
+    .results-from:has(#scanCompactBar:not(.hidden))::before {
+      content: "From ";
+    }
 
-      .topbar-nav #scanCompactBar .ctx-user-btn[class] {
-        min-height: 44px;
-        min-width: 44px;
-        justify-content: center;
-      }
+    .results-from:has(#scanCompactBar:not(.hidden)) + #resultsSublineText:not(:empty)::before {
+      content: " · ";
+    }
 
-      .topbar-nav #scanCompactBar .ctx-user-name,
-      .topbar-nav #scanCompactBar .ctx-user-btn .ctx-more-chev {
-        display: none;
-      }
+    .results-from #scanCompactBar:not(.hidden) {
+      display: inline !important;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
 
-      .topbar-nav .ctx-avatar {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 34px;
-        height: 34px;
-        border: 1px solid var(--line-strong);
-        border-radius: 50%;
-        background: var(--surface-2);
-        color: var(--text);
-        font-size: 15px;
-        font-weight: 600;
-        line-height: 1;
-        text-transform: uppercase;
-        transition: border-color var(--t-fast);
-      }
+    .results-from #scanCompactBar .ctx-user {
+      display: inline-block !important;
+      vertical-align: baseline;
+    }
 
-      .topbar-nav .ctx-user-btn.is-open .ctx-avatar {
-        border-color: var(--text);
-      }
+    .results-from #scanCompactBar .ctx-user-btn[class] {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0;
+      min-height: 0;
+      font-size: inherit !important;
+      font-weight: 600 !important;
+      color: var(--text) !important;
+      line-height: inherit;
+      text-decoration: none;
+    }
 
-      .topbar-nav .ctx-user-menu[class] {
-        left: auto;
-        right: 0;
-      }
+    .results-from #scanCompactBar .ctx-user-name {
+      white-space: normal;
+      overflow: visible;
+    }
 
-      .topbar-nav .ctx-menu-head {
-        display: block;
-        margin: 0;
-        padding: 10px 14px 8px;
-        overflow: hidden;
-        color: var(--muted);
-        font-size: 13px;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
+    .results-from #scanCompactBar .ctx-user-suffix {
+      display: inline;
+    }
 
-      body:has(#topbarNav #scanCompactBar:not(.hidden)) #regionActiveLabel > span {
-        display: none;
-      }
+    .results-from #scanCompactBar .ctx-more-chev {
+      align-self: center;
+      width: 14px;
+      height: 14px;
+      margin-left: 4px;
+    }
+
+    /* The headline keeps its distance from the top bar now the row under it is gone. */
+    body:has(#resultsWatchlistSlot #scanCompactBar:not(.hidden)) #resultsHeadline {
+      margin-top: 32px;
     }
 
     .ctx-menu-services[class] {
@@ -8514,9 +8506,8 @@
         <div id="scanCompactBar" class="context hidden" aria-label="Current scan">
           <!-- Phones: the whole row is one menu under the name. -->
           <div class="ctx-user custom-filter-dropdown-container">
-            <button id="scanCompactUserBtn" type="button" class="link-btn custom-filter-trigger ctx-more-btn ctx-user-btn" aria-haspopup="menu" aria-expanded="false" onclick="toggleCustomFilterMenu(this, 'scanCompactUserMenu')"><span id="scanCompactUserAvatar" class="ctx-avatar" aria-hidden="true"></span><span id="scanCompactUserName" class="ctx-user-name"></span><svg class="ctx-more-chev" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></button>
+            <button id="scanCompactUserBtn" type="button" class="link-btn custom-filter-trigger ctx-more-btn ctx-user-btn" aria-haspopup="menu" aria-expanded="false" onclick="toggleCustomFilterMenu(this, 'scanCompactUserMenu')"><span id="scanCompactUserName" class="ctx-user-name"></span><span id="scanCompactUserSuffix" class="ctx-user-suffix"></span><svg class="ctx-more-chev" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></button>
             <div id="scanCompactUserMenu" class="custom-filter-popover hidden ctx-more-menu ctx-user-menu" role="menu">
-              <p id="scanCompactUserMenuHead" class="ctx-menu-head"></p>
               <button type="button" role="menuitem" class="custom-filter-item ctx-menu-services" onclick="openServicesPopup()"><span>Your services</span><span id="scanCompactUserServices" class="ctx-menu-stack"></span></button>
               <button type="button" role="menuitem" class="custom-filter-item" onclick="closeAllCustomFilterPopovers(); document.getElementById('scanCompactChangeBtn').click()">Change watchlist</button>
               <button type="button" role="menuitem" class="custom-filter-item" onclick="shareInviteLink(this); setTimeout(closeAllCustomFilterPopovers, 1200)"><span class="lbl-long">Send to a friend</span><span class="lbl-copied" aria-live="polite">Link copied</span></button>
@@ -8533,7 +8524,7 @@
         </div>
 
         <h2 id="resultsHeadline" class="display display-sm"></h2>
-        <p id="resultsSubline" class="results-subline"></p>
+        <p id="resultsSubline" class="results-subline"><span id="resultsWatchlistSlot" class="results-from"></span><span id="resultsSublineText"></span></p>
         <p id="scanAge" class="scan-age hidden"><span id="scanAgeText"></span> <button id="scanAgeRefreshBtn" type="button" class="link-btn">Check again</button></p>
         <p id="newSince" class="new-since hidden"><span class="new-since-dot" aria-hidden="true"></span><span><span id="newSinceText"></span> <button id="newSinceBtn" type="button" class="link-btn">Show them</button></span><button id="newSinceDismiss" type="button" class="new-since-dismiss" aria-label="Dismiss" title="Dismiss"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg></button></p>
         <p id="scanNotice" role="status" class="scan-notice hidden"></p>

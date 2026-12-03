@@ -76,9 +76,9 @@ Tokens and components live in the "FILM-NIGHT WORLD" block at the end of the `<s
   into a card of service chips (a second grid row); picks apply as you tap. While scanning, the bar
   itself shows the progress. "Change watchlist" on the results puts `body.landing-mode` on, which hides the
   results until "Back to your results". "Your services" (`openServicesPopup()`) changes services in
-  a popup on the results with no rescan (the scan keeps every service). The results bar always sits in
-  the top bar: a row of links from 1280px, one name-with-menu control from 640px, and an avatar (the
-  name's first letter) with the same menu on phones. The poster wall drifts (CSS), still for reduced motion.
+  a popup on the results with no rescan (the scan keeps every service). The results bar sits in the
+  top bar from 640px (a row of links from 1280px, one name-with-menu control below that); on phones
+  it's the name in the line under the headline ("From hamplars's watchlist ▾ · …"), same menu. The poster wall drifts (CSS), still for reduced motion.
 - Film, person and cast pages build from the shared pieces in `src/js/17-pages.js`
   (`posterCardHTML`, `personCardHTML`, `pageNavHTML`, `pageFooterHTML`), so a film or a person looks
   the same everywhere. Section headings are `.section-head` > `.section-title` (serif).
