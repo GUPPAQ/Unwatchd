@@ -5284,6 +5284,29 @@
 
     /* "VPN" (with the country's flag) after the service logos: it says how you'd watch it, so it
        sits with them, and the top of the poster is left to the rating. */
+    /* "In cinemas" / "Out 18 Dec" on a film that isn't anywhere yet: the VPN chip's shape, in the
+       text colour. */
+    .poster-status-chip {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: var(--r-xs);
+      background: rgba(10, 10, 11, 0.86);
+      box-shadow: var(--shadow-badge);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    @media (min-width: 560px) {
+      .poster-status-chip {
+        height: 28px;
+      }
+    }
+
     .poster-vpn-chip {
       display: inline-flex;
       align-items: center;

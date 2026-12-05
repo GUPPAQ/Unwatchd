@@ -116,10 +116,16 @@
       const vpnChip = vpnRegion
         ? `<span class="poster-vpn-chip" title="Requires switching your VPN to ${escapeHTML(vpnRegion.name)}">${vpnRegion.flag} VPN</span>`
         : '';
-      if (logos || vpnChip) {
+      // Nowhere yet: say whether it's still to come or (probably) in cinemas, from its release date.
+      let statusChip = '';
+      if (movieObj.subtext === 'Not streaming in region') {
+        const release = filmReleaseStatus(movieObj, null);
+        if (release) statusChip = `<span class="poster-status-chip">${release.kind === 'upcoming' ? `Out ${escapeHTML(formatShortDate(release.date))}` : 'In cinemas'}</span>`;
+      }
+      if (logos || vpnChip || statusChip) {
         const row = document.createElement('div');
         row.className = 'poster-services';
-        row.innerHTML = logos + (logos && !vpnChip && serviceNames.length > maxLogos ? `<span class="poster-services-more">+${serviceNames.length - maxLogos}</span>` : '') + vpnChip;
+        row.innerHTML = logos + (logos && !vpnChip && serviceNames.length > maxLogos ? `<span class="poster-services-more">+${serviceNames.length - maxLogos}</span>` : '') + vpnChip + statusChip;
         a.appendChild(row);
       }
 
