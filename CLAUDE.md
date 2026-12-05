@@ -96,6 +96,8 @@ Tokens and components live in the "FILM-NIGHT WORLD" block at the end of the `<s
 - All TMDB requests go through `tmdbFetch()` (concurrency cap + retry on 429/5xx).
 - Swallowed errors use `logIgnored(context, e)`; open the site with `?debug` to see them.
 - Streaming data comes from JustWatch via TMDB and must stay attributed.
+- A film that isn't anywhere yet is "Not out yet" or "In cinemas" (`filmReleaseStatus()`): TMDB's cinema/digital
+  dates for the region on the film page (`release_dates`), the film's release date in the results grid.
 
 Note: the script is deliberately not called `build` – Vercel would then try to run it and
 expect a `public/` output folder. Vercel just serves the committed files as-is.

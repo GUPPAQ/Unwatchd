@@ -311,7 +311,7 @@
       }
       const appendParams = mediaType === 'tv'
         ? 'credits,aggregate_credits,videos,external_ids,recommendations,similar,watch/providers,images'
-        : 'credits,videos,external_ids,recommendations,similar,watch/providers,images';
+        : 'credits,videos,external_ids,recommendations,similar,watch/providers,images,release_dates'; // release_dates: cinema/digital dates per country
       const url = `https://api.themoviedb.org/3/${mediaType === 'tv' ? 'tv' : 'movie'}/${movieId}?api_key=${TMDB_API_KEY}&append_to_response=${appendParams}&include_image_language=en,null,sv`;
       try {
         const res = await tmdbFetch(url);

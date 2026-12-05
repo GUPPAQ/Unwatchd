@@ -308,6 +308,32 @@
       }
     }
 
+    // For a film that isn't anywhere yet: has it premiered? Uses the cinema and digital dates TMDB
+    // keeps per country (when the film page's details are loaded) and falls back to the film's own
+    // release date. "In cinemas" is an educated guess: a cinema premiere in the last four months
+    // and no digital release yet.
+    function filmReleaseStatus(movieObj, details) {
+      if ((movieObj && movieObj.mediaType === 'tv') || (details && details.first_air_date !== undefined)) return null;
+      const parse = (v) => { const d = v ? new Date(v) : null; return d && !isNaN(d) ? d : null; };
+      const local = details?.release_dates?.results?.find(r => r.iso_3166_1 === currentRegion)?.release_dates || [];
+      const earliest = (types) => local.filter(r => types.includes(r.type)).map(r => parse(r.release_date)).filter(Boolean).sort((a, b) => a - b)[0] || null;
+      const cinema = earliest([3, 2]) || earliest([1]);
+      const digital = earliest([4]);
+      const premiere = cinema || parse(details?.release_date || movieObj?.releaseDate);
+      if (!premiere) return null;
+      const now = new Date();
+      if (premiere > now) return { kind: 'upcoming', date: premiere, local: !!cinema };
+      const daysOut = (now - premiere) / 86400000;
+      if (daysOut <= 120 && !(digital && digital <= now)) return { kind: 'cinemas', digital: digital && digital > now ? digital : null };
+      return null;
+    }
+
+    function formatShortDate(d) {
+      const opts = { day: 'numeric', month: 'short' };
+      if (d.getFullYear() !== new Date().getFullYear()) opts.year = 'numeric';
+      return d.toLocaleDateString('en-GB', opts);
+    }
+
     function renderMovieWatchOptionsBox(movieObj, details, isDesktop = false, isModal = false) {
       if (!movieObj) return '';
       // JustWatch sometimes knows a film only by its original title (see requestJustWatchLinks).
@@ -571,7 +597,14 @@
       } else if (rbMap.size > 0) {
         streamingHtml = emptyCard(noServices ? `Not streaming in ${regionName}` : 'Not streaming', isVpnRentBuy ? `You can rent or buy it in ${REGION_META[vpnRentBuyRegion]?.name || vpnRentBuyRegion} with a VPN.` : `You can rent or buy it in ${regionName}.${vpnModeEnabled || noServices ? '' : ' Turn on VPN to check streaming elsewhere.'}`);
       } else {
-        streamingHtml = emptyCard(`Not streaming in ${regionName}`, noServices ? '' : (vpnModeEnabled ? 'Not on your services in any country we check either.' : 'Turn on VPN to check other countries.'));
+        const release = filmReleaseStatus(movieObj, details);
+        if (release && release.kind === 'upcoming') {
+          streamingHtml = emptyCard('Not out yet', `Premieres ${formatShortDate(release.date)}${release.local ? ` in ${regionName}` : ''}.`);
+        } else if (release && release.kind === 'cinemas') {
+          streamingHtml = emptyCard('In cinemas', release.digital ? `Out to rent or buy from ${formatShortDate(release.digital)}.` : 'Usually streaming a few months after the premiere.');
+        } else {
+          streamingHtml = emptyCard(`Not streaming in ${regionName}`, noServices ? '' : (vpnModeEnabled ? 'Not on your services in any country we check either.' : 'Turn on VPN to check other countries.'));
+        }
       }
 
       const userFlatrateLinksHtml = '';
