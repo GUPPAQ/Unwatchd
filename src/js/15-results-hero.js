@@ -702,12 +702,16 @@
         posters.innerHTML = stream.filter(m => m.poster).slice(0, 3)
           .map(m => `<img src="${m.poster.replace('/w500/', '/w154/')}" alt="" decoding="async">`).join('');
       }
-      const title = document.getElementById('landingReturnTitle');
-      if (title) title.textContent = stream.length ? `${filmsCount(stream.length)} to watch tonight` : 'Your results are still here';
+      // Wide screens say "Back to results" on the button, so the text says what's waiting; below
+      // 720px the button is just an arrow, so the text itself says where it goes (.lr-wide / .lr-narrow).
+      const what = stream.length ? `${filmsCount(stream.length)} to watch tonight` : 'Your results are still here';
       const user = (localStorage.getItem('ps_username') || '').trim();
       const friend = isFriendMatchActive ? (localStorage.getItem('ps_friend_username') || '').trim() : '';
+      const whose = user ? (friend ? `In both ${user}'s and ${friend}'s watchlists` : `From ${user}'s watchlist`) : '';
+      const title = document.getElementById('landingReturnTitle');
+      if (title) title.innerHTML = `<span class="lr-wide">${escapeHTML(what)}</span><span class="lr-narrow">Back to your results</span>`;
       const sub = document.getElementById('landingReturnSub');
-      if (sub) sub.textContent = user ? (friend ? `In both ${user}'s and ${friend}'s watchlists` : `From ${user}'s watchlist`) : '';
+      if (sub) sub.innerHTML = `<span class="lr-wide">${escapeHTML(whose)}</span><span class="lr-narrow">${escapeHTML(stream.length ? what : whose)}</span>`;
     }
 
     function collapseScanPanel() {
