@@ -7933,6 +7933,38 @@
     }
 
   
+    /* Share my results: the picture's preview, then Share / Download under it. */
+    .share-card-preview {
+      display: grid;
+      place-items: center;
+      min-height: 200px;
+    }
+
+    .share-card-preview img {
+      display: block;
+      width: min(240px, 58vw);
+      aspect-ratio: 9 / 16;
+      border-radius: var(--r-img);
+      box-shadow: var(--shadow-float);
+    }
+
+    .share-card-status {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .share-card-actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 22px;
+    }
+
+    .share-card-actions:empty {
+      display: none;
+    }
+
     /* ── Design system: one look per kind of thing, on every page ──
        Like the type roles below, this block has the last word on components. Each thing is
        defined once here; older rules above may still set other values, which these override.
@@ -8629,6 +8661,7 @@
               <button type="button" role="menuitem" class="custom-filter-item ctx-menu-services" onclick="openServicesPopup()"><span>Your services</span><span id="scanCompactUserServices" class="ctx-menu-stack"></span></button>
               <button type="button" role="menuitem" class="custom-filter-item" onclick="closeAllCustomFilterPopovers(); document.getElementById('scanCompactChangeBtn').click()">Change watchlist</button>
               <button type="button" role="menuitem" class="custom-filter-item" onclick="shareInviteLink(this); setTimeout(closeAllCustomFilterPopovers, 1200)"><span class="lbl-long">Send to a friend</span><span class="lbl-copied" aria-live="polite">Link copied</span></button>
+              <button type="button" role="menuitem" class="custom-filter-item" onclick="openShareCard()">Share my results</button>
               <button id="scanCompactUserFriend" type="button" role="menuitem" class="custom-filter-item" onclick="closeAllCustomFilterPopovers(); document.getElementById('scanCompactFriendBtn').click()">Compare with a friend</button>
             </div>
           </div>
@@ -8637,6 +8670,8 @@
           <button id="scanCompactChangeBtn" type="button" class="link-btn"><svg class="ctx-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></svg>Change watchlist</button>
           <span class="context-dot" aria-hidden="true"></span>
           <button id="scanCompactShareBtn" type="button" class="link-btn"><svg class="ctx-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15V4m0 0L8 8m4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg><span class="lbl-long">Send to a friend</span><span class="lbl-short">Send link</span><span class="lbl-copied" aria-live="polite">Link copied</span></button>
+          <span class="context-dot" aria-hidden="true"></span>
+          <button id="scanCompactImageBtn" type="button" class="link-btn" onclick="openShareCard()">Share image</button>
           <span class="context-dot" aria-hidden="true"></span>
           <button id="scanCompactFriendBtn" type="button" class="link-btn"><svg class="ctx-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6 9a6 6 0 0 1 12 0m1-9a3 3 0 1 0 0-6m2.5 15H21a5 5 0 0 0-4-4.9"/></svg><span class="lbl-long">Compare with a friend</span><span class="lbl-short">Compare</span></button>
         </div>
