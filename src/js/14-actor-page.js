@@ -405,6 +405,7 @@
     }
 
     function refreshActorFilmographyGrid() {
+      queueMicrotask(syncActorFilterButtonState); // after any of the returns below: the button and "Show 12 films" follow the grid
       const actorPageContainer = document.getElementById('actorPageView');
       const isPageOpen = actorPageContainer && !actorPageContainer.classList.contains('hidden') && window.currentActorPageId;
       const actorModal = document.getElementById('actorModal');

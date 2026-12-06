@@ -292,6 +292,7 @@
       const streamC = document.getElementById('tabCount-stream'); if (streamC) streamC.textContent = currentGroupedResults.stream.length; const rentC = document.getElementById('tabCount-rentbuy'); if (rentC) rentC.textContent = currentGroupedResults.rentbuy.length; const otherC = document.getElementById('tabCount-other'); if (otherC) otherC.textContent = currentGroupedResults.other.length; const unavC = document.getElementById('tabCount-unavailable'); if (unavC) unavC.textContent = currentGroupedResults.unavailable.length;
       renderActiveGrid();
       renderResultsHero();
+      syncHomeFilterButtonState(); // the filter sheet's "Show 12 films" follows late ratings and runtimes too
     }
 
     // Sorts movies into the four home tabs (stream / rentbuy / other / unavailable) for the

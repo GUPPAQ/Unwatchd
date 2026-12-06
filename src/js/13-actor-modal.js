@@ -4,6 +4,7 @@
     let actorMediaTypeFilter = 'all';
     let actorFilterQuery = '';
     let actorFilterSort = 'popularity';
+    let actorShownCount = null; // credits in the grid right now (the filter sheet's "Show 12 films")
     let actorFilterProviders = new Set(['all']);
     let actorFilterGenres = new Set(['all']);
     let actorFilterDecades = new Set(['all']);
@@ -406,6 +407,7 @@
     function buildActorFilmographyGridHtml(person, showWatchlistOnly, roleHint = '', isModal = true, isPage = false) {
       const isDirector = isPersonDirector(person, roleHint);
       const { allMovies, watchlistMovies, moviesToShow, activeRole, availableRoles, counts } = getActorMoviesList(person, showWatchlistOnly, roleHint);
+      actorShownCount = moviesToShow.length;
       const watchlistKeySet = new Set(scannedMovies.map(m => `${m.mediaType || 'movie'}-${m.id}`));
 
       const ACTOR_ITEMS_PER_PAGE = 60;
@@ -604,9 +606,10 @@
               <input id="actorFilmSearch" aria-label="Filter by title" type="text" autocomplete="off" spellcheck="false" placeholder="${filterPlaceholder}" value="${escapeHTML(actorFilterQuery)}">
               <button id="actorFilmSearchClear" type="button" aria-label="Clear filter" class="icon-btn ${actorFilterQuery ? '' : 'hidden'}"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"></path></svg></button>
             </label>
-            <button id="actorFilterToggleBtn" type="button" onclick="toggleActorFilterDropdown(event)" class="ghost-btn ${hasActiveActorFilters ? 'has-filters' : ''}" aria-label="Filters and sorting">
+            <button id="actorFilterToggleBtn" type="button" onclick="toggleActorFilterDropdown(event)" class="ghost-btn ${actorFilterCount() ? 'border-blue-500 text-blue-400 bg-blue-500/10' : ''}" aria-label="${actorFilterCount() ? `Filters and sorting, ${actorFilterCount()} on` : 'Filters and sorting'}">
               <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M4 7h16M7 12h10M10 17h4"></path></svg>
               <span class="hide-narrow">Filters</span>
+              <span class="filter-count" ${actorFilterCount() ? '' : 'hidden'}>${actorFilterCount() || ''}</span>
             </button>
             ${roleSelectWrapper}
           </div>
@@ -616,11 +619,11 @@
             <div class="filter-panel-head">
               <h3>Filters and sorting</h3>
               <div class="flex items-center gap-1">
-                <button type="button" onclick="resetActorFilters()" class="link-btn">Reset all</button>
+                <button type="button" onclick="resetActorFilters()" class="link-btn filter-reset" ${hasActiveActorFilters ? '' : 'hidden'}>Reset all</button>
                 <button type="button" onclick="closeActorFilterDropdown()" aria-label="Close" class="icon-btn sm:hidden"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"></path></svg></button>
               </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-4" id="actorFilterGridSlots">
+            <div class="filter-panel-body grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-4" id="actorFilterGridSlots">
               <div id="actorFilterSlot-sort" class="custom-filter-dropdown-container"></div>
               <div id="actorFilterSlot-provider" class="custom-filter-dropdown-container"></div>
               <div id="actorFilterSlot-genre" class="custom-filter-dropdown-container"></div>
@@ -628,7 +631,7 @@
               <div id="actorFilterSlot-rating" class="custom-filter-dropdown-container"></div>
               <div id="actorFilterSlot-runtime" class="custom-filter-dropdown-container"></div>
             </div>
-            <button type="button" onclick="closeActorFilterDropdown()" class="btn btn-primary w-full sm:hidden">Show films</button>
+            <button type="button" onclick="closeActorFilterDropdown()" class="btn btn-primary w-full sm:hidden filter-show-btn">Show films</button>
           </div>
         </div>
       `;
@@ -932,17 +935,8 @@
     }
 
     function syncActorFilterButtonState() {
-      const btn = document.getElementById('actorFilterToggleBtn');
-      const hasActive = (actorFilterSort !== 'popularity' || (!actorFilterProviders.has('all') && actorFilterProviders.size > 0) || (!actorFilterGenres.has('all') && actorFilterGenres.size > 0) || (!actorFilterDecades.has('all') && actorFilterDecades.size > 0) || (window.actorFilterRating && window.actorFilterRating !== 'all') || (window.actorFilterRuntime && window.actorFilterRuntime !== 'all'));
-      const menu = document.getElementById('actorFilterDropdownMenu');
-      const isOpen = menu && !menu.classList.contains('hidden');
-      if (btn) {
-        btn.classList.toggle('border-blue-500', hasActive || isOpen);
-        btn.classList.toggle('text-blue-400', hasActive || isOpen);
-        btn.classList.toggle('bg-blue-500/10', hasActive || isOpen);
-        btn.classList.toggle('border-white/10', !hasActive && !isOpen);
-        btn.classList.toggle('text-gray-300', !hasActive && !isOpen);
-      }
+      const count = actorFilterCount();
+      paintFilterControls(document.getElementById('actorFilterToggleBtn'), document.getElementById('actorFilterDropdownMenu'), count, count > 0 || actorFilterSort !== 'popularity', actorShownCount);
     }
 
     // Dismiss floating dropdowns on outside click or Escape key
