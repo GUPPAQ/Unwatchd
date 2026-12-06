@@ -185,7 +185,7 @@
       if (isScanning) return;
       const browser = document.getElementById('serviceBrowser');
       const region = document.getElementById('serviceBrowserRegion');
-      if (region) region.textContent = REGION_META[currentRegion]?.name || currentRegion;
+      if (region) region.textContent = regionInText(currentRegion);
       servicesChangedWhileOpen = false;
       renderBrowserGrid();
       updateBrowserSaveBtn();

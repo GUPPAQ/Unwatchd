@@ -425,6 +425,13 @@
     }
 
     const REGION_META = { SE: { name: 'Sweden', flag: '🇸🇪' }, US: { name: 'United States', flag: '🇺🇸' }, GB: { name: 'United Kingdom', flag: '🇬🇧' }, CA: { name: 'Canada', flag: '🇨🇦' }, AU: { name: 'Australia', flag: '🇦🇺' }, IE: { name: 'Ireland', flag: '🇮🇪' }, NZ: { name: 'New Zealand', flag: '🇳🇿' }, DE: { name: 'Germany', flag: '🇩🇪' }, FR: { name: 'France', flag: '🇫🇷' }, IT: { name: 'Italy', flag: '🇮🇹' }, ES: { name: 'Spain', flag: '🇪🇸' }, NL: { name: 'Netherlands', flag: '🇳🇱' }, PL: { name: 'Poland', flag: '🇵🇱' }, BR: { name: 'Brazil', flag: '🇧🇷' }, MX: { name: 'Mexico', flag: '🇲🇽' }, IN: { name: 'India', flag: '🇮🇳' }, JP: { name: 'Japan', flag: '🇯🇵' }, KR: { name: 'South Korea', flag: '🇰🇷' }, NO: { name: 'Norway', flag: '🇳🇴' }, DK: { name: 'Denmark', flag: '🇩🇰' }, FI: { name: 'Finland', flag: '🇫🇮' }, AT: { name: 'Austria', flag: '🇦🇹' }, CH: { name: 'Switzerland', flag: '🇨🇭' }, BE: { name: 'Belgium', flag: '🇧🇪' }, PT: { name: 'Portugal', flag: '🇵🇹' }, AR: { name: 'Argentina', flag: '🇦🇷' }, TR: { name: 'Turkey', flag: '🇹🇷' }, PH: { name: 'Philippines', flag: '🇵🇭' } };
+    // A region's name as it reads inside a sentence: "streaming in the United States", "Which do
+    // you pay for in the Netherlands?". Lists (the region picker) use the bare name.
+    const REGIONS_WITH_THE = new Set(['US', 'GB', 'NL', 'PH']);
+    function regionInText(code) {
+      const name = REGION_META[code]?.name || code || '';
+      return REGIONS_WITH_THE.has(code) ? `the ${name}` : name;
+    }
     if (REGION_META.NO) REGION_META.NO.flag = '🇳🇴'; // Safe fallback
     const GENRE_MAP = { 28: 'Action', 12: 'Adventure', 16: 'Animation', 35: 'Comedy', 80: 'Crime', 99: 'Documentary', 18: 'Drama', 10751: 'Family', 14: 'Fantasy', 36: 'History', 27: 'Horror', 10402: 'Music', 9648: 'Mystery', 10749: 'Romance', 878: 'Sci-Fi', 10770: 'TV Movie', 53: 'Thriller', 10752: 'War', 37: 'Western' };
     function openStreamingService(webUrl, appUrl = null) { if (!isMobile || !appUrl || appUrl === 'null') { window.open(webUrl, "_blank"); return; } window.location.href = appUrl; setTimeout(() => { window.open(webUrl, "_blank"); }, 1200); }

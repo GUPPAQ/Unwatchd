@@ -45,7 +45,7 @@
 
       const whose = isFriendMatchActive ? `the ${filmsCount(total)} you both want to see` : `your ${filmsCount(total)}`;
       const noServices = selectedServiceIds.size === 0;
-      const hereName = REGION_META[currentRegion]?.name || currentRegion;
+      const hereName = regionInText(currentRegion);
       if (noServices) {
         headline.innerHTML = streaming > 0
           ? `<em>${streaming.toLocaleString()}</em> of ${whose} ${streaming === 1 ? 'is' : 'are'} streaming in ${escapeHTML(hereName)} tonight.`
@@ -144,7 +144,7 @@
       const text = document.getElementById('newSinceText');
       const btn = document.getElementById('newSinceBtn');
       if (text) {
-        const where = selectedServiceIds.size === 0 ? `on streaming in ${REGION_META[currentRegion]?.name || currentRegion}` : 'on your services';
+        const where = selectedServiceIds.size === 0 ? `on streaming in ${regionInText(currentRegion)}` : 'on your services';
         text.textContent = homeFilterNewOnly
           ? (count === 1 ? `Showing the film that arrived ${where} since your last check.` : `Showing the ${count} films that arrived ${where} since your last check.`)
           : `${filmsCount(count)} arrived ${where} since your last check.`;
@@ -213,7 +213,7 @@
     function openServicesPopup() {
       if (isScanning) return;
       closeAllCustomFilterPopovers();
-      const region = REGION_META[currentRegion]?.name || currentRegion;
+      const region = regionInText(currentRegion);
       openCustomPopup('Your services', `<p class="svc-pop-lede">Tap the services you pay for in ${escapeHTML(region)}. Your results update right away, no new scan needed.</p>
         <div id="servicesPopupGrid" class="svc-options"></div>
         <div class="svc-pop-foot"><span id="servicesPopupCount" class="svc-pop-count"></span><button type="button" class="btn btn-primary" onclick="closeGenericPopup()">Done</button></div>`);
@@ -417,10 +417,10 @@
           const logoUrl = getProviderLogoUrl(serviceName);
           const others = viaVpn ? [] : [...new Set(local.map(cleanProviderName))].filter(n => n !== serviceName);
           const status = viaVpn
-            ? `Needs a VPN set to ${REGION_META[region]?.name || region}`
+            ? `Needs a VPN set to ${regionInText(region)}`
             : others.length
               ? `Also on ${others.length === 1 ? others[0] : `${others[0]} and ${others.length - 1} more`}`
-              : (selectedServiceIds.size === 0 ? `Streaming in ${REGION_META[currentRegion]?.name || currentRegion}` : 'Included with your subscription');
+              : (selectedServiceIds.size === 0 ? `Streaming in ${regionInText(currentRegion)}` : 'Included with your subscription');
           where.innerHTML = `<span class="pick-where-logo">${logoUrl ? `<img src="${escapeHTML(logoUrl)}" alt="">` : ''}</span><span class="pick-where-text"><span class="pick-where-name">${escapeHTML(serviceName)}</span><span class="pick-where-status${viaVpn ? ' is-vpn' : ''}">${escapeHTML(status)}</span></span>`;
         }
       }
