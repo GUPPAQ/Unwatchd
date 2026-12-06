@@ -1,5 +1,6 @@
 // /sitemap-films.xml (see the rewrites in vercel.json): film pages for the most popular and
-// best-rated films on TMDB, so search engines find them. Slugs are title + year, which
+// best-rated films on TMDB, and for films coming out or in cinemas now (people search "where to
+// watch" for those most), so search engines find them. Slugs are title + year, which
 // api/film-page.js and the app both resolve.
 const TMDB_KEY = '774f07552749a1ca68245403367e3218';
 const SITE = 'https://www.unwatchd.online';
@@ -10,9 +11,9 @@ function slugify(text) {
     .replace(/\s+/g, '-').replace(/[^\w-]+/g, '').replace(/--+/g, '-').replace(/^-+|-+$/g, '');
 }
 
-async function page(list, n) {
+async function page(list, n, region = '') {
   try {
-    const r = await fetch(`https://api.themoviedb.org/3/movie/${list}?page=${n}&api_key=${TMDB_KEY}`, { signal: AbortSignal.timeout(5000) });
+    const r = await fetch(`https://api.themoviedb.org/3/movie/${list}?page=${n}&api_key=${TMDB_KEY}${region ? `&region=${region}` : ''}`, { signal: AbortSignal.timeout(5000) });
     return r.ok ? ((await r.json()).results || []) : [];
   } catch { return []; }
 }
@@ -20,6 +21,11 @@ async function page(list, n) {
 export default async function handler(req, res) {
   const jobs = [];
   for (let n = 1; n <= 25; n++) { jobs.push(page('popular', n), page('top_rated', n)); }
+  // Coming soon and in cinemas: worldwide, and the countries most visitors come from.
+  for (let n = 1; n <= 10; n++) { jobs.push(page('upcoming', n), page('now_playing', n)); }
+  for (const region of ['US', 'GB', 'IN', 'SE']) {
+    for (let n = 1; n <= 3; n++) { jobs.push(page('upcoming', n, region), page('now_playing', n, region)); }
+  }
   const films = (await Promise.all(jobs)).flat();
   const seen = new Set();
   const urls = [];
