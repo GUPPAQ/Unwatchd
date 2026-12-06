@@ -115,20 +115,19 @@
       ctx.fillRect(0, 0, SHARE_W, SHARE_H);
       ctx.textBaseline = 'alphabetic';
 
-      // Wordmark: the round mark and the name.
+      // Wordmark: the site's own logo file and the name, in the top bar's proportions
+      // (.brand: 26px mark, 10px gap, 20px/700 type at -0.02em, scaled up 2.2×).
       let y = padTop;
-      ctx.fillStyle = ink;
-      ctx.beginPath();
-      ctx.arc(pad + 22, y + 22, 22, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#0a0a0b';
-      ctx.beginPath();
-      ctx.arc(pad + 33, y + 30, 9, 0, Math.PI * 2);
-      ctx.fill();
+      const markSize = 57;
+      const mark = await loadShareImage('/icons/icon-512-transparent.png');
+      if (mark) ctx.drawImage(mark, pad, y, markSize, markSize);
       ctx.fillStyle = ink;
       ctx.font = `700 44px ${sans}`;
-      ctx.fillText('Unwatchd', pad + 64, y + 38);
-      y += 44 + 64;
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '-0.88px';
+      const capHeight = ctx.measureText('Unwatchd').actualBoundingBoxAscent || 31;
+      ctx.fillText('Unwatchd', mark ? pad + markSize + 22 : pad, Math.round(y + markSize / 2 + capHeight / 2));
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+      y += markSize + 52;
 
       // Headline, the number in ember italics like on the site.
       const size = 100;
