@@ -93,8 +93,6 @@
     }
 
     html {
-      scrollbar-width: none;
-      -ms-overflow-style: none;
       font-size: 16px;
     }
 
@@ -114,10 +112,6 @@
       html {
         font-size: 19px;
       }
-    }
-
-    ::-webkit-scrollbar {
-      display: none;
     }
 
     /* Kill the native gray/blue tap-flash on touch devices for every element.
@@ -237,16 +231,6 @@
       transform: translateY(0);
     }
 
-    @media (display-mode: standalone) {
-      html {
-        scrollbar-width: none;
-        -ms-overflow-style: none;
-      }
-
-      html::-webkit-scrollbar {
-        display: none;
-      }
-    }
 
     .bg-fixed-gradient {
       position: fixed;
@@ -2124,6 +2108,8 @@
       }
     }
 
+    /* One scrollbar everywhere: thin and dark, the page's own and every page's (film, person,
+       cast). Rows that scroll sideways (rails, tabs, chips) hide theirs on purpose. */
     html {
       scrollbar-color: #3a3835 var(--bg);
       -webkit-text-size-adjust: 100%;
