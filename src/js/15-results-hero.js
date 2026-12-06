@@ -752,6 +752,15 @@
       on('newSinceDismiss', dismissNewSince);
       { const shareBtn = document.getElementById('scanCompactShareBtn'); if (shareBtn) shareBtn.addEventListener('click', () => shareInviteLink(shareBtn)); }
       applyInviteLink();
+      // The friend field's hint: "A friend, optional" where it fits (wide bar, or the phone card),
+      // just "A friend" on a narrow bar.
+      {
+        const friend = document.getElementById('friendInput');
+        const roomy = window.matchMedia('(min-width: 960px), (max-width: 719px)');
+        const setHint = () => { if (friend) friend.placeholder = roomy.matches ? 'A friend, optional' : 'A friend'; };
+        setHint();
+        roomy.addEventListener('change', setHint);
+      }
       try { if (location.pathname === '/' && !location.hash && !sessionStorage.getItem('ps_visit_counted')) { sessionStorage.setItem('ps_visit_counted', '1'); trackEvent('visit'); } } catch (e) { logIgnored('visit count', e); }
       // Results are shown and hidden from many places (scan, restore, clear, friend removal...),
       // so follow the section itself rather than hooking each of them.

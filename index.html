@@ -3027,6 +3027,25 @@
       white-space: nowrap;
     }
 
+    /* "letterboxd.com/" is a hint for the empty field: once a name is typed it gives the name its
+       room, and on a narrow bar it isn't shown at all (it would leave the name no space). */
+    .ask-seg-user:has(input:not(:placeholder-shown)) .ask-prefix {
+      display: none;
+    }
+
+    @media (min-width: 720px) and (max-width: 959px) {
+      .ask-prefix {
+        display: none;
+      }
+    }
+
+    /* The bar's button is as tall as the fields beside it, filling the pill. */
+    @media (min-width: 720px) {
+      .ask-bar > #startButton[class] {
+        height: 64px;
+      }
+    }
+
     .ask-seg {
       position: relative;
       flex: 1 1 0;
