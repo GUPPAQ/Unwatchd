@@ -66,6 +66,23 @@ function streamingSummary(d) {
   return { countries, services: [...services].slice(0, 4) };
 }
 
+// Not out yet, or in cinemas now (premiered in the last four months and nowhere to stream, rent
+// or buy in any country): what people searching for it want to know first. Same idea as
+// filmReleaseStatus() in the app, from the film's own release date.
+function releaseStatus(d, tv) {
+  if (tv || !d.release_date) return null;
+  const date = new Date(d.release_date);
+  if (isNaN(date)) return null;
+  const now = Date.now();
+  if (date > now) return { kind: 'upcoming', date };
+  const results = (d['watch/providers'] && d['watch/providers'].results) || {};
+  const anywhere = Object.values(results).some(r => (r.flatrate || r.rent || r.buy || []).length);
+  if (!anywhere && now - date <= 120 * 86400000) return { kind: 'cinemas', date };
+  return null;
+}
+
+const longDate = (date) => date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
 function render(html, d, tv, canonicalPath) {
   const name = d.title || d.name || '';
   const year = (d.release_date || d.first_air_date || '').slice(0, 4);
@@ -77,7 +94,12 @@ function render(html, d, tv, canonicalPath) {
     : 'See where it streams, rents or sells in your country.';
   const overview = (d.overview || '').replace(/\s+/g, ' ').trim();
   const short = overview.length > 150 ? `${overview.slice(0, 147).replace(/\s+\S*$/, '')}…` : overview;
-  const desc = `Where to stream ${label}. ${where} ${short}`.trim();
+  const release = releaseStatus(d, tv);
+  const desc = release && release.kind === 'upcoming'
+    ? `${label} isn't out yet: it premieres ${longDate(release.date)}. See where it will stream in your country. ${short}`.trim()
+    : release && release.kind === 'cinemas'
+      ? `${label} is in cinemas now. See when and where it streams in your country. ${short}`.trim()
+      : `Where to stream ${label}. ${where} ${short}`.trim();
   const url = `${SITE}${canonicalPath}`;
   const image = d.backdrop_path ? `https://image.tmdb.org/t/p/w1280${d.backdrop_path}` : `${SITE}/og-image.png?v=2`;
   const ld = {
@@ -125,7 +147,9 @@ export default async function handler(req, res) {
       res.setHeader('Cache-Control', 'public, s-maxage=3600');
       return res.status(404).send(template.replace('<head>', '<head>\n  <meta name="robots" content="noindex">'));
     }
-    res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=604800');
+    // A film that's not out yet changes soon: keep its page for hours, not days.
+    const soon = releaseStatus(d, tv);
+    res.setHeader('Cache-Control', soon ? 'public, s-maxage=21600, stale-while-revalidate=86400' : 'public, s-maxage=86400, stale-while-revalidate=604800');
     return res.status(200).send(render(template, d, tv, `/${tv ? 'series' : 'film'}/${slug}`));
   } catch (e) {
     console.error('[film-page]', e);
