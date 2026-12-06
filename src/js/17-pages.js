@@ -47,10 +47,26 @@
     function pageNavHTML(backOnclick, closeOnclick, id = '') {
       const chevron = '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"></path></svg>';
       const cross = '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"></path></svg>';
+      // Someone who hasn't scanned (often just in from a search engine) gets an invitation beside
+      // the close button: the same dark pill, scrolling away with the page like the buttons.
+      const invite = hasScan() ? '' : `<button type="button" class="page-nav-scan" onclick="scanFromPage('invite_page')">Scan your watchlist</button>`;
       return `<nav ${id ? `id="${id}" ` : ''}class="movie-page-nav page-nav">
         <button type="button" class="page-nav-btn" onclick="${backOnclick}" aria-label="Back">${chevron}</button>
-        <button type="button" class="page-nav-btn" onclick="${closeOnclick}" aria-label="Close">${cross}</button>
+        <span class="page-nav-end">${invite}<button type="button" class="page-nav-btn" onclick="${closeOnclick}" aria-label="Close">${cross}</button></span>
       </nav>`;
+    }
+
+    function hasScan() {
+      return typeof scannedMovies !== 'undefined' && scannedMovies.length > 0;
+    }
+
+    // From a film or person page to the start page, ready to type a username.
+    function scanFromPage(source) {
+      if (source) trackEvent(source);
+      goHomeFromPage();
+      window.scrollTo({ top: 0 });
+      const input = document.getElementById('usernameInput');
+      if (input) { try { input.focus({ preventScroll: true }); } catch (e) { logIgnored('scanFromPage', e); } }
     }
 
     // Outside links as plain text pills, then the attribution line (TMDB and JustWatch).

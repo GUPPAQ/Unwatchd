@@ -647,7 +647,9 @@
       const moreBtns = [
         rbList.length ? `<button type="button" class="wp-more-btn" onclick="openRentBuyPopup(${movieObj.id})">${stack(rbList)}<span class="wp-text"><span class="wp-name">Rent or buy</span><span class="wp-sub">${rbFrom || `${rbList.length} ${rbList.length === 1 ? 'service' : 'services'}`}</span></span>${chevron}</button>` : '',
         otherFlatrate.length ? `<button type="button" class="wp-more-btn" onclick="openExtraStreamingPopup(${movieObj.id})">${stack(otherFlatrate)}<span class="wp-text"><span class="wp-name">Other services</span><span class="wp-sub">${otherFlatrate.length} ${otherFlatrate.length === 1 ? 'service' : 'services'}</span></span>${chevron}</button>` : '',
-        // No services picked: the card above shows everything in the region; this row says so.
+        // Not scanned yet: the last row invites a scan (it takes you to the start page). Otherwise,
+        // with no services picked, the card above shows everything in the region and this row says so.
+        !hasScan() ? `<button type="button" class="wp-more-btn wp-scan-invite" onclick="scanFromPage('invite_watch')"><span class="wp-stack"><span class="wp-choose-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span></span><span class="wp-text"><span class="wp-name">Scan your watchlist</span><span class="wp-sub">See what else on it you can stream</span></span>${chevron}</button>` :
         noServices ? `<button type="button" class="wp-more-btn" onclick="chooseServicesFromFilm()" aria-label="Choose your services. None picked yet, so every service in ${escapeHTML(regionName)} is shown."><span class="wp-stack"><span class="wp-choose-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg></span></span><span class="wp-text"><span class="wp-name">Your services</span><span class="wp-sub">None picked yet</span></span>${chevron}</button>` : ''
       ].join('');
 
