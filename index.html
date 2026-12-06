@@ -3896,6 +3896,41 @@
       .filter-panel-responsive .filter-panel-head {
         touch-action: none;
       }
+      /* Only the fields scroll: on short phones the handle, the title with its close button and
+         "Show 12 films" stay in view. The fields' strip runs to the sheet's edges (with the same
+         inset inside) so focus rings and the lists that open in it aren't clipped. */
+      .filter-panel-responsive[class]:not(.hidden) {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden !important;
+      }
+
+      .filter-panel-responsive > .sheet-handle,
+      .filter-panel-responsive > .filter-panel-head,
+      .filter-panel-responsive > .filter-show-btn {
+        flex: none;
+      }
+
+      .filter-panel-responsive > .filter-panel-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        margin-inline: -20px;
+        padding: 2px 20px;
+      }
+    }
+
+    /* How many filters are on, after "Filters" (on phones the button is the icon and the number). */
+    .filter-count {
+      color: var(--accent-soft);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .filter-count[hidden],
+    .filter-reset[hidden] {
+      display: none !important;
     }
 
     /* Popovers grow out of the button that opened them (origin set in JS). */
@@ -8734,6 +8769,7 @@
               <button id="homeFilterToggleBtn" type="button" onclick="toggleHomeFilterDropdown(event)" class="ghost-btn" aria-label="Filters and sorting">
                 <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M4 7h16M7 12h10M10 17h4"></path></svg>
                 <span class="hide-narrow">Filters</span>
+                <span class="filter-count" hidden></span>
               </button>
               <button id="vpnToggleBtnInline" type="button" class="ghost-btn" title="Also show films you could unlock by switching your VPN to another region">
                 VPN <span id="vpnToggleDotInline" class="toggle-dot"></span>
@@ -8747,13 +8783,13 @@
             <div class="filter-panel-head">
               <h3>Filters and sorting</h3>
               <div class="flex items-center gap-1">
-                <button type="button" onclick="resetHomeFilters()" class="link-btn">Reset all</button>
+                <button type="button" onclick="resetHomeFilters()" class="link-btn filter-reset" hidden>Reset all</button>
                 <button type="button" onclick="closeHomeFilterDropdown()" aria-label="Close" class="icon-btn sm:hidden">
                   <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
               </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-4" id="homeFilterGridSlots">
+            <div class="filter-panel-body grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-4" id="homeFilterGridSlots">
               <div id="homeFilterSlot-sort" class="custom-filter-dropdown-container"></div>
               <div id="homeFilterSlot-provider" class="custom-filter-dropdown-container"></div>
               <div id="homeFilterSlot-genre" class="custom-filter-dropdown-container"></div>
@@ -8761,7 +8797,7 @@
               <div id="homeFilterSlot-rating" class="custom-filter-dropdown-container"></div>
               <div id="homeFilterSlot-runtime" class="custom-filter-dropdown-container"></div>
             </div>
-            <button type="button" onclick="closeHomeFilterDropdown()" class="btn btn-primary w-full sm:hidden">Show films</button>
+            <button type="button" onclick="closeHomeFilterDropdown()" class="btn btn-primary w-full sm:hidden filter-show-btn">Show films</button>
           </div>
         </div>
 

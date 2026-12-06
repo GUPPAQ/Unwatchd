@@ -241,27 +241,6 @@
       }
     }
 
-    function onCustomFilterBulk(scope, type, action, e) {
-      if (e) e.stopPropagation();
-      if (action === 'clear') {
-        if (scope === 'home') {
-          if (type === 'provider') homeFilterProviders = new Set(['all']);
-          if (type === 'genre') homeFilterGenres = new Set(['all']);
-          if (type === 'decade') homeFilterDecades = new Set(['all']);
-          renderAllCustomFilters('home');
-          applyFiltersAndRender();
-          syncHomeFilterButtonState();
-        } else {
-          if (type === 'provider') actorFilterProviders = new Set(['all']);
-          if (type === 'genre') actorFilterGenres = new Set(['all']);
-          if (type === 'decade') actorFilterDecades = new Set(['all']);
-          renderAllCustomFilters('actor');
-          refreshActorFilmographyGrid();
-          syncActorFilterButtonState();
-        }
-      }
-    }
-
     function renderCustomFilterSlotHtml(scope, type) {
       const isHome = scope === 'home';
       const popoverId = `${scope}FilterPopover-${type}`;
@@ -274,8 +253,8 @@
           { value: 'year_asc', label: 'Oldest first', icon: '' },
           { value: 'popularity', label: 'Popular', icon: '' },
           { value: 'rating_desc', label: 'Highest rated', icon: '' },
-          { value: 'az', label: 'A-Z', icon: '' },
-          { value: 'za', label: 'Z-A', icon: '' }
+          { value: 'az', label: 'A–Z', icon: '' },
+          { value: 'za', label: 'Z–A', icon: '' }
         ];
         const selected = options.find(o => o.value === cur) || options.find(o => o.value === defaultSort) || options[0];
         const isCustom = cur !== defaultSort;
@@ -315,7 +294,7 @@
         const provList = [];
         provList.push({ id: 'all', name: isHome ? 'All my services' : 'All services', icon: '' });
         if (vpnModeEnabled) {
-          provList.push({ id: 'vpn', name: 'VPN Available 🌐', icon: '🌐' });
+          provList.push({ id: 'vpn', name: 'Available with VPN', icon: '' });
         }
 
         const mySubscribed = currentProviders.filter(cp => selectedServiceIds.has(cp.id));
@@ -334,10 +313,10 @@
 
         let previewText = isHome ? 'All my services' : 'All services';
         if (!isAll) {
-          const arr = Array.from(curSet).map(id => id === 'vpn' ? 'VPN Available' : id);
+          const arr = Array.from(curSet).map(id => id === 'vpn' ? 'With VPN' : id);
           if (arr.length === 1) previewText = arr[0];
           else if (arr.length === 2) previewText = arr.join(', ');
-          else previewText = `${arr.length} Services`;
+          else previewText = `${arr.length} services`;
         }
 
         return `
@@ -351,10 +330,6 @@
               <svg class="custom-filter-chevron w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
             </button>
             <div id="${popoverId}" class="custom-filter-popover hidden space-y-1">
-              <div class="flex items-center justify-between px-2 py-1.5 border-b border-white/10 mb-1 text-[10px] font-extrabold uppercase tracking-wider text-gray-400">
-                <span>Streaming services</span>
-                <button type="button" onclick="onCustomFilterBulk('${scope}', 'provider', 'clear', event)" class="text-blue-400 hover:text-blue-300 font-bold">Reset</button>
-              </div>
               ${provList.map(p => {
           const isSelected = p.id === 'all' ? isAll : curSet.has(p.id);
           const logoHtml = p.logo
@@ -399,7 +374,7 @@
           const arr = Array.from(curSet);
           if (arr.length === 1) previewText = arr[0];
           else if (arr.length === 2) previewText = arr.join(', ');
-          else previewText = `${arr.length} Genres`;
+          else previewText = `${arr.length} genres`;
         }
 
         return `
@@ -413,10 +388,6 @@
               <svg class="custom-filter-chevron w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
             </button>
             <div id="${popoverId}" class="custom-filter-popover hidden space-y-1">
-              <div class="flex items-center justify-between px-2 py-1.5 border-b border-white/10 mb-1 text-[10px] font-extrabold uppercase tracking-wider text-gray-400">
-                <span>Multi-select Genres</span>
-                <button type="button" onclick="onCustomFilterBulk('${scope}', 'genre', 'clear', event)" class="text-blue-400 hover:text-blue-300 font-bold">Reset</button>
-              </div>
               <button type="button" onclick="onCustomFilterSelect('${scope}', 'genre', 'all', event)" class="custom-filter-item ${isAll ? 'selected' : ''}">
                 <div class="flex items-center gap-2.5 truncate min-w-0">
                   <span class="text-sm shrink-0"></span>
@@ -460,15 +431,15 @@
           { value: '1970', label: '1970s', icon: '' },
           { value: '1960', label: '1960s', icon: '' },
           { value: '1950', label: '1950s', icon: '' },
-          { value: 'older', label: 'Older (< 1950)', icon: '' }
+          { value: 'older', label: 'Before 1950', icon: '' }
         ];
 
         let previewText = 'All decades';
         if (!isAll) {
-          const arr = Array.from(curSet).map(d => d === 'older' ? 'Older' : `${d}s`);
+          const arr = Array.from(curSet).map(d => d === 'older' ? 'Before 1950' : `${d}s`);
           if (arr.length === 1) previewText = arr[0];
           else if (arr.length === 2) previewText = arr.join(', ');
-          else previewText = `${arr.length} Decades`;
+          else previewText = `${arr.length} decades`;
         }
 
         return `
@@ -482,10 +453,6 @@
               <svg class="custom-filter-chevron w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
             </button>
             <div id="${popoverId}" class="custom-filter-popover hidden space-y-1">
-              <div class="flex items-center justify-between px-2 py-1.5 border-b border-white/10 mb-1 text-[10px] font-extrabold uppercase tracking-wider text-gray-400">
-                <span>Multi-select Decades</span>
-                <button type="button" onclick="onCustomFilterBulk('${scope}', 'decade', 'clear', event)" class="text-blue-400 hover:text-blue-300 font-bold">Reset</button>
-              </div>
               <button type="button" onclick="onCustomFilterSelect('${scope}', 'decade', 'all', event)" class="custom-filter-item ${isAll ? 'selected' : ''}">
                 <div class="flex items-center gap-2.5 truncate min-w-0">
                   <span class="text-sm shrink-0"></span>
@@ -559,9 +526,9 @@
         const isCustom = cur && cur !== 'all';
         const runtimeOptions = [
           { value: 'all', label: 'Any length', icon: '' },
-          { value: 'short', label: 'Short (< 90 min)', icon: '' },
-          { value: 'medium', label: 'Medium (90 - 120 min)', icon: '' },
-          { value: 'long', label: 'Long (> 120 min)', icon: '' }
+          { value: 'short', label: 'Under 90 min', icon: '' },
+          { value: 'medium', label: '90–120 min', icon: '' },
+          { value: 'long', label: 'Over 2 hours', icon: '' }
         ];
         const selected = runtimeOptions.find(r => r.value === cur) || runtimeOptions[0];
 
@@ -595,6 +562,11 @@
     }
 
     function renderAllCustomFilters(scope = 'home') {
+      // Ticking a service, genre or decade re-renders the fields; the list you're ticking in
+      // stays open, scrolled where it was, so you can pick several in one go.
+      const open = document.querySelector(`.custom-filter-popover[id^="${scope}FilterPopover-"]:not(.hidden)`);
+      const openId = open ? open.id : null;
+      const openScroll = open ? open.scrollTop : 0;
       const types = ['sort', 'provider', 'genre', 'decade', 'rating', 'runtime'];
       types.forEach(t => {
         const el = document.getElementById(`${scope}FilterSlot-${t}`);
@@ -602,6 +574,65 @@
           el.innerHTML = renderCustomFilterSlotHtml(scope, t);
         }
       });
+      const pop = openId ? document.getElementById(openId) : null;
+      const btn = pop ? pop.parentElement.querySelector('.custom-filter-trigger') : null;
+      if (pop && btn) {
+        pop.classList.remove('hidden');
+        btn.classList.add('is-open');
+        btn.setAttribute('aria-expanded', 'true');
+        btn.closest('.custom-filter-dropdown-container')?.classList.add('is-active-container');
+        try { placeCustomFilterPopover(btn, pop); } catch (e) { logIgnored('renderAllCustomFilters', e); }
+        pop.scrollTop = openScroll;
+      }
+    }
+
+    // How many filters are on (sorting isn't a filter), shown on the Filters button.
+    function homeFilterCount() {
+      let n = 0;
+      if (!homeFilterProviders.has('all') && homeFilterProviders.size > 0) n++;
+      if (!homeFilterGenres.has('all') && homeFilterGenres.size > 0) n++;
+      if (!homeFilterDecades.has('all') && homeFilterDecades.size > 0) n++;
+      if (window.homeFilterRating && window.homeFilterRating !== 'all') n++;
+      if (window.homeFilterRuntime && window.homeFilterRuntime !== 'all') n++;
+      return n;
+    }
+
+    function actorFilterCount() {
+      let n = 0;
+      if (!actorFilterProviders.has('all') && actorFilterProviders.size > 0) n++;
+      if (!actorFilterGenres.has('all') && actorFilterGenres.size > 0) n++;
+      if (!actorFilterDecades.has('all') && actorFilterDecades.size > 0) n++;
+      if (window.actorFilterRating && window.actorFilterRating !== 'all') n++;
+      if (window.actorFilterRuntime && window.actorFilterRuntime !== 'all') n++;
+      return n;
+    }
+
+    // The Filters button ("Filters 2"; just the icon and the number on phones), "Reset all"
+    // (only when there's something to reset) and the sheet's "Show 12 films".
+    function paintFilterControls(btn, menu, count, canReset, shown) {
+      const isOpen = !!(menu && !menu.classList.contains('hidden'));
+      const on = count > 0 || isOpen;
+      if (btn) {
+        btn.classList.toggle('border-blue-500', on);
+        btn.classList.toggle('text-blue-400', on);
+        btn.classList.toggle('bg-blue-500/10', on);
+        btn.classList.toggle('border-white/10', !on);
+        btn.classList.toggle('text-gray-300', !on);
+        const badge = btn.querySelector('.filter-count');
+        if (badge) {
+          badge.textContent = count ? String(count) : '';
+          badge.hidden = !count;
+        }
+        btn.setAttribute('aria-label', count ? `Filters and sorting, ${count} on` : 'Filters and sorting');
+      }
+      if (menu) {
+        const reset = menu.querySelector('.filter-reset');
+        if (reset) reset.hidden = !canReset;
+        const show = menu.querySelector('.filter-show-btn');
+        if (show && typeof shown === 'number') {
+          show.textContent = shown === 0 ? 'No films match' : `Show ${shown} ${shown === 1 ? 'film' : 'films'}`;
+        }
+      }
     }
 
     // Close custom dropdown popovers on outside click or Escape
@@ -744,17 +775,10 @@
     }
 
     function syncHomeFilterButtonState() {
-      const btn = document.getElementById('homeFilterToggleBtn');
-      const menu = document.getElementById('homeFilterDropdownMenu');
-      const isOpen = menu && !menu.classList.contains('hidden');
-      const hasCustom = (homeFilterSort !== 'year_desc') || (!homeFilterProviders.has('all') && homeFilterProviders.size > 0) || (!homeFilterGenres.has('all') && homeFilterGenres.size > 0) || (!homeFilterDecades.has('all') && homeFilterDecades.size > 0) || (window.homeFilterRating && window.homeFilterRating !== 'all') || (window.homeFilterRuntime && window.homeFilterRuntime !== 'all');
-      if (btn) {
-        btn.classList.toggle('border-blue-500', hasCustom || isOpen);
-        btn.classList.toggle('text-blue-400', hasCustom || isOpen);
-        btn.classList.toggle('bg-blue-500/10', hasCustom || isOpen);
-        btn.classList.toggle('border-white/10', !hasCustom && !isOpen);
-        btn.classList.toggle('text-gray-300', !hasCustom && !isOpen);
-      }
+      const count = homeFilterCount();
+      const canReset = count > 0 || homeFilterSort !== 'year_desc' || homeFilterNewOnly;
+      const shown = (currentGroupedResults[activeTab] || []).length;
+      paintFilterControls(document.getElementById('homeFilterToggleBtn'), document.getElementById('homeFilterDropdownMenu'), count, canReset, shown);
     }
 
     // Debounced: filtering re-sorts the whole watchlist and rebuilds up to 96 poster cards, which is too much to do on every keystroke on a phone.
