@@ -240,6 +240,7 @@
             if (el.resultsSection) el.resultsSection.classList.remove('hidden');
             toggleClearSyncBtn();
             syncWatchlistImdbRatings(scannedMovies);
+            setTimeout(autoCheckForArrivals, 3000); // once a day: anything new on your services?
           } catch (e) { console.warn('[Cached Gallery Render]', e); }
         };
         if (document.readyState === 'complete') {
