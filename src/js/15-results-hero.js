@@ -539,6 +539,8 @@
       if (!full || !bar) return;
       const resultsVisible = !!(el.resultsSection && !el.resultsSection.classList.contains('hidden'));
       const hasResults = resultsVisible && scannedMovies.length > 0 && !isScanning;
+      // A film page drawn before a saved scan came back may carry the scan invitations: hide them.
+      document.body.classList.toggle('has-scan', scannedMovies.length > 0);
       const compact = hasResults && !scanPanelExpanded;
       full.classList.toggle('hidden', compact);
       bar.classList.toggle('hidden', !compact);
