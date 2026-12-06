@@ -8011,8 +8011,9 @@
          buttons     primary: cream fill · secondary: raised fill + hairline · plain: text only
          icon btn    44px circle, dark fill + hairline, 20px icon (back, close, sound)
          selected    tabs: ember underline · chips: cream fill · menu rows: raised fill and
-                     the ember mark · outlined controls (service picks, Filters when on, an open
-                     dropdown): raised fill or strong line, ember tick where there is one
+                     the ember mark · outlined controls (service picks, an open dropdown): raised
+                     fill or strong line, ember tick where there is one · tool buttons (Filters,
+                     VPN): text only, no outline; on = the ember count or dot
          lines       --line for every hairline, --line-strong for hover / selected
          surfaces    --bg, --surface (cards, menus, popups), --surface-2 (raised controls);
                      dimmed backdrop --scrim; no blur anywhere
@@ -8100,15 +8101,47 @@
       border-radius: var(--r-pill);
     }
 
-    /* The VPN switch: one control wherever it appears (results tools, the film's watch box). */
-    #vpnToggleBtnInline[class],
-    .wp-vpn[class] {
-      height: var(--h-sm);
+    /* Tool buttons (Filters, VPN, in the results tools, on person pages and in a film's watch
+       box) are quiet text buttons: no outline, so the title field is the one outlined shape on
+       the row. What's on shows in ember, never as a ring: the count after "Filters", VPN's dot.
+       Hover and an open filter panel get the faint fill. */
+    #homeFilterToggleBtn.ghost-btn[class],
+    #actorFilterToggleBtn.ghost-btn[class],
+    #vpnToggleBtnInline.ghost-btn[class],
+    .wp-vpn.watchnow-vpn-toggle[class] {
+      height: var(--h-md);
       padding: 0 14px;
-      border: 1px solid var(--line);
+      gap: 8px;
+      border: 0 !important;
       border-radius: var(--r-pill);
-      background: transparent;
-      font-size: 14px;
+      background: transparent !important;
+      box-shadow: none !important;
+      color: var(--muted) !important;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    #homeFilterToggleBtn.ghost-btn.border-blue-500[class],
+    #actorFilterToggleBtn.ghost-btn.border-blue-500[class],
+    #vpnToggleBtnInline.ghost-btn.vpn-active[class],
+    .wp-vpn.watchnow-vpn-toggle.vpn-active[class] {
+      color: var(--text) !important;
+    }
+
+    #homeFilterToggleBtn.ghost-btn.is-open[class],
+    #actorFilterToggleBtn.ghost-btn.is-open[class] {
+      background: rgba(255, 255, 255, 0.07) !important;
+      color: var(--text) !important;
+    }
+
+    @media (hover: hover) {
+      #homeFilterToggleBtn.ghost-btn[class]:hover,
+      #actorFilterToggleBtn.ghost-btn[class]:hover,
+      #vpnToggleBtnInline.ghost-btn[class]:hover,
+      .wp-vpn.watchnow-vpn-toggle[class]:hover {
+        background: rgba(255, 255, 255, 0.07) !important;
+        color: var(--text) !important;
+      }
     }
 
     /* 2. Icon buttons: back, close and sound are the same 44px circle everywhere. */
@@ -8206,12 +8239,6 @@
       color: var(--text) !important;
     }
 
-    #homeFilterToggleBtn.border-blue-500[class],
-    #actorFilterToggleBtn.border-blue-500[class] {
-      background: var(--surface-2) !important;
-      border: 1px solid var(--line-strong) !important;
-      color: var(--text) !important;
-    }
 
     /* 6. Fields: one height, one outline; the outline strengthens while you type in it. */
     label.filter-field[class],
