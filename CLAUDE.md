@@ -92,7 +92,8 @@ Tokens and components live in the "FILM-NIGHT WORLD" block at the end of the `<s
   (`posterCardHTML`, `personCardHTML`, `pageNavHTML`, `pageFooterHTML`), so a film or a person looks
   the same everywhere. Section headings are `.section-head` > `.section-title` (serif).
 - Top bar: the search field itself (Ctrl/⌘K focuses it) and the region. The VPN switch lives in the results
-  tools and the film page's watch box, where it has an effect.
+  tools and the film page's watch box, where it has an effect. Filters and VPN are quiet text buttons
+  (no outline; on shows as the ember count or dot), so the title field is the one outlined shape on the row.
 - Motion (`src/js/16-motion.js`): feedback on press (`:active`), springs via `springTo()` for
   anything you can touch, interruptible from the current position, the phone filter sheet
   (`createSheet()`) drags and flicks closed. Respect `prefers-reduced-motion` (instant or fade instead of slide).

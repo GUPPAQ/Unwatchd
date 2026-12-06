@@ -618,6 +618,7 @@
         btn.classList.toggle('bg-blue-500/10', on);
         btn.classList.toggle('border-white/10', !on);
         btn.classList.toggle('text-gray-300', !on);
+        btn.classList.toggle('is-open', isOpen);
         const badge = btn.querySelector('.filter-count');
         if (badge) {
           badge.textContent = count ? String(count) : '';
