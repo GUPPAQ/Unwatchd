@@ -509,8 +509,8 @@
       const activeRoleIcon = roleIcons[activeRole] || '';
 
       const roleSelectWrapper = availableRoles.length > 1 ? `
-        <div class="custom-filter-dropdown-container shrink-0 min-w-[130px] sm:min-w-[145px] max-w-[185px]">
-          <button type="button" onclick="toggleCustomFilterMenu(this, 'actorRolePopover')" class="custom-filter-trigger role-trigger h-[42px] px-4">
+        <div class="custom-filter-dropdown-container role-picker shrink-0">
+          <button type="button" onclick="toggleCustomFilterMenu(this, 'actorRolePopover')" class="custom-filter-trigger role-trigger">
             <div class="flex items-center gap-2 truncate min-w-0">
               <span class="text-sm shrink-0">${activeRoleIcon}</span>
               <span class="truncate" id="actorRoleLabel">As ${activeRole.toLowerCase()}</span>
