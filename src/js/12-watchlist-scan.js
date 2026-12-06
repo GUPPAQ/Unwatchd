@@ -1,3 +1,29 @@
+    // One film's TMDB watch/providers results, as the scan keeps them: only regions the app can
+    // show (REGION_META; TMDB returns about 60), each service once, as slim entries. Shared by the
+    // scan and the daily background check (autoCheckForArrivals).
+    function slimProviderResults(provResults) {
+      const slim = (list, isRentBuy, region) => {
+        if (!list || !Array.isArray(list)) return [];
+        const map = new Map();
+        for (const item of list) {
+          const canon = getCanonicalProvider(item, isRentBuy, region);
+          if (canon && !map.has(canon.provider_id)) map.set(canon.provider_id, slimProviderForStorage(canon));
+        }
+        return [...map.values()];
+      };
+      const out = {};
+      for (const region in (provResults || {})) {
+        if (!REGION_META[region]) continue;
+        const r = provResults[region];
+        out[region] = {};
+        if (r.link) out[region].link = r.link;
+        if (r.flatrate) out[region].flatrate = slim(r.flatrate, false, region);
+        if (r.rent) out[region].rent = slim(r.rent, true, region);
+        if (r.buy) out[region].buy = slim(r.buy, true, region);
+      }
+      return out;
+    }
+
     // Fetches a Letterboxd page through our own proxy (/api/proxy), and nowhere else:
     // usernames never go to third-party services, and no third party can hand us a page.
     // Returns the page text, LETTERBOXD_NOT_FOUND when Letterboxd answered 404 (no such
@@ -376,31 +402,7 @@
                   }
                 }
                 const provResults = pData['watch/providers']?.results || pData.results || {};
-                const filterAndDeduplicateProvidersScan = (list, isRentBuy, region) => {
-                  if (!list || !Array.isArray(list)) return [];
-                  const map = new Map();
-                  for (const item of list) {
-                    const canon = getCanonicalProvider(item, isRentBuy, region);
-                    if (canon && !map.has(canon.provider_id)) {
-                      map.set(canon.provider_id, slimProviderForStorage(canon));
-                    }
-                  }
-                  return [...map.values()];
-                };
-
-                const optimizedProviders = {};
-                if (provResults) {
-                  for (const region in provResults) {
-                    // Keep only regions the app can show (the region picker and VPN mode both
-                    // go by REGION_META). TMDB returns about 60 per film.
-                    if (!REGION_META[region]) continue;
-                    optimizedProviders[region] = {};
-                    if (provResults[region].link) optimizedProviders[region].link = provResults[region].link;
-                    if (provResults[region].flatrate) optimizedProviders[region].flatrate = filterAndDeduplicateProvidersScan(provResults[region].flatrate, false, region);
-                    if (provResults[region].rent) optimizedProviders[region].rent = filterAndDeduplicateProvidersScan(provResults[region].rent, true, region);
-                    if (provResults[region].buy) optimizedProviders[region].buy = filterAndDeduplicateProvidersScan(provResults[region].buy, true, region);
-                  }
-                }
+                const optimizedProviders = slimProviderResults(provResults);
                 const bestTitle = getResultTitle(best);
                 const bestDate = getResultDate(best);
                 const filmSlug = qObj.slug || null;

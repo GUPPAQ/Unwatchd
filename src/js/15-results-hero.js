@@ -133,6 +133,55 @@
       return arrived.size;
     }
 
+    // On a return visit, at most once a day: check in the background whether films on the
+    // watchlist have arrived on your services, without reading Letterboxd again. Only films not
+    // streaming for you now can arrive, so only those are looked up (the 300 most popular, about
+    // half a megabyte), and nothing runs on a Save-Data connection or while a scan runs. Arrivals
+    // get the usual "New" marks and line; marks you haven't dismissed stay.
+    async function autoCheckForArrivals() {
+      try {
+        if (isScanning || !scannedMovies.length || document.hidden) return;
+        if (navigator.connection && navigator.connection.saveData) return;
+        const last = Math.max(Number(localStorage.getItem('ps_scanned_at')) || 0, Number(localStorage.getItem('ps_auto_checked_at')) || 0);
+        if (Date.now() - last < 20 * 3600 * 1000) return;
+        localStorage.setItem('ps_auto_checked_at', String(Date.now())); // before the lookups, so a reload doesn't start a second one
+        const key = (m) => `${m.mediaType || 'movie'}_${m.id}`;
+        const isSubscribed = buildSubscribedMatcher();
+        const streamingNow = new Set(groupMoviesByAvailability(scannedMovies, isSubscribed).stream.map(key));
+        const candidates = scannedMovies.filter(m => !streamingNow.has(key(m)))
+          .sort((a, b) => (b.popularity || 0) - (a.popularity || 0)).slice(0, 300);
+        if (!candidates.length) return;
+        const startedWith = scannedMovies;
+        const fresh = new Map();
+        let next = 0;
+        const worker = async () => {
+          while (next < candidates.length) {
+            if (isScanning || scannedMovies !== startedWith) return;
+            const m = candidates[next++];
+            try {
+              const res = await tmdbFetch(`https://api.themoviedb.org/3/${m.mediaType === 'tv' ? 'tv' : 'movie'}/${m.id}/watch/providers?api_key=${TMDB_API_KEY}`);
+              if (!res.ok) continue;
+              const data = await res.json();
+              if (data && data.results) fresh.set(key(m), slimProviderResults(data.results));
+            } catch (e) { logIgnored('autoCheckForArrivals lookup', e); }
+          }
+        };
+        await Promise.all(Array.from({ length: 4 }, worker));
+        if (isScanning || scannedMovies !== startedWith || !fresh.size) return;
+        scannedMovies.forEach(m => { const p = fresh.get(key(m)); if (p) m.allProviders = p; });
+        const arrived = new Set(groupMoviesByAvailability(scannedMovies, isSubscribed).stream.map(key).filter(k => !streamingNow.has(k)));
+        if (arrived.size) {
+          // Marks left from another region don't belong next to these.
+          const markedRegion = localStorage.getItem('ps_new_region');
+          if (markedRegion && markedRegion !== currentRegion) scannedMovies.forEach(m => { delete m.newOnServices; });
+          scannedMovies.forEach(m => { if (arrived.has(key(m))) m.newOnServices = true; });
+          localStorage.setItem('ps_new_region', currentRegion);
+        }
+        saveScanToStorage(scannedMovies, isFriendMatchActive);
+        if (arrived.size) applyFiltersAndRender();
+      } catch (e) { logIgnored('autoCheckForArrivals', e); }
+    }
+
     function renderNewSince() {
       const box = document.getElementById('newSince');
       if (!box) return;
