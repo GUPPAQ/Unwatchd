@@ -358,9 +358,64 @@
       });
       return groups;
     }
+    // On "Other services": one quiet line naming the service with the most of these films.
+    // Often you already pay for it and just didn't tick it, so "I have it" adds it to your services
+    // (no rescan; the films move to Streaming); "Show them" narrows the tab to that service.
+    function renderOtherServiceHint(container, films) {
+      const tally = new Map();
+      films.forEach(m => {
+        (m.regionData?.flatrate || []).filter(p => !selectedServiceIds.has(p.provider_id) && p.provider_name !== 'Amazon Prime Video with Ads').forEach(p => {
+          const t = tally.get(p.provider_name) || { id: p.provider_id, count: 0 };
+          t.count++;
+          tally.set(p.provider_name, t);
+        });
+      });
+      const top = [...tally.entries()].sort((a, b) => b[1].count - a[1].count)[0];
+      if (!top) return;
+      const [name, { id, count }] = top;
+      const showing = homeFilterProviders.size === 1 && homeFilterProviders.has(name);
+      const canAdd = currentProviders.some(p => p.id === id);
+      const nameJs = escapeHTML(JSON.stringify(name));
+      const lead = showing
+        ? `Showing the ${count === 1 ? 'film' : `${count} films`} on <strong>${escapeHTML(name)}</strong>.`
+        : `${count === films.length ? (count === 1 ? 'This one is' : `All ${count} are`) : `${count} of these ${count === 1 ? 'is' : 'are'}`} on <strong>${escapeHTML(name)}</strong>.`;
+      const line = document.createElement('p');
+      line.className = 'other-hint col-span-full';
+      // "Show them" only when it would narrow the tab (not when every film here is on it).
+      const actions = [];
+      if (showing || count < films.length) actions.push(`<button type="button" class="link-btn" onclick="toggleOtherServiceFilter(${nameJs})">${showing ? 'Show all' : (count === 1 ? 'Show it' : 'Show them')}</button>`);
+      if (canAdd) actions.push(`<button type="button" class="link-btn" onclick="addServiceFromHint(${id})">I have it</button>`);
+      line.innerHTML = `${lead}${actions.length ? ` <span class="other-hint-actions">${actions.join('<span class="context-dot" aria-hidden="true"></span>')}</span>` : ''}`;
+      container.appendChild(line);
+    }
+
+    function toggleOtherServiceFilter(name) {
+      const showing = homeFilterProviders.size === 1 && homeFilterProviders.has(name);
+      homeFilterProviders = showing ? new Set(['all']) : new Set([name]);
+      currentPage = 1;
+      renderAllCustomFilters('home');
+      applyFiltersAndRender();
+    }
+
+    function addServiceFromHint(id) {
+      const provider = currentProviders.find(p => p.id === id);
+      if (!provider) return;
+      selectedServiceIds.add(id);
+      try { localStorage.setItem('ps_services', JSON.stringify([...selectedServiceIds])); } catch (e) { logIgnored('addServiceFromHint', e); }
+      saveSelectedProviderData();
+      if (homeFilterProviders.has(provider.name)) homeFilterProviders = new Set(['all']);
+      tonightPickKey = null;
+      currentPage = 1;
+      try { renderSelectedView(); } catch (e) { logIgnored('addServiceFromHint view', e); }
+      renderAllCustomFilters('home');
+      applyFiltersAndRender();
+      try { updateScanPanelMode(); } catch (e) { logIgnored('addServiceFromHint panel', e); }
+      trackEvent('hint_add_service');
+    }
+
     function renderActiveGrid() {
       const container = el.activeGridContainer; if (!container) return; container.innerHTML = ''; const currentData = currentGroupedResults[activeTab] || [];
-      if (activeTab === 'other' && currentData.length > 0 && currentPage === 1) { let serviceTally = {}; currentData.forEach(m => { const flatrate = m.regionData?.flatrate || []; flatrate.filter(p => !selectedServiceIds.has(p.provider_id)).forEach(p => { serviceTally[p.provider_name] = (serviceTally[p.provider_name] || 0) + 1; }); }); const topService = Object.keys(serviceTally).sort((a, b) => serviceTally[b] - serviceTally[a])[0]; if (topService) { const count = serviceTally[topService]; const countText = count === 1 ? '1 film' : `${count} films`; const banner = document.createElement('div'); banner.className = 'col-span-full mb-2 bg-gradient-to-r from-blue-600/10 to-indigo-600/10 border border-blue-500/20 rounded-2xl p-5 flex items-center justify-between shadow-lg'; banner.innerHTML = `<div><h3 class="text-blue-400 font-bold text-xs uppercase tracking-widest mb-1">Subscription Optimizer</h3><p class="text-sm text-gray-300 font-medium">Subscribe to <strong class="text-white">${escapeHTML(topService)}</strong> to instantly unlock <strong class="text-white">${countText}</strong> from your watchlist.</p></div><div class="text-3xl opacity-80"></div>`; container.appendChild(banner); } }
+      if (activeTab === 'other' && currentData.length > 0 && currentPage === 1) renderOtherServiceHint(container, currentData);
       if (currentData.length === 0) {
         const hasActiveFilter = (el.filterSearch && el.filterSearch.value.trim() !== '') || (el.filterGenre && el.filterGenre.value !== 'all') || (el.filterDecade && el.filterDecade.value !== 'all');
         const emptyIcon = hasActiveFilter ? '' : '';

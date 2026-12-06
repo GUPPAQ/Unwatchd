@@ -19,7 +19,8 @@ export const EVENTS = new Set([
   'invite_page',      // "Scan your watchlist" by the close button on a film or person page
   'invite_watch',     // "Scan your watchlist" in a film's Where to watch box
   'share_open',       // the share-image preview opened (Share my results)
-  'share_image'       // the image shared or downloaded
+  'share_image',      // the image shared or downloaded
+  'hint_add_service'  // "I have it" on the Other services line added a service
 ]);
 
 export default async function handler(req, res) {
