@@ -5601,42 +5601,10 @@
       pointer-events: none;
     }
 
-    .page-nav-end {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* "Scan your watchlist" beside the close button, for anyone who hasn't scanned: the round
-       buttons' dark fill and hairline, as a pill. */
-    .page-nav-scan {
-      height: var(--h-md);
-      padding: 0 18px;
-      border: 1px solid var(--line);
-      border-radius: var(--r-pill);
-      background: rgba(10, 10, 11, 0.72);
-      color: var(--text);
-      font-size: 15px;
-      font-weight: 500;
-      white-space: nowrap;
-      pointer-events: auto;
-      cursor: pointer;
-      transition: background-color var(--t-fast), border-color var(--t-fast), transform var(--t-fast) ease-out;
-    }
-
-    body.has-scan :is(.page-nav-scan, .wp-scan-invite) {
+    /* The scan invitation in a film's Where to watch box goes once there's a scan (also a saved
+       one that comes back after the page was drawn). */
+    body.has-scan .wp-scan-invite {
       display: none;
-    }
-
-    .page-nav-scan:active {
-      transform: scale(var(--press));
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .page-nav-scan:hover {
-        background: var(--surface-2);
-        border-color: var(--line-strong);
-      }
     }
 
     .page-nav-btn {

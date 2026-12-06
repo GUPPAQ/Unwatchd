@@ -16,7 +16,6 @@ export const EVENTS = new Set([
   'fail_parse',       // reached Letterboxd but couldn't read the page
   'fail_no_common',   // friend comparison with no films in common
   'fail_other',       // anything else
-  'invite_page',      // "Scan your watchlist" by the close button on a film or person page
   'invite_watch'      // "Scan your watchlist" in a film's Where to watch box
 ]);
 
