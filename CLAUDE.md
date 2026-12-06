@@ -27,6 +27,10 @@ Letterboxd pages (letterboxd.com only).
   Source is `scripts/og-image.html`; re-render with `node scripts/render-og-image.mjs`. When it
   changes, bump the `?v=` on every og-image URL (index/about/privacy.html, `api/film-page.js`)
   so chat apps fetch the new one instead of their cached copy.
+- Share image (`src/js/18-share-card.js`): "Share my results" draws a 1080×1920 story card on a
+  canvas (headline, 6 posters, top services, name + address) and opens the share sheet or downloads
+  it. Posters load through the same-origin `/tmdb-img/` rewrite in `vercel.json` so the canvas
+  isn't tainted; keep that rewrite. Text stays inside Instagram's top/bottom safe zones.
 
 ## Build
 After changing anything in `src/` or Tailwind classes in `index.html`:

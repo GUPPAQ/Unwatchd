@@ -64,6 +64,10 @@
     {
       "source": "/sitemap-films.xml",
       "destination": "/api/sitemap-films"
+    },
+    {
+      "source": "/tmdb-img/:path*",
+      "destination": "https://image.tmdb.org/t/p/:path*"
     }
   ]
 }
