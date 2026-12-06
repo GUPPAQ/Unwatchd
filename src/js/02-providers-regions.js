@@ -738,7 +738,7 @@
       const browser = document.getElementById('serviceBrowser');
       if (browser && !browser.classList.contains('hidden')) {
         const name = document.getElementById('serviceBrowserRegion');
-        if (name) name.textContent = REGION_META[currentRegion]?.name || currentRegion;
+        if (name) name.textContent = regionInText(currentRegion);
         renderBrowserGrid();
         updateBrowserSaveBtn();
       }

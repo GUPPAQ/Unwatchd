@@ -437,7 +437,7 @@
       // call "yours", so the card shows every streaming service in the region, says so, and offers
       // to pick services.
       const noServices = selectedServiceIds.size === 0;
-      const hereName = REGION_META[currentRegion]?.name || currentRegion;
+      const hereName = regionInText(currentRegion);
 
       const makeProviderLink = (p, extraText = '', mode = 'pill', modeExtra = null) => {
         let safeName = (p.provider_name || p.name || '').replace("with Ads", "").trim();
@@ -450,7 +450,7 @@
 
         const isVpnProvider = !!p.__isVpn;
         const vpnRegionCode = p.__vpnRegion || (isVpnProvider && effectiveVpnInfo ? effectiveVpnInfo.region : currentRegion);
-        const vpnArticle = (vpnRegionCode === 'GB' || vpnRegionCode === 'US' || vpnRegionCode === 'NL') ? 'the ' : '';
+        const vpnArticle = REGIONS_WITH_THE.has(vpnRegionCode) ? 'the ' : '';
         const vpnRegionName = isVpnProvider ? (vpnRegionCode === 'GB' ? 'UK' : (vpnRegionCode === 'US' ? 'US' : (REGION_META[vpnRegionCode]?.name || vpnRegionCode || ''))) : '';
         const vpnRegionFlag = isVpnProvider ? (REGION_META[vpnRegionCode]?.flag || '🌐') : '🌐';
 
@@ -579,7 +579,7 @@
       const yoursElse = shownFlatrate.filter(p => p !== best);
       const cleanFlatrate = isVpnUnlocked ? vpnMatchedProviders : homeFlatrate;
       const namesOf = (list) => [...new Set(list.map(p => (p.provider_name || p.name || '').replace('with Ads', '').trim()))];
-      const regionName = REGION_META[currentRegion]?.name || currentRegion;
+      const regionName = regionInText(currentRegion);
       const listNames = (names) => names.length <= 2 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
       const emptyCard = (title, sub) => `<div class="wp-feature is-empty"><p class="wp-empty-title">${escapeHTML(title)}</p>${sub ? `<p class="wp-empty-sub">${escapeHTML(sub)}</p>` : ''}</div>`;
 
@@ -595,7 +595,7 @@
         const names = namesOf(otherFlatrate);
         streamingHtml = emptyCard('Not on your services', `In ${regionName} it's on ${listNames(names.slice(0, 3))}${names.length > 3 ? ' and more' : ''}.${vpnModeEnabled ? '' : ' Turn on VPN to check other countries.'}`);
       } else if (rbMap.size > 0) {
-        streamingHtml = emptyCard(noServices ? `Not streaming in ${regionName}` : 'Not streaming', isVpnRentBuy ? `You can rent or buy it in ${REGION_META[vpnRentBuyRegion]?.name || vpnRentBuyRegion} with a VPN.` : `You can rent or buy it in ${regionName}.${vpnModeEnabled || noServices ? '' : ' Turn on VPN to check streaming elsewhere.'}`);
+        streamingHtml = emptyCard(noServices ? `Not streaming in ${regionName}` : 'Not streaming', isVpnRentBuy ? `You can rent or buy it in ${regionInText(vpnRentBuyRegion)} with a VPN.` : `You can rent or buy it in ${regionName}.${vpnModeEnabled || noServices ? '' : ' Turn on VPN to check streaming elsewhere.'}`);
       } else {
         const release = filmReleaseStatus(movieObj, details);
         if (release && release.kind === 'upcoming') {
@@ -636,7 +636,7 @@
         rentBuyCount: rbMap.size,
         streamingCount: cleanFlatrate.length,
         extraCount: 0,
-        rbRegion: isVpnRentBuy ? (REGION_META[vpnRentBuyRegion]?.name || vpnRentBuyRegion) : '',
+        rbRegion: isVpnRentBuy ? regionInText(vpnRentBuyRegion) : '',
         hasVpnLinks: !!(vpnModeEnabled && (isVpnUnlocked || isVpnRentBuy))
       });
 
