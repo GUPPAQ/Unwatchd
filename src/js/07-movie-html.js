@@ -393,7 +393,33 @@
       const homeFlatrate = filterAndDeduplicateProviders(homeRegionData?.flatrate || []);
       const userHomeFlatrate = homeFlatrate.filter(isSubscribedProvider);
 
-      if (userHomeFlatrate.length > 0) {
+      // No services picked (someone who only searched for a film): VPN looks for the film on any
+      // streaming service abroad, in the country where it's on the best-known one, but only when
+      // nothing streams it here.
+      const vpnNoServices = selectedServiceIds.size === 0;
+      if (vpnNoServices) {
+        if (vpnModeEnabled && allProvidersMap && homeFlatrate.length === 0) {
+          const scoreOf = (p) => {
+            const n = cleanNormalize(p.provider_name || p.name || '');
+            return n.includes('netflix') ? 100 : (n.includes('hbo') || n.includes('max')) ? 90 : (n.includes('amazon') || n.includes('prime')) ? 80 : n.includes('disney') ? 70 : n.includes('apple') ? 60 : 10;
+          };
+          let bestRegion = null, bestList = null, bestScore = -1;
+          for (const code of Object.keys(REGION_META)) {
+            if (code === currentRegion || !allProvidersMap[code]) continue;
+            const flat = filterAndDeduplicateProviders(allProvidersMap[code]?.flatrate || []);
+            if (!flat.length) continue;
+            const sorted = sortVpnProvidersByPriority(flat);
+            const score = scoreOf(sorted[0]);
+            if (score > bestScore) { bestScore = score; bestRegion = code; bestList = sorted; }
+          }
+          if (bestRegion) {
+            bestList.forEach(p => { p.__isVpn = true; p.__vpnRegion = bestRegion; });
+            effectiveVpnInfo = { region: bestRegion, services: bestList.map(p => ({ label: p.provider_name || p.name })) };
+            isVpnUnlocked = true;
+            vpnMatchedProviders = bestList;
+          }
+        }
+      } else if (userHomeFlatrate.length > 0) {
         effectiveVpnInfo = null;
       } else if (vpnModeEnabled && allProvidersMap) {
         if (movieObj.vpnInfo && movieObj.vpnInfo.region && allProvidersMap[movieObj.vpnInfo.region]) {
@@ -574,7 +600,7 @@
 
       // The card: your best service with its Watch button, and any other services you have as
       // small logo buttons beside it, so the box keeps one shape however many services you have.
-      const shownFlatrate = noServices ? homeFlatrate : (isVpnUnlocked ? vpnMatchedProviders : userHomeFlatrate);
+      const shownFlatrate = isVpnUnlocked ? vpnMatchedProviders : (noServices ? homeFlatrate : userHomeFlatrate);
       const best = shownFlatrate[0];
       const yoursElse = shownFlatrate.filter(p => p !== best);
       const cleanFlatrate = isVpnUnlocked ? vpnMatchedProviders : homeFlatrate;
@@ -595,7 +621,7 @@
         const names = namesOf(otherFlatrate);
         streamingHtml = emptyCard('Not on your services', `In ${regionName} it's on ${listNames(names.slice(0, 3))}${names.length > 3 ? ' and more' : ''}.${vpnModeEnabled ? '' : ' Turn on VPN to check other countries.'}`);
       } else if (rbMap.size > 0) {
-        streamingHtml = emptyCard(noServices ? `Not streaming in ${regionName}` : 'Not streaming', isVpnRentBuy ? `You can rent or buy it in ${regionInText(vpnRentBuyRegion)} with a VPN.` : `You can rent or buy it in ${regionName}.${vpnModeEnabled || noServices ? '' : ' Turn on VPN to check streaming elsewhere.'}`);
+        streamingHtml = emptyCard(noServices ? `Not streaming in ${regionName}` : 'Not streaming', isVpnRentBuy ? `You can rent or buy it in ${regionInText(vpnRentBuyRegion)} with a VPN.` : `You can rent or buy it in ${regionName}.${vpnModeEnabled ? (noServices ? ' Not streaming in any country we check either.' : ' Not on your services in any country we check either.') : ' Turn on VPN to check streaming elsewhere.'}`);
       } else {
         const release = filmReleaseStatus(movieObj, details);
         if (release && release.kind === 'upcoming') {
@@ -603,7 +629,7 @@
         } else if (release && release.kind === 'cinemas') {
           streamingHtml = emptyCard('In cinemas', release.digital ? `Out to rent or buy from ${formatShortDate(release.digital)}.` : 'Usually streaming a few months after the premiere.');
         } else {
-          streamingHtml = emptyCard(`Not streaming in ${regionName}`, noServices ? '' : (vpnModeEnabled ? 'Not on your services in any country we check either.' : 'Turn on VPN to check other countries.'));
+          streamingHtml = emptyCard(`Not streaming in ${regionName}`, vpnModeEnabled ? (noServices ? 'Not streaming in any country we check either.' : 'Not on your services in any country we check either.') : 'Turn on VPN to check other countries.');
         }
       }
 
@@ -658,7 +684,12 @@
       const headSlot = typeof document !== 'undefined' ? document.getElementById('wnHeadToggle') : null;
       if (headSlot) headSlot.innerHTML = vpnToggleBtnHtml;
 
-      return `<div class="wp-main">${streamingHtml}</div>${moreBtns ? `<div class="wp-more">${moreBtns}</div>` : ''}`;
+      // VPN on, no services picked, and it already streams here: VPN can only look for your own
+      // services abroad, so say what it needs.
+      const vpnNote = (noServices && vpnModeEnabled && !isVpnUnlocked && homeFlatrate.length > 0)
+        ? `<p class="wp-vpn-note">It's streaming here already. <button type="button" class="link-btn" onclick="chooseServicesFromFilm()">Pick your services</button> to see where they have it with a VPN.</p>`
+        : '';
+      return `<div class="wp-main">${streamingHtml}${vpnNote}</div>${moreBtns ? `<div class="wp-more">${moreBtns}</div>` : ''}`;
     }    function isMovieVpnActive(movieObj, details) {
       if (!vpnModeEnabled || !movieObj) return false;
       if (typeof movieObj._hasVpnActive === 'boolean') return movieObj._hasVpnActive;
