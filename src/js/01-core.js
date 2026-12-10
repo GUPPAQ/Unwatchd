@@ -124,6 +124,13 @@
         const rawRes = await tmdbFetch(`https://api.themoviedb.org/3/${endpoint}?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(titleQuery)}`).then(r => r.json()).catch(() => ({}));
         combined = (rawRes.results || []).map(r => ({ ...r, __mediaType: mediaType }));
       }
+      // Still nothing (the slug dropped characters TMDB's search needs, like Face/Off or a Turkish
+      // dotless i): try with fewer words, within the year, and keep only exact slug matches.
+      const words = query.split(' ').filter(Boolean);
+      for (let n = words.length - 1; combined.length === 0 && n >= Math.max(1, words.length - 3); n--) {
+        const res = await tmdbFetch(`https://api.themoviedb.org/3/${endpoint}?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(words.slice(0, n).join(' '))}${yearParam}`).then(r => r.json()).catch(() => ({}));
+        combined = (res.results || []).filter(r => slugify(r.title || r.original_title || r.name || r.original_name) === baseSlug).map(r => ({ ...r, __mediaType: mediaType }));
+      }
       return combined;
     }
 
@@ -320,7 +327,7 @@
           let baseSlug = slug;
           let targetYear = null;
           let dupIdx = 0;
-          const yearDupMatch = slug.match(/^(.+?)-((?:19|20)\d\d)-(\d+)$/);
+          const yearDupMatch = slug.match(/^(.+?)-((?:19|20)\d\d)-(\d{1,2})$/); // dup is 1-2 digits: blade-runner-2049-2017
           if (yearDupMatch) {
             baseSlug = yearDupMatch[1]; targetYear = yearDupMatch[2]; dupIdx = parseInt(yearDupMatch[3], 10);
           } else {

@@ -27,7 +27,9 @@ async function tmdb(path) {
 
 // Same reading of a slug as resolveRouteToId() in src/js/01-core.js.
 function parseSlug(slug) {
-  let m = slug.match(/^(.+?)-((?:19|20)\d\d)-(\d+)$/);
+  // A duplicate number is 1-2 digits, so a title that ends in a year-like number keeps it:
+  // blade-runner-2049-2017 is "Blade Runner 2049" from 2017, not "Blade Runner" no. 2017.
+  let m = slug.match(/^(.+?)-((?:19|20)\d\d)-(\d{1,2})$/);
   if (m) return { base: m[1], year: m[2], dup: +m[3] };
   m = slug.match(/^(.+?)-((?:19|20)\d\d)$/);
   if (m) return { base: m[1], year: m[2], dup: 0 };
@@ -39,16 +41,33 @@ function parseSlug(slug) {
 async function findTitle(slug, tv) {
   const { base, year, dup } = parseSlug(slug);
   const kind = tv ? 'tv' : 'movie';
-  const q = encodeURIComponent(base.replace(/-/g, ' '));
-  const data = await tmdb(`search/${kind}?query=${q}`);
-  const results = data.results || [];
+  const yearParam = year ? (tv ? `&first_air_date_year=${year}` : `&primary_release_year=${year}`) : '';
   const dateOf = (x) => x.release_date || x.first_air_date || '';
   const nameOf = (x) => x.title || x.name || '';
-  const exact = results.filter(x => slugify(nameOf(x)) === base || slugify(x.original_title || x.original_name) === base);
-  exact.sort((a, b) => dateOf(a).slice(0, 4).localeCompare(dateOf(b).slice(0, 4)) || (b.vote_count || 0) - (a.vote_count || 0) || (b.popularity || 0) - (a.popularity || 0));
-  let pool = year ? exact.filter(x => dateOf(x).startsWith(year)) : exact;
-  if (year && !pool.length) pool = exact.filter(x => Math.abs(parseInt(dateOf(x)) - +year) <= 1);
-  const hit = pool[dup] || pool[0] || (year ? null : exact[0]);
+  const search = async (words, withYear) => {
+    const data = await tmdb(`search/${kind}?query=${encodeURIComponent(words.join(' '))}${withYear ? yearParam : ''}`).catch(() => ({}));
+    return data.results || [];
+  };
+  const pick = (results) => {
+    const seen = new Set();
+    results = results.filter(x => !seen.has(x.id) && seen.add(x.id));
+    const exact = results.filter(x => slugify(nameOf(x)) === base || slugify(x.original_title || x.original_name) === base);
+    exact.sort((a, b) => dateOf(a).slice(0, 4).localeCompare(dateOf(b).slice(0, 4)) || (b.vote_count || 0) - (a.vote_count || 0) || (b.popularity || 0) - (a.popularity || 0));
+    let pool = year ? exact.filter(x => dateOf(x).startsWith(year)) : exact;
+    if (year && !pool.length) pool = exact.filter(x => Math.abs(parseInt(dateOf(x)) - +year) <= 1);
+    return pool[dup] || pool[0] || (year ? null : exact[0]) || null;
+  };
+  // The slug drops what isn't a plain letter or digit (Face/Off -> faceoff, "3.0+1.0" -> 3010,
+  // a Turkish dotless i), so TMDB's search may not find the title from the whole slug. Search
+  // with and without the year (a common title's film from that year can be past page 1), then
+  // with fewer words; each hit must still match the slug exactly.
+  const words = base.split('-').filter(Boolean);
+  let hit = null;
+  for (let n = words.length; n >= Math.max(1, words.length - 3) && !hit; n--) {
+    const part = words.slice(0, n);
+    const [withYear, plain] = await Promise.all([year ? search(part, true) : [], n === words.length ? search(part, false) : []]);
+    hit = pick([...withYear, ...plain]);
+  }
   if (!hit) return null;
   return tmdb(`${kind}/${hit.id}?append_to_response=watch/providers`);
 }
