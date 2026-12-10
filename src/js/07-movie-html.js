@@ -507,6 +507,7 @@
         if (mode === 'popup') {
           const actionLabel = extraText || (modeExtra && modeExtra.type ? modeExtra.type : 'Stream');
           let tag = { 'Rent': 'Rent', 'Buy': 'Buy', 'Rent/Buy': 'Rent or buy', 'Unsubscribed': 'Needs a subscription', 'Subscription': 'Included with your subscription', 'Subscription (VPN)': 'Included with your subscription' }[actionLabel] || actionLabel;
+          if (isFreeService(safeName) && /Unsubscribed|Subscription/.test(actionLabel)) tag = 'Free to watch';
           // Rent and buy rows show JustWatch's lowest price when it has one: "Rent 39 kr · Buy 139 kr".
           if (/Rent|Buy/.test(actionLabel)) {
             const prices = getJustWatchPrices(movieObj, effectiveRegion, safeName);
@@ -525,7 +526,7 @@
         }
 
         // Pieces of the Where to watch card.
-        const statusText = vpnText ? `Needs a VPN set to ${vpnArticle}${escapeHTML(vpnRegionName)}` : (noServices ? `Streaming in ${escapeHTML(hereName)}` : 'Included with your subscription');
+        const statusText = vpnText ? `Needs a VPN set to ${vpnArticle}${escapeHTML(vpnRegionName)}` : isFreeService(safeName) ? 'Free to watch' : (noServices ? `Streaming in ${escapeHTML(hereName)}` : 'Included with your subscription');
         if (mode === 'feature-top') {
           return `<span class="wp-logo">${logoHtml}</span><span class="wp-text"><span class="wp-name">${escapeHTML(safeName)}</span><span class="wp-sub${vpnText ? ' is-vpn' : ''}">${statusText}</span></span>`;
         }

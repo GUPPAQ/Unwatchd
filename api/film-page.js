@@ -79,9 +79,11 @@ function streamingSummary(d) {
   const services = new Set();
   let countries = 0;
   for (const region of Object.values(results)) {
-    if (region.flatrate && region.flatrate.length) {
+    // Free services (SVT Play, Pluto TV...) come as "free"/"ads", not "flatrate": streaming too.
+    const streams = [...(region.flatrate || []), ...(region.free || []), ...(region.ads || [])];
+    if (streams.length) {
       countries++;
-      region.flatrate.slice(0, 3).forEach(p => services.add(p.provider_name));
+      streams.slice(0, 3).forEach(p => services.add(p.provider_name));
     }
   }
   return { countries, services: [...services].slice(0, 4) };
@@ -97,7 +99,7 @@ function releaseStatus(d, tv) {
   const now = Date.now();
   if (date > now) return { kind: 'upcoming', date };
   const results = (d['watch/providers'] && d['watch/providers'].results) || {};
-  const anywhere = Object.values(results).some(r => (r.flatrate || r.rent || r.buy || []).length);
+  const anywhere = Object.values(results).some(r => (r.flatrate || r.free || r.ads || r.rent || r.buy || []).length);
   if (!anywhere && now - date <= 120 * 86400000) return { kind: 'cinemas', date };
   return null;
 }

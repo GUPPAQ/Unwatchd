@@ -283,6 +283,7 @@
           const pRes = await tmdbFetch(`https://api.themoviedb.org/3/${endpoint}/${movie.id}/watch/providers?api_key=${TMDB_API_KEY}`);
           const pData = await pRes.json();
           if (pData && pData.results) {
+            foldFreeIntoStreaming(pData.results);
             movieObj.regionData = pData.results[currentRegion] || null;
             movieObj.allProviders = pData.results;
           }
