@@ -60,10 +60,12 @@ async function findTitle(slug, tv) {
   // The slug drops what isn't a plain letter or digit (Face/Off -> faceoff, "3.0+1.0" -> 3010,
   // a Turkish dotless i), so TMDB's search may not find the title from the whole slug. Search
   // with and without the year (a common title's film from that year can be past page 1), then
-  // with fewer words; each hit must still match the slug exactly.
+  // with fewer words (down to the first word: Evangelion 3.0+1.0); each hit must still match the slug exactly.
   const words = base.split('-').filter(Boolean);
   let hit = null;
-  for (let n = words.length; n >= Math.max(1, words.length - 3) && !hit; n--) {
+  const lengths = [...new Set([words.length, words.length - 1, words.length - 2, 2, 1])].filter(n => n >= 1 && n <= words.length);
+  for (const n of lengths) {
+    if (hit) break;
     const part = words.slice(0, n);
     const [withYear, plain] = await Promise.all([year ? search(part, true) : [], n === words.length ? search(part, false) : []]);
     hit = pick([...withYear, ...plain]);

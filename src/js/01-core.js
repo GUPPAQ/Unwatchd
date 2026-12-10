@@ -127,7 +127,8 @@
       // Still nothing (the slug dropped characters TMDB's search needs, like Face/Off or a Turkish
       // dotless i): try with fewer words, within the year, and keep only exact slug matches.
       const words = query.split(' ').filter(Boolean);
-      for (let n = words.length - 1; combined.length === 0 && n >= Math.max(1, words.length - 3); n--) {
+      for (const n of [...new Set([words.length - 1, words.length - 2, 2, 1])].filter(k => k >= 1 && k < words.length)) {
+        if (combined.length) break;
         const res = await tmdbFetch(`https://api.themoviedb.org/3/${endpoint}?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(words.slice(0, n).join(' '))}${yearParam}`).then(r => r.json()).catch(() => ({}));
         combined = (res.results || []).filter(r => slugify(r.title || r.original_title || r.name || r.original_name) === baseSlug).map(r => ({ ...r, __mediaType: mediaType }));
       }
