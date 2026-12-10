@@ -634,7 +634,11 @@
         }
       }
 
-      const userFlatrateLinksHtml = '';
+      // The card has room for four of your services; any more go first in the list behind the
+      // "Other services" button (as "Your services"), so none of them disappears.
+      const yoursOverflow = (best && !noServices) ? [best, ...yoursElse].slice(4) : [];
+      let userFlatrateLinksHtml = '';
+      yoursOverflow.forEach(p => { userFlatrateLinksHtml += makeProviderLink(p, isVpnUnlocked ? 'Subscription (VPN)' : 'Subscription', 'popup'); });
       let otherFlatrateLinksHtml = '';
       otherFlatrate.forEach(p => { otherFlatrateLinksHtml += makeProviderLink(p, 'Unsubscribed', 'popup'); });
       // Cheapest first once JustWatch's prices are in (rent before buy); services without a price
@@ -673,7 +677,14 @@
       const rbList = [...rbMap.values()].map(v => v.p);
       const moreBtns = [
         rbList.length ? `<button type="button" class="wp-more-btn" onclick="openRentBuyPopup(${movieObj.id})">${stack(rbList)}<span class="wp-text"><span class="wp-name">Rent or buy</span><span class="wp-sub">${rbFrom || `${rbList.length} ${rbList.length === 1 ? 'service' : 'services'}`}</span></span>${chevron}</button>` : '',
-        otherFlatrate.length ? `<button type="button" class="wp-more-btn" onclick="openExtraStreamingPopup(${movieObj.id})">${stack(otherFlatrate)}<span class="wp-text"><span class="wp-name">Other services</span><span class="wp-sub">${otherFlatrate.length} ${otherFlatrate.length === 1 ? 'service' : 'services'}</span></span>${chevron}</button>` : '',
+        (otherFlatrate.length || yoursOverflow.length) ? (() => {
+          const name = !otherFlatrate.length ? 'More of your services' : yoursOverflow.length ? 'More services' : 'Other services';
+          const count = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`;
+          const sub = yoursOverflow.length
+            ? (otherFlatrate.length ? `${yoursOverflow.length} of yours + ${otherFlatrate.length}` : `${count(yoursOverflow.length, 'service')}`)
+            : count(otherFlatrate.length, 'service');
+          return `<button type="button" class="wp-more-btn" onclick="openExtraStreamingPopup(${movieObj.id})">${stack([...yoursOverflow, ...otherFlatrate])}<span class="wp-text"><span class="wp-name">${name}</span><span class="wp-sub">${sub}</span></span>${chevron}</button>`;
+        })() : '',
         // Not scanned yet: the last row invites a scan (it takes you to the start page). Otherwise,
         // with no services picked, the card above shows everything in the region and this row says so.
         !hasScan() ? `<button type="button" class="wp-more-btn wp-scan-invite" onclick="scanFromPage('invite_watch')"><span class="wp-stack"><span class="wp-choose-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span></span><span class="wp-text"><span class="wp-name">Scan your watchlist</span><span class="wp-sub">See what else on it you can stream</span></span>${chevron}</button>` :
@@ -690,7 +701,11 @@
       const vpnNote = (noServices && vpnModeEnabled && !isVpnUnlocked && homeFlatrate.length > 0)
         ? `<p class="wp-vpn-note">It's streaming here already. <button type="button" class="link-btn" onclick="chooseServicesFromFilm()">Pick your services</button> to see where they have it with a VPN.</p>`
         : '';
-      return `<div class="wp-main">${streamingHtml}${vpnNote}</div>${moreBtns ? `<div class="wp-more">${moreBtns}</div>` : ''}`;
+      // Country guessed and not one we cover: say the card is the US.
+      const regionNote = (regionIsFallback && !localStorage.getItem('ps_region'))
+        ? `<p class="wp-vpn-note">Unwatchd doesn't cover your country yet, so this shows streaming in the United States.</p>`
+        : '';
+      return `<div class="wp-main">${streamingHtml}${vpnNote}${regionNote}</div>${moreBtns ? `<div class="wp-more">${moreBtns}</div>` : ''}`;
     }    function isMovieVpnActive(movieObj, details) {
       if (!vpnModeEnabled || !movieObj) return false;
       if (typeof movieObj._hasVpnActive === 'boolean') return movieObj._hasVpnActive;

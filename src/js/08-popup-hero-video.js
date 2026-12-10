@@ -156,9 +156,9 @@
       const group = (title, rows) => rows ? `<div class="wp-pop-group">${title ? `<h4 class="wp-pop-group-title">${title}</h4>` : ''}<div class="wp-pop-list">${rows}</div></div>` : '';
       const both = data.userFlatrateLinksHtml && data.otherFlatrateLinksHtml;
       const html = (data.userFlatrateLinksHtml || data.otherFlatrateLinksHtml)
-        ? `<div class="wp-pop">${group(both ? 'Your services' : '', data.userFlatrateLinksHtml)}${group(both ? 'Needs a subscription' : '', data.otherFlatrateLinksHtml)}${data.hasVpnLinks ? vpnNote : ''}</div>`
+        ? `<div class="wp-pop">${group(both ? 'Your services' : '', data.userFlatrateLinksHtml)}${group(both ? 'Other services' : '', data.otherFlatrateLinksHtml)}${data.hasVpnLinks ? vpnNote : ''}</div>`
         : '<p class="wp-pop-empty">No other streaming services have it here.</p>';
-      openCustomPopup(data.userFlatrateLinksHtml && !data.otherFlatrateLinksHtml ? 'More of your services' : 'Other services', html);
+      openCustomPopup(data.userFlatrateLinksHtml ? (data.otherFlatrateLinksHtml ? 'More services' : 'More of your services') : 'Other services', html);
     };
 
     window.openRentBuyPopup = function (movieId) {

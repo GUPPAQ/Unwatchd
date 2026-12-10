@@ -414,8 +414,10 @@
           if (SUPPORTED.includes(region)) return region;
         }
       } catch (e) { logIgnored('detectDefaultRegion', e); }
+      regionIsFallback = true; // a country we don't cover (UAE, Malaysia...): say so on film pages
       return 'US';
     }
+    let regionIsFallback = false;
     let currentRegion = localStorage.getItem('ps_region') || detectDefaultRegion();
     let vpnModeEnabled = localStorage.getItem('ps_vpn_mode') === 'true';
     const encodeTitle = (title) => encodeURIComponent(title);
