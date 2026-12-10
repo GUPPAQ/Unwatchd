@@ -318,6 +318,7 @@
         const res = await tmdbFetch(url);
         const data = await res.json();
         if (data && data.id) {
+          foldFreeIntoStreaming(data['watch/providers']?.results);
           movieDetailsCache.set(cacheKey, data);
           if (data.external_ids?.imdb_id) {
             fetchImdbRating(data.external_ids.imdb_id, mediaType === 'tv');

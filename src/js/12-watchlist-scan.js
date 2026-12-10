@@ -12,6 +12,7 @@
         return [...map.values()];
       };
       const out = {};
+      foldFreeIntoStreaming(provResults);
       for (const region in (provResults || {})) {
         if (!REGION_META[region]) continue;
         const r = provResults[region];
@@ -401,7 +402,7 @@
                     movieDetailsCache.set(`${mediaType}_${best.id}`, pData);
                   }
                 }
-                const provResults = pData['watch/providers']?.results || pData.results || {};
+                const provResults = foldFreeIntoStreaming(pData['watch/providers']?.results || pData.results || {});
                 const optimizedProviders = slimProviderResults(provResults);
                 const bestTitle = getResultTitle(best);
                 const bestDate = getResultDate(best);

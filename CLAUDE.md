@@ -49,6 +49,8 @@ Commit the regenerated `app.js` and `styles.css` together with the source change
 - On a return visit, at most once a day, `autoCheckForArrivals()` re-reads TMDB providers (not Letterboxd)
   for up to 300 films not streaming for you, and marks any that arrived on your services ("New", the
   "arrived since your last check" line). Scan and check store providers the same way (`slimProviderResults`).
+- TMDB files free services (SVT Play, Pluto TV, Tubi...) under `free`/`ads`, not `flatrate`. `foldFreeIntoStreaming()`
+  folds them into `flatrate` wherever watch/providers results come in; call it on any new provider fetch.
 - `getCanonicalProvider(p, isRentBuy, region)`: pass the region the provider data belongs to
   whenever it isn't the region being viewed (the scan stores all regions at once).
 

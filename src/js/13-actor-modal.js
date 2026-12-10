@@ -858,7 +858,7 @@
               }
             }
             if (pData) {
-              const provResults = pData['watch/providers']?.results || pData.results || {};
+              const provResults = foldFreeIntoStreaming(pData['watch/providers']?.results || pData.results || {});
               m.allProviders = provResults;
               if (pData.runtime || pData.episode_run_time) {
                 m.runtime = pData.runtime || (pData.episode_run_time ? pData.episode_run_time[0] : 0) || (pData.last_episode_to_air ? pData.last_episode_to_air.runtime : 0) || 0;

@@ -469,7 +469,7 @@
             ? `Needs a VPN set to ${regionInText(region)}`
             : others.length
               ? `Also on ${others.length === 1 ? others[0] : `${others[0]} and ${others.length - 1} more`}`
-              : (selectedServiceIds.size === 0 ? `Streaming in ${regionInText(currentRegion)}` : 'Included with your subscription');
+              : isFreeService(serviceName) ? 'Free to watch' : (selectedServiceIds.size === 0 ? `Streaming in ${regionInText(currentRegion)}` : 'Included with your subscription');
           where.innerHTML = `<span class="pick-where-logo">${logoUrl ? `<img src="${escapeHTML(logoUrl)}" alt="">` : ''}</span><span class="pick-where-text"><span class="pick-where-name">${escapeHTML(serviceName)}</span><span class="pick-where-status${viaVpn ? ' is-vpn' : ''}">${escapeHTML(status)}</span></span>`;
         }
       }

@@ -453,6 +453,30 @@
       return [...map.values()].sort((a, b) => getProviderPriority(a) - getProviderPriority(b));
     }
 
+    // TMDB (JustWatch) files free services, like SVT Play, Pluto TV or Tubi, under "free" and
+    // "ads" rather than "flatrate". For us they're streaming too, so fold them into flatrate,
+    // in place, wherever watch/providers results come in. Safe to call twice.
+    function foldFreeIntoStreaming(results) {
+      if (!results || typeof results !== 'object') return results;
+      for (const region of Object.keys(results)) {
+        const r = results[region];
+        if (!r || (!r.free && !r.ads)) continue;
+        const seen = new Set((r.flatrate || []).map(p => p.provider_id));
+        const extra = [...(r.free || []), ...(r.ads || [])].filter(p => p && !seen.has(p.provider_id) && seen.add(p.provider_id));
+        if (extra.length) r.flatrate = [...(r.flatrate || []), ...extra];
+        delete r.free;
+        delete r.ads;
+      }
+      return results;
+    }
+
+    // Services that cost nothing, so the card says "Free to watch" rather than "Included with
+    // your subscription".
+    const FREE_SERVICES = new Set(['svtplay', 'plutotv', 'tubi', 'tubitv', 'plex', 'freevee', 'amazonfreevee', 'joyn', 'ardmediathek', 'zdf', 'bbciplayer', 'itvx', 'channel4', 'arte', 'drtv', 'nrktv', 'yleareena']);
+    function isFreeService(name) {
+      return FREE_SERVICES.has(cleanNormalize(name || ''));
+    }
+
     async function fetchProvidersForRegion(region) {
       const cacheKey = TMDB_PROVIDER_CACHE_KEY(region);
       try {
