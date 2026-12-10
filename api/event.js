@@ -20,7 +20,11 @@ export const EVENTS = new Set([
   'invite_watch',     // "Scan your watchlist" in a film's Where to watch box
   'share_open',       // the share-image preview opened (Share my results)
   'share_image',      // the image shared or downloaded
-  'hint_add_service'  // "I have it" on the Other services line added a service
+  'hint_add_service', // "I have it" on the Other services line added a service
+  'form_empty',       // "Find my films" with no username
+  'form_invalid',     // a username Letterboxd can't have (spaces, dots, a display name...)
+  'form_friend_only', // a friend's name but not your own
+  'form_same'         // your own name in the friend field too
 ]);
 
 export default async function handler(req, res) {
