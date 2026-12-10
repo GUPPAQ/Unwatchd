@@ -11,7 +11,9 @@
         .replace(/[^a-z0-9]/g, '');
 
       if (norm === 'vrtmax' || norm.startsWith('vivamax')) return norm; // not HBO Max
-      if (norm.includes('hbomax') || norm.includes('max')) norm = 'max';
+      // Only HBO's Max: not Cinemax, Maxdome or anything else with "max" in it.
+      if (norm === 'max' || norm.startsWith('hbomax')) norm = 'max';
+      if (norm.includes('hotstar')) norm = 'jiohotstar'; // before the Disney check: "Disney+ Hotstar" is India's JioHotstar
       if (norm.includes('peacock')) norm = 'peacock';
       if (norm.includes('disney')) norm = 'disneyplus';
       if (norm.includes('paramount')) norm = 'paramountplus';
@@ -143,7 +145,16 @@
       "RTPplay", "Filmin", "Filmin Plus",
       "MovistarTV", "Claro video", "VIX", "DIRECTV GO",
       "puhutv", "TV+", "Exxen", "Gain", "tabii",
-      "Viu", "iWant", "iWantTFC", "Vivamax"
+      "Viu", "iWant", "iWantTFC", "Vivamax",
+      // India
+      "JioHotstar", "Hotstar", "ZEE5", "SonyLIV", "Sony Liv", "Sun NXT", "aha", "Hoichoi", "MX Player", "Lionsgate Play", "Eros Now", "ShemarooMe", "JioCinema",
+      // Germany / France / Netherlands / Poland / Denmark / Spain / Italy / Ireland / UK / Canada
+      "ARD Mediathek", "ZDF", "WOW", "Arte", "france.tv", "OCS", "Videoland", "NPO Start", "NPO Plus",
+      "Player", "Polsat Box Go", "TVP VOD", "CDA Premium", "DR TV", "Atresplayer", "RTVE Play", "Mediaset Infinity",
+      "RTÉ Player", "STV Player", "UKTV Play", "Club illico",
+      // Japan / Korea / Brazil / US
+      "ABEMA", "Lemino", "FOD", "TELASA", "TVING", "Coupang Play", "Globoplay",
+      "Plex", "Philo", "Sling TV", "fuboTV", "Hallmark Movies Now", "BET+"
     ];
 
     const NORMALIZED_WHITELIST = ALLOWED_SERVICES.map(s => cleanNormalize(s));
@@ -385,11 +396,13 @@
       }
 
       const match = currentProviders.find(cp => cleanNormalize(cp.name) === norm);
+      // Apple's store (rent/buy) shares a name key with Apple TV+ (the subscription): call it Apple TV.
+      const storeName = (isRentBuy && norm === 'appletv') ? 'Apple TV' : null;
       if (match) {
-        return { provider_name: match.name, provider_id: match.id, logoPath: match.logoPath, logo_path: p.logo_path };
+        return { provider_name: storeName || match.name, provider_id: match.id, logoPath: match.logoPath, logo_path: p.logo_path };
       }
       const rawClean = p.provider_name.replace(/^Amazon\s+/i, '').replace(TIER_SUFFIX_RE, '').trim();
-      const cleanName = getCanonicalDisplayName(rawClean);
+      const cleanName = storeName || getCanonicalDisplayName(rawClean);
       const logoPath = providerIconFor(cleanName, p.logo_path || p.logoPath);
 
       return { provider_name: cleanName, provider_id: p.provider_id, logoPath, logo_path: p.logo_path };
@@ -472,7 +485,7 @@
 
     // Services that cost nothing, so the card says "Free to watch" rather than "Included with
     // your subscription".
-    const FREE_SERVICES = new Set(['svtplay', 'plutotv', 'tubi', 'tubitv', 'plex', 'freevee', 'amazonfreevee', 'joyn', 'ardmediathek', 'zdf', 'bbciplayer', 'itvx', 'channel4', 'arte', 'drtv', 'nrktv', 'yleareena']);
+    const FREE_SERVICES = new Set(['svtplay', 'plutotv', 'tubi', 'tubitv', 'plex', 'freevee', 'amazonfreevee', 'joyn', 'ardmediathek', 'zdf', 'bbciplayer', 'itvx', 'channel4', 'my5', 'arte', 'drtv', 'nrktv', 'yleareena', 'therokuchannel', 'cbcgem', 'sbsondemand', 'abciview', '7plus', '9now', '10play', 'threenow', 'npostart', 'francetv', 'rtveplay', 'raiplay', 'rtplayer', 'stvplayer', 'uktvplay', 'mxplayer']);
     function isFreeService(name) {
       return FREE_SERVICES.has(cleanNormalize(name || ''));
     }
