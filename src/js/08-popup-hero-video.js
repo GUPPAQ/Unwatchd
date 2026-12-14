@@ -250,9 +250,10 @@
     // support object-fit natively). This guarantees zero YouTube letterbox bars with the minimum
     // necessary zoom, for any hero aspect ratio — no more guessed overscan percentages.
     // The picture inside a trailer isn't always 16:9: many are 2.39:1 with black bars baked into
-    // the upload, a few 4:3. YouTube's own frame grabs (hq1/hq2/hq3.jpg, 4:3 images with the video
-    // letterboxed inside) show the picture's real height; read them through the same-origin
-    // /yt-img/ rewrite and keep the tallest picture, so a dark scene can't fool it. The fit below
+    // the upload, a few 4:3 (sometimes with bars at the sides inside a 16:9 upload). YouTube's own
+    // frame grabs (hq1/hq2/hq3.jpg, 4:3 images with the video letterboxed inside) show the
+    // picture's real size; read them through the same-origin /yt-img/ rewrite, measure bars on all
+    // four sides and keep the largest picture, so a dark scene can't fool it. The fit below
     // then covers the hero with the picture itself: no bars, and no extra zoom on 16:9 trailers.
     const trailerAspectCache = new Map();
     function trailerKeyOf(iframeEl) {
@@ -271,29 +272,31 @@
             const ctx = c.getContext('2d', { willReadFrequently: true });
             ctx.drawImage(img, 0, 0, w, h);
             const d = ctx.getImageData(0, 0, w, h).data;
-            const isBar = (y) => {
-              let max = 0, sum = 0;
-              for (let x = 4; x < w - 4; x++) {
-                const i = (y * w + x) * 4;
-                const l = (d[i] + d[i + 1] + d[i + 2]) / 3;
-                sum += l; if (l > max) max = l;
-              }
-              return sum / (w - 8) < 14 && max < 40;
-            };
+            const lum = (x, y) => { const i = (y * w + x) * 4; return (d[i] + d[i + 1] + d[i + 2]) / 3; };
+            const flat = (vals) => vals.reduce((a, b) => a + b, 0) / vals.length < 14 && Math.max(...vals) < 40;
+            const row = (y, x0, x1) => { const v = []; for (let x = x0; x <= x1; x++) v.push(lum(x, y)); return flat(v); };
+            const col = (x, y0, y1) => { const v = []; for (let y = y0; y <= y1; y++) v.push(lum(x, y)); return flat(v); };
+            // Bars above and below, then (within the picture's rows) bars at the sides: old 4:3
+            // footage inside a 16:9 upload.
             let top = 0, bottom = h - 1;
-            while (top < h && isBar(top)) top++;
-            while (bottom > top && isBar(bottom)) bottom--;
-            resolve(bottom - top + 1);
+            while (top < h && row(top, 4, w - 5)) top++;
+            while (bottom > top && row(bottom, 4, w - 5)) bottom--;
+            if (bottom - top < 10) return resolve(null);
+            let left = 0, right = w - 1;
+            while (left < w && col(left, top + 2, bottom - 2)) left++;
+            while (right > left && col(right, top + 2, bottom - 2)) right--;
+            if (right - left < 10) return resolve(null);
+            resolve({ w: right - left + 1, h: bottom - top + 1 });
           } catch (e) { resolve(0); }
         };
         img.onerror = () => resolve(0);
         img.src = `/yt-img/vi/${key}/hq${n}.jpg`;
       });
-      const p = Promise.all([frame(1), frame(2), frame(3)]).then(hs => {
-        const tallest = Math.max(...hs);
-        // 120 px wide, so the picture's aspect is 120 / its height. Unreadable: assume 16:9.
-        const a = tallest >= 20 ? 120 / tallest : 16 / 9;
-        return Math.abs(a - 16 / 9) < 0.12 ? 16 / 9 : Math.min(2.4, Math.max(1.33, a));
+      const p = Promise.all([frame(1), frame(2), frame(3)]).then(found => {
+        // The frame with the largest picture wins (a dark scene reads as small). Unreadable: 16:9.
+        const best = found.filter(Boolean).sort((a, b) => b.w * b.h - a.w * a.h)[0];
+        const a = best ? best.w / best.h : 16 / 9;
+        return Math.abs(a - 16 / 9) < 0.12 ? 16 / 9 : Math.min(2.4, Math.max(1.2, a));
       });
       trailerAspectCache.set(key, p);
       return p;
