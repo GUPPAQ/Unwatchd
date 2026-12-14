@@ -71,6 +71,10 @@
     {
       "source": "/tmdb-img/:path*",
       "destination": "https://image.tmdb.org/t/p/:path*"
+    },
+    {
+      "source": "/yt-img/:path*",
+      "destination": "https://i.ytimg.com/:path*"
     }
   ]
 }

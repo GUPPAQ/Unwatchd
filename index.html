@@ -1950,21 +1950,6 @@
       filter: brightness(0) invert(0.94) sepia(0.06) drop-shadow(0 8px 24px rgba(0, 0, 0, 0.95));
     }
 
-    /* Over a playing trailer only: the page's near-black across the top, so the remains of a
-       widescreen trailer's black bar (and YouTube's top edge) blend in. */
-    .hero-video-topfade {
-      position: absolute;
-      inset: 0 0 auto 0;
-      height: 26%;
-      background: linear-gradient(to bottom, var(--bg) 0%, var(--bg) 34%, rgba(10, 10, 11, 0.6) 62%, rgba(10, 10, 11, 0) 100%);
-      opacity: 0;
-      transition: opacity 0.7s ease;
-      pointer-events: none;
-    }
-
-    #heroVideoIframe[style*="opacity: 1"] ~ .hero-video-topfade {
-      opacity: 1;
-    }
 
     /* Scales up the shared cast/similar/watch-now fragments when they render inside the
        full-page movie/actor view, which has far more room than the old compact modal. */

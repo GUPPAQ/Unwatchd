@@ -249,22 +249,85 @@
     // Manually computes exact "object-fit: cover" sizing for the hero video iframe (iframes don't
     // support object-fit natively). This guarantees zero YouTube letterbox bars with the minimum
     // necessary zoom, for any hero aspect ratio — no more guessed overscan percentages.
+    // The picture inside a trailer isn't always 16:9: many are 2.39:1 with black bars baked into
+    // the upload, a few 4:3. YouTube's own frame grabs (hq1/hq2/hq3.jpg, 4:3 images with the video
+    // letterboxed inside) show the picture's real height; read them through the same-origin
+    // /yt-img/ rewrite and keep the tallest picture, so a dark scene can't fool it. The fit below
+    // then covers the hero with the picture itself: no bars, and no extra zoom on 16:9 trailers.
+    const trailerAspectCache = new Map();
+    function trailerKeyOf(iframeEl) {
+      const m = String(iframeEl && iframeEl.src || '').match(/\/embed\/([\w-]{6,})/);
+      return m ? m[1] : null;
+    }
+    function measureTrailerAspect(key) {
+      if (trailerAspectCache.has(key)) return trailerAspectCache.get(key);
+      const frame = (n) => new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const w = 120, h = 90;
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            const ctx = c.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(img, 0, 0, w, h);
+            const d = ctx.getImageData(0, 0, w, h).data;
+            const isBar = (y) => {
+              let max = 0, sum = 0;
+              for (let x = 4; x < w - 4; x++) {
+                const i = (y * w + x) * 4;
+                const l = (d[i] + d[i + 1] + d[i + 2]) / 3;
+                sum += l; if (l > max) max = l;
+              }
+              return sum / (w - 8) < 14 && max < 40;
+            };
+            let top = 0, bottom = h - 1;
+            while (top < h && isBar(top)) top++;
+            while (bottom > top && isBar(bottom)) bottom--;
+            resolve(bottom - top + 1);
+          } catch (e) { resolve(0); }
+        };
+        img.onerror = () => resolve(0);
+        img.src = `/yt-img/vi/${key}/hq${n}.jpg`;
+      });
+      const p = Promise.all([frame(1), frame(2), frame(3)]).then(hs => {
+        const tallest = Math.max(...hs);
+        // 120 px wide, so the picture's aspect is 120 / its height. Unreadable: assume 16:9.
+        const a = tallest >= 20 ? 120 / tallest : 16 / 9;
+        return Math.abs(a - 16 / 9) < 0.12 ? 16 / 9 : Math.min(2.4, Math.max(1.33, a));
+      });
+      trailerAspectCache.set(key, p);
+      return p;
+    }
+
     function fitHeroVideoCover(iframeEl) {
       if (!iframeEl) return;
       const container = iframeEl.parentElement;
       if (!container) return;
       const rect = container.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      const videoAspect = 16 / 9;
-      const containerAspect = rect.width / rect.height;
-      // A little zoom past cover trims YouTube's edges. Trailers framed wider than 16:9 carry black
-      // bars inside the video; rather than zooming far enough to cut them (which over-zooms every
-      // 16:9 trailer), what's left of the top bar sits under .hero-video-topfade and the bottom one
-      // under the hero's own fade, both in the page's near-black.
-      const SAFETY = 1.15;
+      const key = trailerKeyOf(iframeEl);
+      const known = key && iframeEl.dataset.pictureAspect;
+      if (key && !known) {
+        measureTrailerAspect(key).then(a => {
+          iframeEl.dataset.pictureAspect = String(a);
+          fitHeroVideoCover(iframeEl);
+        });
+      }
+      const picture = parseFloat(iframeEl.dataset.pictureAspect) || 16 / 9;
+      // The player is 16:9 and YouTube fits the picture inside it. Size the player so the picture
+      // covers the hero, plus 4% to keep YouTube's edges out of view.
+      const EDGE = 1.04;
+      const playerAspect = 16 / 9;
       let w, h;
-      if (containerAspect > videoAspect) { w = rect.width * SAFETY; h = w / videoAspect; }
-      else { h = rect.height * SAFETY; w = h * videoAspect; }
+      if (picture >= playerAspect) {
+        // Wide picture: full player width, bars above and below.
+        w = Math.max(rect.width, rect.height * picture) * EDGE;
+        h = w / playerAspect;
+      } else {
+        // Narrow picture (4:3): full player height, bars at the sides.
+        h = Math.max(rect.height, rect.width / picture) * EDGE;
+        w = h * playerAspect;
+      }
       iframeEl.style.width = w + 'px';
       iframeEl.style.height = h + 'px';
       iframeEl.style.left = ((rect.width - w) / 2) + 'px';
@@ -372,7 +435,7 @@
         bgIframe.className = 'absolute pointer-events-none opacity-0 transition-opacity duration-700 transform-gpu';
         bgIframe.style.border = '0';
         bgIframe.onload = () => onHeroVideoLoad(bgIframe);
-        heroFullscreenOriginalParent.insertBefore(bgIframe, heroFullscreenOriginalParent.firstChild); // before .hero-video-topfade, which follows it
+        heroFullscreenOriginalParent.appendChild(bgIframe);
       }
     }
 
