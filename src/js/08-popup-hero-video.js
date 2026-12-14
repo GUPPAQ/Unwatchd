@@ -257,8 +257,11 @@
       if (!rect.width || !rect.height) return;
       const videoAspect = 16 / 9;
       const containerAspect = rect.width / rect.height;
-      // Safety factor to zoom in the hero background trailer video cleanly without over-cropping
-      const SAFETY = 1.38;
+      // A little zoom past cover trims YouTube's edges. Trailers framed wider than 16:9 carry black
+      // bars inside the video; rather than zooming far enough to cut them (which over-zooms every
+      // 16:9 trailer), what's left of the top bar sits under .hero-video-topfade and the bottom one
+      // under the hero's own fade, both in the page's near-black.
+      const SAFETY = 1.15;
       let w, h;
       if (containerAspect > videoAspect) { w = rect.width * SAFETY; h = w / videoAspect; }
       else { h = rect.height * SAFETY; w = h * videoAspect; }
@@ -369,7 +372,7 @@
         bgIframe.className = 'absolute pointer-events-none opacity-0 transition-opacity duration-700 transform-gpu';
         bgIframe.style.border = '0';
         bgIframe.onload = () => onHeroVideoLoad(bgIframe);
-        heroFullscreenOriginalParent.appendChild(bgIframe);
+        heroFullscreenOriginalParent.insertBefore(bgIframe, heroFullscreenOriginalParent.firstChild); // before .hero-video-topfade, which follows it
       }
     }
 
