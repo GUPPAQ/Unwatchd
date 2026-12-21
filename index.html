@@ -1945,6 +1945,55 @@
       filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.95));
     }
 
+    /* "Streaming by country" on film pages, and the server's copy of it. */
+    .world-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+      column-gap: 40px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .world-list li {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .world-country {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .world-services {
+      min-width: 0;
+      color: var(--muted);
+    }
+
+    .world-more summary {
+      display: inline-flex;
+      margin-top: 14px;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .world-more summary::-webkit-details-marker,
+    .world-more[open] summary {
+      display: none;
+    }
+
+    .film-server-facts {
+      max-width: 1200px;
+      margin: 48px auto;
+      padding: 0 20px;
+      color: var(--muted);
+    }
+
     /* A black title logo (checkTitleLogoTone) shows as a light silhouette in the text colour. */
     .titleLogoImg.title-logo-dark {
       filter: brightness(0) invert(0.94) sepia(0.06) drop-shadow(0 8px 24px rgba(0, 0, 0, 0.95));
