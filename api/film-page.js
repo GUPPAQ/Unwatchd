@@ -9,6 +9,8 @@ import { join } from 'node:path';
 const TMDB_KEY = '774f07552749a1ca68245403367e3218'; // the site's public TMDB key (also in src/js/01-core.js)
 const SITE = 'https://www.unwatchd.online';
 let template = null;
+// The countries the site covers (REGION_META in src/js/01-core.js).
+const COUNTRIES = { SE: 'Sweden', US: 'United States', GB: 'United Kingdom', CA: 'Canada', AU: 'Australia', IE: 'Ireland', NZ: 'New Zealand', DE: 'Germany', FR: 'France', IT: 'Italy', ES: 'Spain', NL: 'Netherlands', PL: 'Poland', BR: 'Brazil', MX: 'Mexico', IN: 'India', JP: 'Japan', KR: 'South Korea', NO: 'Norway', DK: 'Denmark', FI: 'Finland', AT: 'Austria', CH: 'Switzerland', BE: 'Belgium', PT: 'Portugal', AR: 'Argentina', TR: 'Turkey', PH: 'Philippines' };
 
 function slugify(text) {
   return String(text || '').toLowerCase().trim()
@@ -44,8 +46,9 @@ async function findTitle(slug, tv) {
   const yearParam = year ? (tv ? `&first_air_date_year=${year}` : `&primary_release_year=${year}`) : '';
   const dateOf = (x) => x.release_date || x.first_air_date || '';
   const nameOf = (x) => x.title || x.name || '';
+  let failed = null; // a search that failed must not read as "no such film" (404)
   const search = async (words, withYear) => {
-    const data = await tmdb(`search/${kind}?query=${encodeURIComponent(words.join(' '))}${withYear ? yearParam : ''}`).catch(() => ({}));
+    const data = await tmdb(`search/${kind}?query=${encodeURIComponent(words.join(' '))}${withYear ? yearParam : ''}`).catch((e) => { failed = e; return {}; });
     return data.results || [];
   };
   const pick = (results) => {
@@ -70,6 +73,7 @@ async function findTitle(slug, tv) {
     const [withYear, plain] = await Promise.all([year ? search(part, true) : [], n === words.length ? search(part, false) : []]);
     hit = pick([...withYear, ...plain]);
   }
+  if (!hit && failed) throw failed;
   if (!hit) return null;
   return tmdb(`${kind}/${hit.id}?append_to_response=watch/providers`);
 }
@@ -87,6 +91,40 @@ function streamingSummary(d) {
     }
   }
   return { countries, services: [...services].slice(0, 4) };
+}
+
+// Service names in one country, without the resold copies ("Max Amazon Channel", "Netflix
+// Standard with Ads") when the service itself is there too.
+function serviceNames(list) {
+  const names = [...new Set((list || []).map(p => p.provider_name).filter(Boolean))];
+  const plain = names.filter(n => !/(channel|with ads)$/i.test(n.trim()));
+  return plain.length ? plain : names;
+}
+
+// Where it streams, rents and sells in the countries we cover.
+function availability(d) {
+  const results = (d['watch/providers'] && d['watch/providers'].results) || {};
+  return Object.keys(COUNTRIES).map(code => {
+    const r = results[code] || {};
+    return { country: COUNTRIES[code], stream: serviceNames([...(r.flatrate || []), ...(r.free || []), ...(r.ads || [])]), shop: serviceNames([...(r.rent || []), ...(r.buy || [])]) };
+  }).filter(r => r.stream.length || r.shop.length).sort((a, b) => a.country.localeCompare(b.country));
+}
+
+// Only pages with something of their own to say go in Google's index: the title is available in
+// a country we cover, and enough people know it. Thousands of near-empty pages from one template
+// is what Google demotes a whole site for. The page itself works the same for visitors.
+const worthIndexing = (d, rows) => rows.length > 0 && (d.vote_count || 0) >= 50;
+
+// The same facts the app shows in "Streaming by country", in the HTML itself. The app
+// removes this once its own film page is up (renderWorldStreaming in 07-movie-html.js).
+function factsHtml(d, label, rows) {
+  if (!rows.length) return '';
+  const streaming = rows.filter(r => r.stream.length);
+  const intro = streaming.length
+    ? `${label} streams in ${streaming.length} of the ${Object.keys(COUNTRIES).length} countries Unwatchd covers.`
+    : `${label} isn't on a streaming service in the countries Unwatchd covers, but you can rent or buy it.`;
+  const items = rows.map(r => `<li><span class="world-country">${esc(r.country)}</span><span class="world-services">${esc(r.stream.length ? r.stream.join(', ') : `Rent or buy: ${r.shop.join(', ')}`)}</span></li>`).join('');
+  return `<section id="filmServerFacts" class="page-section film-server-facts"><h2 class="section-title">Where to watch ${esc(label)}</h2>${d.overview ? `<p>${esc(d.overview)}</p>` : ''}<p>${esc(intro)}</p><ul class="world-list">${items}</ul><p>Streaming data from JustWatch, via TMDB.</p></section>`;
 }
 
 // Not out yet, or in cinemas now (premiered in the last four months and nowhere to stream, rent
@@ -136,7 +174,7 @@ function render(html, d, tv, canonicalPath) {
     genre: (d.genres || []).map(g => g.name),
     sameAs: d.imdb_id ? `https://www.imdb.com/title/${d.imdb_id}/` : undefined
   };
-  const set = (re, value) => { html = html.replace(re, value); };
+  const set = (re, value) => { html = html.replace(re, () => value); }; // a function, so a "$" in a title stays a "$"
   set(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
   set(/<meta name="title" content="[^"]*">/, `<meta name="title" content="${esc(title)}">`);
   set(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${esc(url)}">`);
@@ -150,6 +188,9 @@ function render(html, d, tv, canonicalPath) {
   set(/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${esc(desc)}">`);
   set(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${esc(image)}">`);
   set(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`);
+  const rows = availability(d);
+  if (!worthIndexing(d, rows)) html = html.replace('<head>', () => '<head>\n  <meta name="googlebot" content="noindex">');
+  html = html.replace('</main>', () => `${factsHtml(d, label, rows)}</main>`);
   // Relative asset paths would resolve under /film/ — anchor them to the site root.
   html = html.replace(/(href|src)="\.\//g, '$1="/');
   return html;
@@ -173,11 +214,17 @@ export default async function handler(req, res) {
     // A film that's not out yet changes soon: keep its page for hours, not days.
     const soon = releaseStatus(d, tv);
     res.setHeader('Cache-Control', soon ? 'public, s-maxage=21600, stale-while-revalidate=86400' : 'public, s-maxage=86400, stale-while-revalidate=604800');
-    return res.status(200).send(render(template, d, tv, `/${tv ? 'series' : 'film'}/${slug}`));
+    // One address per title: gondhal-2026 (the year it was a year off) points at gondhal-2025.
+    const { base, dup } = parseSlug(slug);
+    const realYear = (d.release_date || d.first_air_date || '').slice(0, 4);
+    const canonical = !dup && realYear ? `${base}-${realYear}` : slug;
+    return res.status(200).send(render(template, d, tv, `/${tv ? 'series' : 'film'}/${canonical}`));
   } catch (e) {
     console.error('[film-page]', e);
     // TMDB slow or down: still serve the app (it resolves the film itself), just without the extras.
     res.setHeader('Cache-Control', 'no-store');
-    return res.status(200).send(template.replace(/\s*<link rel="canonical" href="[^"]*">/, ''));
+    // 503 so search engines come back later instead of indexing a copy of the start page.
+    res.setHeader('Retry-After', '3600');
+    return res.status(503).send(template.replace(/\s*<link rel="canonical" href="[^"]*">/, ''));
   }
 }

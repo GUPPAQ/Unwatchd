@@ -27,6 +27,10 @@ Letterboxd pages (letterboxd.com only).
   Source is `scripts/og-image.html`; re-render with `node scripts/render-og-image.mjs`. When it
   changes, bump the `?v=` on every og-image URL (index/about/privacy.html, `api/film-page.js`)
   so chat apps fetch the new one instead of their cached copy.
+- `api/film-page.js` serves /film and /series pages with their own meta tags and a list of where the title streams
+  (the app's own copy is `renderWorldStreaming()`; keep both showing the same facts). Titles that are unavailable in
+  our countries or little known get `googlebot: noindex`. `api/sitemap-films.js` lists only a few hundred well-known,
+  available titles. Keep both strict: Google stopped showing the site in December 2026, probably over thousands of thin pages.
 - Share image (`src/js/18-share-card.js`): "Share my results" draws a 1080×1920 story card on a
   canvas (headline, 6 posters, top services, name + address) and opens the share sheet or downloads
   it. Posters load through the same-origin `/tmdb-img/` rewrite in `vercel.json` so the canvas
