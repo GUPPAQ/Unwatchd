@@ -648,6 +648,34 @@
       return { rent: pick('RENT'), buy: pick('BUY') };
     }
 
+    // When a title leaves a service here within 30 days: { until: '2027-01-14', days: 14 }, else null.
+    // JustWatch doesn't know every service's dates (Netflix's are mostly missing), so null means
+    // "no known date", never "it's staying". Only reads what getJustWatchLink() already fetched.
+    function getLeavingDate(movieObj, country, providerName) {
+      if (!movieObj || !movieObj.id || !country) return null;
+      const entry = justWatchLinks.get(`${movieObj.mediaType === 'tv' ? 'tv' : 'movie'}_${movieObj.id}_${country}`);
+      if (!entry || entry.status !== 'done') return null;
+      const want = justWatchNameKey(providerName);
+      const own = entry.offers.filter(o => /^(FLATRATE|FREE|ADS)$/.test(o.type) && (justWatchNameKey(o.name) === want || justWatchNameKey(o.key) === want));
+      if (!own.length || own.some(o => !/^\d{4}-\d{2}-\d{2}$/.test(o.until || ''))) return null;
+      const until = own.map(o => o.until).sort().pop();
+      const now = new Date();
+      const days = Math.round((Date.parse(until) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+      return days >= 0 && days <= 30 ? { until, days } : null;
+    }
+
+    function leavingText(l) {
+      if (l.days === 0) return 'Leaves today';
+      if (l.days === 1) return 'Leaves tomorrow';
+      return `Leaves ${new Date(l.until).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })}`;
+    }
+
+    // On a service tile: short enough for one line, so the box keeps its height beside the cast.
+    function leavingTileHTML(l) {
+      if (l.days === 0) return 'Last day';
+      return `${l.days}<span class="wp-left-long"> ${l.days === 1 ? 'day' : 'days'}</span><span class="wp-left-short">d</span> left`;
+    }
+
     // "39 kr", "$3.99", "€3.99", written the way the country writes its own currency.
     function formatPrice(p, country) {
       if (!p) return '';

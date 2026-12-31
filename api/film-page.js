@@ -75,7 +75,7 @@ async function findTitle(slug, tv) {
   }
   if (!hit && failed) throw failed;
   if (!hit) return null;
-  return tmdb(`${kind}/${hit.id}?append_to_response=watch/providers`);
+  return tmdb(`${kind}/${hit.id}?append_to_response=watch/providers,credits`);
 }
 
 function streamingSummary(d) {
@@ -115,16 +115,23 @@ function availability(d) {
 // is what Google demotes a whole site for. The page itself works the same for visitors.
 const worthIndexing = (d, rows) => rows.length > 0 && (d.vote_count || 0) >= 50;
 
-// The same facts the app shows in "Streaming by country", in the HTML itself. The app
-// removes this once its own film page is up (renderWorldStreaming in 07-movie-html.js).
-function factsHtml(d, label, rows) {
-  if (!rows.length) return '';
-  const streaming = rows.filter(r => r.stream.length);
-  const intro = streaming.length
-    ? `${label} streams in ${streaming.length} of the ${Object.keys(COUNTRIES).length} countries Unwatchd covers.`
-    : `${label} isn't on a streaming service in the countries Unwatchd covers, but you can rent or buy it.`;
-  const items = rows.map(r => `<li><span class="world-country">${esc(r.country)}</span><span class="world-services">${esc(r.stream.length ? r.stream.join(', ') : `Rent or buy: ${r.shop.join(', ')}`)}</span></li>`).join('');
-  return `<section id="filmServerFacts" class="page-section film-server-facts"><h2 class="section-title">Where to watch ${esc(label)}</h2>${d.overview ? `<p>${esc(d.overview)}</p>` : ''}<p>${esc(intro)}</p><ul class="world-list">${items}</ul><p>Streaming data from JustWatch, via TMDB.</p></section>`;
+// What the app's film page shows about the title (plot, director or creator, cast), in the HTML
+// itself, so every address has its own content before any script runs. The app removes this once
+// its own film page is up (openMoviePage in 09-movie-page.js). Only put things here that visitors
+// see on the page too.
+function factsHtml(d, tv, label, where) {
+  const credits = d.credits || {};
+  const makers = (tv ? d.created_by || [] : (credits.crew || []).filter(c => c.job === 'Director')).map(p => p.name).filter(Boolean);
+  const cast = (credits.cast || []).slice(0, 10).filter(p => p.name);
+  const genres = (d.genres || []).map(g => g.name).slice(0, 3);
+  const parts = [
+    d.overview ? `<p>${esc(d.overview)}</p>` : '',
+    genres.length ? `<p>${esc(genres.join(', '))}</p>` : '',
+    makers.length ? `<p>${tv ? 'Created' : 'Directed'} by ${esc(makers.join(', '))}</p>` : '',
+    cast.length ? `<h3>Cast</h3><ul>${cast.map(p => `<li>${esc(p.name)}${p.character ? `, ${esc(p.character)}` : ''}</li>`).join('')}</ul>` : ''
+  ].join('');
+  if (!parts) return '';
+  return `<section id="filmServerFacts" class="page-section film-server-facts"><h2 class="section-title">Where to watch ${esc(label)}</h2><p>${esc(where)}</p>${parts}<p>Streaming data from JustWatch, via TMDB.</p></section>`;
 }
 
 // Not out yet, or in cinemas now (premiered in the last four months and nowhere to stream, rent
@@ -190,7 +197,7 @@ function render(html, d, tv, canonicalPath) {
   set(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`);
   const rows = availability(d);
   if (!worthIndexing(d, rows)) html = html.replace('<head>', () => '<head>\n  <meta name="googlebot" content="noindex">');
-  html = html.replace('</main>', () => `${factsHtml(d, label, rows)}</main>`);
+  html = html.replace('</main>', () => `${factsHtml(d, tv, label, where)}</main>`);
   // Relative asset paths would resolve under /film/ — anchor them to the site root.
   html = html.replace(/(href|src)="\.\//g, '$1="/');
   return html;

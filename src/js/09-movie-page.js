@@ -196,6 +196,7 @@
         if (window.currentMoviePageObj !== movieObj) return;
         window.currentMoviePageDetails = details;
         const html = generateFullMovieHTML(movieObj, details, true, 'lookup', true, collectionData);
+        document.getElementById('filmServerFacts')?.remove(); // the server's plain copy (api/film-page.js)
         if (preserveScroll) {
           container.innerHTML = `<div id="moviePageInnerContent">${html}</div>`;
           container.scrollTop = savedScrollTop;
