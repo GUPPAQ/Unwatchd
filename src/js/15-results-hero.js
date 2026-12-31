@@ -83,6 +83,7 @@
       }
       renderScanAge();
       renderNewSince();
+      renderLeavingSoon();
 
       renderTonightPick();
       updateScanPanelMode();
@@ -193,10 +194,10 @@
       const text = document.getElementById('newSinceText');
       const btn = document.getElementById('newSinceBtn');
       if (text) {
-        const where = selectedServiceIds.size === 0 ? `on streaming in ${regionInText(currentRegion)}` : 'on your services';
+        // Short, so it stays on one line on a phone, above the leaving-soon line.
         text.textContent = homeFilterNewOnly
-          ? (count === 1 ? `Showing the film that arrived ${where} since your last check.` : `Showing the ${count} films that arrived ${where} since your last check.`)
-          : `${filmsCount(count)} arrived ${where} since your last check.`;
+          ? (count === 1 ? 'The film that just arrived.' : `The ${count} films that just arrived.`)
+          : `${filmsCount(count)} just arrived.`;
       }
       if (btn) btn.textContent = homeFilterNewOnly ? 'Show all' : (count === 1 ? 'Show it' : 'Show them');
       box.classList.toggle('hidden', !count);
@@ -217,10 +218,121 @@
     function toggleNewOnly() {
       if (homeFilterNewOnly) { dismissNewSince(); return; }
       homeFilterNewOnly = !homeFilterNewOnly;
+      homeFilterLeavingOnly = false;
       tonightPickKey = null;
       currentPage = 1;
       if (homeFilterNewOnly && activeTab !== 'stream') setHomeTab('stream');
       applyFiltersAndRender();
+    }
+
+    // ── Leaving soon ──
+    // Films on the watchlist that you're about to lose, from the country's list at /api/leaving
+    // (JustWatch, made at most twice a day and shared by everyone). The comparison with the
+    // watchlist happens here in the browser.
+    var leavingLists = leavingLists || {}; // region -> { status: 'loading' | 'done', byService: Map(service key -> Map(tmdb id -> last day)) }
+
+    function loadLeavingList(region, attempt = 0) {
+      if (!leavingLists) leavingLists = {}; // called before this line has run, during page load
+      if (leavingLists[region] && !attempt) return;
+      leavingLists[region] = { status: 'loading', byService: new Map() };
+      fetch(`/api/leaving?country=${encodeURIComponent(region)}`)
+        .then(r => (r.ok ? r.json() : null))
+        .then(d => {
+          // Someone else's visit is putting the list together right now.
+          if (d && d.ready === false && attempt < 2) { setTimeout(() => loadLeavingList(region, attempt + 1), 20000); return; }
+          const byService = new Map();
+          for (const [service, days] of Object.entries((d && d.services) || {})) {
+            const films = new Map();
+            for (const [until, ids] of Object.entries(days)) ids.forEach(id => films.set(Number(id), until));
+            byService.set(justWatchNameKey(service), films);
+          }
+          leavingLists[region] = { status: 'done', byService };
+          if (region !== currentRegion || isScanning || !scannedMovies.length) return;
+          const isSubscribed = buildSubscribedMatcher();
+          if (scannedMovies.some(m => leavingForYou(m, isSubscribed))) applyFiltersAndRender();
+        })
+        .catch(e => { logIgnored('loadLeavingList', e); });
+    }
+
+    // { until, days, service } when you lose a film within 30 days: every one of your services
+    // that has it here must have a last day, and the latest one counts (`service` is '' when it's
+    // on several). Otherwise null, also for films you only get with a VPN.
+    function leavingForYou(m, isSubscribed = buildSubscribedMatcher()) {
+      const list = leavingLists && leavingLists[currentRegion];
+      if (!list || !list.byService.size || !m || m.mediaType === 'tv') return null;
+      const here = m.allProviders ? m.allProviders[currentRegion] : m.regionData;
+      const names = [...new Set(((here && here.flatrate) || []).filter(p => p.provider_name !== 'Amazon Prime Video with Ads' && isSubscribed(p)).map(cleanProviderName))];
+      if (!names.length) return null;
+      let until = '';
+      for (const name of names) {
+        const films = list.byService.get(justWatchNameKey(name));
+        const last = films && films.get(Number(m.id));
+        if (!last) return null;
+        if (last > until) until = last;
+      }
+      const days = daysUntil(until);
+      return days >= 0 && days <= 30 ? { until, days, service: names.length === 1 ? names[0] : '' } : null;
+    }
+
+    // Films whose line was closed with the ×: "SE_1607_2026-12-31". A new date brings it back.
+    function leavingHidden() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('ps_leaving_hidden') || '[]');
+        return new Set(Array.isArray(saved) ? saved : []);
+      } catch (e) { logIgnored('leavingHidden', e); return new Set(); }
+    }
+    function leavingKey(m, l) { return `${currentRegion}_${m.id}_${l.until}`; }
+
+    function leavingFilms() {
+      const isSubscribed = buildSubscribedMatcher();
+      return scannedMovies.map(m => ({ m, l: leavingForYou(m, isSubscribed) })).filter(x => x.l);
+    }
+
+    function renderLeavingSoon() {
+      const box = document.getElementById('leavingSoon');
+      const text = document.getElementById('leavingSoonText');
+      if (!box || !text) return;
+      if (scannedMovies.length && !isScanning) loadLeavingList(currentRegion);
+      const all = isScanning ? [] : leavingFilms();
+      if (!all.length) homeFilterLeavingOnly = false;
+      const hidden = all.length ? leavingHidden() : null;
+      const shown = homeFilterLeavingOnly ? all : all.filter(x => !hidden.has(leavingKey(x.m, x.l)));
+      box.classList.toggle('hidden', !shown.length);
+      if (!shown.length) return;
+      const btn = (label, action) => `<button type="button" class="link-btn" onclick="${action}">${escapeHTML(label)}</button>`;
+      if (homeFilterLeavingOnly) {
+        text.innerHTML = `The ${filmsCount(shown.length)} leaving soon. ${btn('Show all', 'toggleLeavingOnly()')}`;
+      } else if (shown.length === 1) {
+        // One film: name it, and the name opens it.
+        const { m, l } = shown[0];
+        const title = m.title.length > 34 ? `${m.title.slice(0, 33).replace(/[\s:,.-]+\S*$/, '')}…` : m.title; // one line on a phone
+        const when = leavingText(l).replace(/^Leaves (?=\d)/, 'Leaves on ').replace(/^Leaves /, '');
+        text.innerHTML = `<button type="button" class="link-btn is-title" title="${escapeHTML(m.title)}" onclick="openLeavingFilm(${Number(m.id)})">${escapeHTML(title)}</button> leaves ${escapeHTML(l.service || (selectedServiceIds.size ? 'your services' : 'streaming'))} ${escapeHTML(when)}.`;
+      } else {
+        text.innerHTML = `${filmsCount(shown.length)} are leaving soon. ${btn('Show them', 'toggleLeavingOnly()')}`;
+      }
+    }
+
+    function openLeavingFilm(id) {
+      const m = scannedMovies.find(x => x.id === id && x.mediaType !== 'tv');
+      if (m) openMoviePage(m, true);
+    }
+
+    function toggleLeavingOnly() {
+      homeFilterLeavingOnly = !homeFilterLeavingOnly;
+      homeFilterNewOnly = false;
+      tonightPickKey = null;
+      currentPage = 1;
+      if (homeFilterLeavingOnly && activeTab !== 'stream') setHomeTab('stream');
+      applyFiltersAndRender();
+    }
+
+    // The ×: the line stays away for these films; the days left stay on their posters.
+    function dismissLeavingSoon() {
+      try { localStorage.setItem('ps_leaving_hidden', JSON.stringify([...new Set([...leavingHidden(), ...leavingFilms().map(x => leavingKey(x.m, x.l))])].filter(k => daysUntil(k.slice(-10)) >= 0))); } catch (e) { logIgnored('dismissLeavingSoon', e); }
+      const wasFiltered = homeFilterLeavingOnly;
+      homeFilterLeavingOnly = false;
+      if (wasFiltered) { currentPage = 1; applyFiltersAndRender(); } else renderLeavingSoon();
     }
 
     // "Choose your services" in the results line when none are picked: open the start page's

@@ -659,9 +659,14 @@
       const own = entry.offers.filter(o => /^(FLATRATE|FREE|ADS)$/.test(o.type) && (justWatchNameKey(o.name) === want || justWatchNameKey(o.key) === want));
       if (!own.length || own.some(o => !/^\d{4}-\d{2}-\d{2}$/.test(o.until || ''))) return null;
       const until = own.map(o => o.until).sort().pop();
-      const now = new Date();
-      const days = Math.round((Date.parse(until) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+      const days = daysUntil(until);
       return days >= 0 && days <= 30 ? { until, days } : null;
+    }
+
+    // Whole days from today (the visitor's own date) to a day like '2027-01-14'; 0 is today.
+    function daysUntil(day) {
+      const now = new Date();
+      return Math.round((Date.parse(day) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
     }
 
     function leavingText(l) {
