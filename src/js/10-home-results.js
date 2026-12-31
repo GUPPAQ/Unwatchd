@@ -108,7 +108,8 @@
       // narrowest phone cards; the film page lists every service.
       const serviceNames = (movieObj.subtext || '').split(' · ')[0].split(', ').map(s => s.trim()).filter(s => s && s !== 'Not streaming in region');
       const vpnRegion = movieObj.vpnInfo && REGION_META[movieObj.vpnInfo.region];
-      const maxLogos = vpnRegion ? 1 : 2;
+      const leaving = vpnRegion ? null : leavingForYou(movieObj);
+      const maxLogos = vpnRegion || leaving ? 1 : 2;
       const logos = serviceNames.slice(0, maxLogos).map(name => {
         const src = getProviderLogoUrl(name);
         return src ? `<img src="${escapeHTML(src)}" alt="${escapeHTML(name)}" loading="lazy" onerror="this.remove()">` : '';
@@ -122,10 +123,11 @@
         const release = filmReleaseStatus(movieObj, null);
         if (release) statusChip = `<span class="poster-status-chip">${release.kind === 'upcoming' ? `Out ${escapeHTML(formatShortDate(release.date))}` : 'In cinemas'}</span>`;
       }
+      if (leaving) statusChip = `<span class="poster-status-chip poster-leaving-chip" title="${escapeHTML(leavingText(leaving))}"><span>${leavingTileHTML(leaving)}</span></span>`;
       if (logos || vpnChip || statusChip) {
         const row = document.createElement('div');
         row.className = 'poster-services';
-        row.innerHTML = logos + (logos && !vpnChip && serviceNames.length > maxLogos ? `<span class="poster-services-more">+${serviceNames.length - maxLogos}</span>` : '') + vpnChip + statusChip;
+        row.innerHTML = logos + (logos && !vpnChip && !leaving && serviceNames.length > maxLogos ? `<span class="poster-services-more">+${serviceNames.length - maxLogos}</span>` : '') + vpnChip + statusChip;
         a.appendChild(row);
       }
 
@@ -274,12 +276,17 @@
         else if (window.homeFilterRuntime === 'medium') matchRun = runVal >= 90 && runVal <= 120;
         else if (window.homeFilterRuntime === 'long') matchRun = runVal > 120;
 
-        const matchNew = !homeFilterNewOnly || !!m.newOnServices;
+        const matchNew = (!homeFilterNewOnly || !!m.newOnServices) && (!homeFilterLeavingOnly || !!leavingForYou(m, isSubscribedScan));
 
         return matchQ && matchG && matchD && matchProv && matchR && matchRun && matchNew;
       });
 
       filtered.sort((a, b) => {
+        // The leaving-soon list: what goes first comes first.
+        if (homeFilterLeavingOnly) {
+          const d = leavingForYou(a, isSubscribedScan).days - leavingForYou(b, isSubscribedScan).days;
+          if (d) return d;
+        }
         if (sort === 'popularity') return getMoviePopularity(b) - getMoviePopularity(a);
         if (sort === 'az') return a.title.localeCompare(b.title);
         if (sort === 'za') return b.title.localeCompare(a.title);

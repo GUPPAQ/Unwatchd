@@ -28,6 +28,7 @@
     let homeFilterRating = 'all';
     let homeFilterRuntime = 'all';
     let homeFilterNewOnly = false; // "Show them" on the new-since-last-check line
+    let homeFilterLeavingOnly = false; // "Show them" on the leaving-soon line
     window.homeFilterRating = 'all';
     window.homeFilterRuntime = 'all';
 
@@ -767,6 +768,7 @@
       homeFilterRating = 'all';
       homeFilterRuntime = 'all';
       homeFilterNewOnly = false;
+      homeFilterLeavingOnly = false;
       window.homeFilterRating = 'all';
       window.homeFilterRuntime = 'all';
       currentPage = 1;
@@ -777,7 +779,7 @@
 
     function syncHomeFilterButtonState() {
       const count = homeFilterCount();
-      const canReset = count > 0 || homeFilterSort !== 'year_desc' || homeFilterNewOnly;
+      const canReset = count > 0 || homeFilterSort !== 'year_desc' || homeFilterNewOnly || homeFilterLeavingOnly;
       const shown = (currentGroupedResults[activeTab] || []).length;
       paintFilterControls(document.getElementById('homeFilterToggleBtn'), document.getElementById('homeFilterDropdownMenu'), count, canReset, shown);
     }

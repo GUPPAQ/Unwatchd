@@ -25,6 +25,10 @@ Letterboxd pages (letterboxd.com only).
   watch box ("Leaves 14 January", "14 days left" on a tile). Keep it to one line, the box lines up with the cast.
   Many services have no dates (Netflix), so no date never means "staying". It's JustWatch's own website
   API, not an official one, so it can change; keep the fallback, and keep JustWatch attributed.
+- `api/leaving.js` – the films leaving a country's big services within a month (JustWatch), one shared list per
+  country kept in Upstash Redis for 12 hours. `leavingForYou()` in `15-results-hero.js` compares it with the watchlist:
+  a film counts only when every one of the visitor's services that has it has a last day (`leavingSoon` line,
+  "8 days left" on the poster). Month-end dates are often renewed, so keep the wording modest.
 - `og-image.png` – link preview image (1200×630) referenced by the `og:`/`twitter:` meta tags.
   Source is `scripts/og-image.html`; re-render with `node scripts/render-og-image.mjs`. When it
   changes, bump the `?v=` on every og-image URL (index/about/privacy.html, `api/film-page.js`)

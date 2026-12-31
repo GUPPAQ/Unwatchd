@@ -4422,9 +4422,23 @@
       transform: translateY(-1px);
     }
 
+    /* "A Bronx Tale leaves Prime Video today." The dot is hollow: going, not arriving. */
+    .leaving-soon .new-since-dot {
+      background: none;
+      box-shadow: inset 0 0 0 2px var(--accent);
+    }
+
+    .new-since:not(.hidden) + .leaving-soon {
+      margin-top: 6px;
+    }
+
     .new-since .link-btn {
       margin-left: 4px;
       white-space: nowrap;
+    }
+
+    .leaving-soon .link-btn.is-title {
+      margin-left: 0;
     }
 
     .new-since-dismiss {
@@ -7976,6 +7990,16 @@
       display: none;
     }
 
+    @media (max-width: 639px) {
+      .poster-leaving-chip .wp-left-long {
+        display: none;
+      }
+
+      .poster-leaving-chip .wp-left-short {
+        display: inline;
+      }
+    }
+
     @media (max-width: 479px) {
       .wp-pick:has(.wp-pick-btn:nth-child(4)) .wp-left-long {
         display: none;
@@ -8826,6 +8850,7 @@
         <p id="resultsSubline" class="results-subline"><span id="resultsWatchlistSlot" class="results-from"></span><span id="resultsSublineText"></span></p>
         <p id="scanAge" class="scan-age hidden"><span id="scanAgeText"></span> <button id="scanAgeRefreshBtn" type="button" class="link-btn">Check again</button></p>
         <p id="newSince" class="new-since hidden"><span class="new-since-dot" aria-hidden="true"></span><span><span id="newSinceText"></span> <button id="newSinceBtn" type="button" class="link-btn">Show them</button></span><button id="newSinceDismiss" type="button" class="new-since-dismiss" aria-label="Dismiss" title="Dismiss"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg></button></p>
+        <p id="leavingSoon" class="new-since leaving-soon hidden"><span class="new-since-dot" aria-hidden="true"></span><span id="leavingSoonText"></span><button type="button" class="new-since-dismiss" aria-label="Dismiss" title="Dismiss" onclick="dismissLeavingSoon()"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg></button></p>
         <p id="scanNotice" role="status" class="scan-notice hidden"></p>
 
         <div id="serviceChips" class="svc-chips" role="group" aria-label="Show films on one service"></div>
