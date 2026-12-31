@@ -21,14 +21,16 @@ Letterboxd pages (letterboxd.com only).
   The client side is `getJustWatchLink()` in `02-providers-regions.js`: Watch buttons use the direct
   link when known and fall back to the service's search/home URL. It also returns each service's lowest rent and
   buy price (`getJustWatchPrices()`, `formatPrice()`), shown in the film page's Rent or buy list; no price,
-  no number. It's JustWatch's own website
+  no number. `until` is the last day on a service (`getLeavingDate()`): within 30 days it replaces "Included" in the
+  watch box ("Leaves 14 January", "14 days left" on a tile). Keep it to one line, the box lines up with the cast.
+  Many services have no dates (Netflix), so no date never means "staying". It's JustWatch's own website
   API, not an official one, so it can change; keep the fallback, and keep JustWatch attributed.
 - `og-image.png` – link preview image (1200×630) referenced by the `og:`/`twitter:` meta tags.
   Source is `scripts/og-image.html`; re-render with `node scripts/render-og-image.mjs`. When it
   changes, bump the `?v=` on every og-image URL (index/about/privacy.html, `api/film-page.js`)
   so chat apps fetch the new one instead of their cached copy.
-- `api/film-page.js` serves /film and /series pages with their own meta tags and a list of where the title streams
-  (the app's own copy is `renderWorldStreaming()`; keep both showing the same facts). Titles that are unavailable in
+- `api/film-page.js` serves /film and /series pages with their own meta tags and the title's plot, director
+  and cast in the HTML (`factsHtml()`; only things visitors see on the page too). Titles that are unavailable in
   our countries or little known get `googlebot: noindex`. `api/sitemap-films.js` lists only a few hundred well-known,
   available titles. Keep both strict: Google stopped showing the site in December 2026, probably over thousands of thin pages.
 - Share image (`src/js/18-share-card.js`): "Share my results" draws a 1080×1920 story card on a

@@ -1945,48 +1945,7 @@
       filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.95));
     }
 
-    /* "Streaming by country" on film pages, and the server's copy of it. */
-    .world-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-      column-gap: 40px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .world-list li {
-      display: grid;
-      grid-template-columns: 150px 1fr;
-      gap: 12px;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--line);
-      font-size: 14px;
-      line-height: 1.5;
-    }
-
-    .world-country {
-      color: var(--text);
-      font-weight: 500;
-    }
-
-    .world-services {
-      min-width: 0;
-      color: var(--muted);
-    }
-
-    .world-more summary {
-      display: inline-flex;
-      margin-top: 14px;
-      cursor: pointer;
-      list-style: none;
-    }
-
-    .world-more summary::-webkit-details-marker,
-    .world-more[open] summary {
-      display: none;
-    }
-
+    /* The server's plain copy of a film page (factsHtml in api/film-page.js), until the app's own is up. */
     .film-server-facts {
       max-width: 1200px;
       margin: 48px auto;
@@ -8003,6 +7962,28 @@
 
     .wp-pick-status.is-vpn {
       color: var(--accent-soft);
+    }
+
+    /* Leaving soon: the status turns to the text colour. */
+    .wp-pick-status.is-leaving,
+    .wp-feature-top .wp-sub.is-leaving {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* "28 days left", or "28d left" when four tiles share a phone's width. Never two lines. */
+    .wp-left-short {
+      display: none;
+    }
+
+    @media (max-width: 479px) {
+      .wp-pick:has(.wp-pick-btn:nth-child(4)) .wp-left-long {
+        display: none;
+      }
+
+      .wp-pick:has(.wp-pick-btn:nth-child(4)) .wp-left-short {
+        display: inline;
+      }
     }
 
     .wp-pick-btn[aria-pressed="true"] {

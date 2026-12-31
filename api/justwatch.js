@@ -4,7 +4,7 @@
 // Locked down so it can't be used as a general proxy:
 //  - one fixed GraphQL query to JustWatch, with checked parameters (no free-form query passes through)
 //  - only the countries the site supports, a numeric TMDB id, a short title
-//  - the answer is matched on the TMDB id, and only service names, kinds, links and prices are returned
+//  - the answer is matched on the TMDB id, and only service names, kinds, links, prices and last days are returned
 //  - no CORS headers: the site calls it same-origin, so other websites can't read it
 // Answers are cached at Vercel's edge for hours, so popular films don't hit JustWatch repeatedly.
 // JustWatch's data must stay attributed on the site (it already is, in every footer).
@@ -15,7 +15,7 @@ const QUERY = `query Unwatchd($country: Country!, $language: Language!, $first: 
     edges { node {
       objectType
       content(country: $country, language: $language) { externalIds { tmdbId } }
-      offers(country: $country, platform: WEB) { monetizationType presentationType retailPriceValue currency standardWebURL package { clearName technicalName } }
+      offers(country: $country, platform: WEB) { monetizationType presentationType retailPriceValue currency availableTo standardWebURL package { clearName technicalName } }
     } }
   }
 }`;
@@ -52,6 +52,7 @@ export default async function handler(req, res) {
     if (!match && alt && alt.toLowerCase() !== title.toLowerCase()) match = await lookup(alt);
     // One entry per service and kind (rent, buy, subscription…). A service can list the same
     // film several times (SD, HD, 4K); the entry keeps the first link and the lowest price.
+    // `until` is the last day it's there (2027-01-14): only when every version has one, then the latest.
     const byKey = new Map();
     for (const o of (match && match.offers) || []) {
       if (!o || !o.standardWebURL || !o.package) continue;
@@ -60,13 +61,18 @@ export default async function handler(req, res) {
       if (url.protocol !== 'https:') continue;
       const key = `${o.package.technicalName}|${o.monetizationType}`;
       const price = typeof o.retailPriceValue === 'number' && o.retailPriceValue > 0 && /^[A-Z]{3}$/.test(o.currency || '') ? o.retailPriceValue : null;
+      const until = /^\d{4}-\d{2}-\d{2}/.test(o.availableTo || '') ? o.availableTo.slice(0, 10) : null;
       const entry = byKey.get(key);
       if (!entry) {
-        byKey.set(key, { name: o.package.clearName, key: o.package.technicalName, type: o.monetizationType, url: url.href, ...(price ? { price, currency: o.currency } : {}) });
-      } else if (price && (!entry.price || (entry.currency === o.currency && price < entry.price))) {
+        byKey.set(key, { name: o.package.clearName, key: o.package.technicalName, type: o.monetizationType, url: url.href, ...(price ? { price, currency: o.currency } : {}), ...(until ? { until } : {}) });
+        continue;
+      }
+      if (price && (!entry.price || (entry.currency === o.currency && price < entry.price))) {
         entry.price = price;
         entry.currency = o.currency;
       }
+      if (!until) delete entry.until;
+      else if (entry.until && until > entry.until) entry.until = until;
     }
     const offers = [...byKey.values()];
     // Found titles keep for hours; "not found" for a shorter while, in case it's added soon.
