@@ -6636,11 +6636,13 @@
       line-height: 1;
     }
 
+    /* One box, the same on every screen: the service and its Watch button, then Rent or buy and
+       Other services as rows along the bottom. Thin lines between the parts, no boxes inside. */
     .film-watch .watch-panel {
       flex: 1;
-      gap: 8px;
-      padding: 8px;
-      border-radius: 22px;
+      gap: 0;
+      padding: 0;
+      overflow: hidden;
     }
 
     /* The service card takes whatever height is left, so the box never has a gap. */
@@ -6740,43 +6742,55 @@
       line-height: 1.5;
     }
 
-    /* Rent or buy and Other services side by side under the card. */
+    /* Rent or buy and Other services: side by side, so the box stays as tall as the cast beside it.
+       A third one, or one on its own, takes a whole row, and so does the scan invitation. */
     .film-watch .wp-more {
+      container-type: inline-size;
       display: grid;
-      grid-auto-flow: column;
-      grid-auto-columns: minmax(0, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
       margin: 0;
       padding: 0;
       border: 0;
     }
 
-    .film-watch .wp-more-btn {
+    .film-watch .wp-more-btn[class] {
       gap: 12px;
-      padding: 8px 12px;
-      border-radius: 14px;
+      min-height: 58px;
+      padding: 9px 14px 9px 18px;
+      border: 0;
+      border-top: 1px solid var(--line);
+      border-radius: 0;
+      background: none;
     }
 
-    /* The scan invitation (for anyone who hasn't scanned) takes a whole row under the others, so
-       its line reads in full; a single other button gets a whole row too. */
-    .film-watch .wp-more:has(.wp-scan-invite) {
-      grid-auto-flow: row;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    @media (min-width: 640px) {
+      .film-watch .wp-more-btn:nth-child(2):not(.wp-scan-invite) {
+        border-left: 1px solid var(--line);
+      }
     }
 
-    .film-watch .wp-more .wp-scan-invite,
+    .film-watch .wp-more-btn:last-child:nth-child(odd),
+    .film-watch .wp-more-btn.wp-scan-invite,
     .film-watch .wp-more:has(.wp-scan-invite) > .wp-more-btn:first-child:nth-last-child(2) {
       grid-column: 1 / -1;
     }
 
-    .film-watch .wp-more-btn.wp-scan-invite .wp-chevron {
-      display: block;
-      margin-left: auto;
+    /* They fill the box edge to edge, so they light up instead of shrinking when pressed. */
+    .film-watch .wp-more-btn[class]:active {
+      transform: none !important;
+      background: rgba(255, 255, 255, 0.07);
     }
 
-    /* Side by side the whole button is the target; the arrow would only crowd the label. */
-    .film-watch .wp-more-btn .wp-chevron {
-      display: none;
+    @media (hover: hover) and (pointer: fine) {
+      .film-watch .wp-more-btn[class]:hover {
+        border-color: var(--line);
+        background: rgba(255, 255, 255, 0.04);
+      }
+    }
+
+    .film-watch .wp-more-btn:focus-visible {
+      outline-offset: -3px;
     }
 
     .film-watch .wp-more-btn .wp-name {
@@ -6787,41 +6801,59 @@
       font-size: 13px;
     }
 
-    /* Phones: one grey box around everything, the two buttons as full-width rows at the bottom of it
-       with a line between them (no boxes inside the box), so the names read in full. */
-    @media (max-width: 639px) {
-      .film-watch .wp-more[class] {
-        grid-auto-flow: row;
-        grid-template-columns: minmax(0, 1fr);
+    /* Two side by side in a narrow box: everything a notch tighter, then the second logo goes, so
+       the names and the arrows always fit. */
+    @media (min-width: 640px) {
+      @container (max-width: 479px) {
+        .film-watch .wp-more-btn[class] {
+          gap: 9px;
+          padding: 9px 11px 9px 16px;
+        }
+
+        .film-watch .wp-more-btn .wp-stack {
+          gap: 3px;
+        }
+
+        .film-watch .wp-more-btn .wp-stack-logo {
+          width: 22px;
+          height: 22px;
+        }
+
+        .film-watch .wp-more-btn .wp-chevron {
+          width: 15px;
+          height: 15px;
+          margin-right: 0;
+        }
       }
 
-      .film-watch .wp-more[class] {
-        gap: 0;
+      @container (max-width: 429px) {
+        .film-watch .wp-more-btn:first-child:nth-last-child(n + 2):not(:has(+ .wp-scan-invite:last-child)) .wp-stack-logo + .wp-stack-logo,
+        .film-watch .wp-more-btn:nth-child(2):not(.wp-scan-invite) .wp-stack-logo + .wp-stack-logo {
+          display: none;
+        }
+      }
+    }
+
+    /* Phones: one under the other, each across the whole box. */
+    @media (max-width: 639px) {
+      .film-watch .wp-more {
+        grid-template-columns: minmax(0, 1fr);
       }
 
       .film-watch .wp-more-btn[class] {
         min-height: 64px;
-        padding: 10px 14px 10px 18px;
-        border: 0;
-        border-top: 1px solid var(--line);
-        border-radius: 0;
       }
+    }
 
-      .film-watch .wp-more-btn .wp-chevron {
-        display: block;
-      }
+    .film-watch .wp-feature[class] {
+      padding: 18px;
+      border-radius: 0;
+      background: none;
+    }
 
-      .film-watch .watch-panel[class] {
-        gap: 0;
-        padding: 0;
-        overflow: hidden;
-      }
-
-      .film-watch .wp-feature[class] {
-        padding: 18px;
-        border-radius: 0;
-        background: none;
-      }
+    .film-watch .wp-vpn-note {
+      margin: 0;
+      padding: 0 18px 18px;
     }
 
     /* ── The services card in Where to watch ──
@@ -6954,6 +6986,15 @@
     }
 
     @media (max-width: 479px) {
+      .wp-pick:has(.wp-pick-btn:nth-child(4)) .wp-pick-btn {
+        padding-inline: 2px;
+      }
+
+      /* "Prime Video" is just "Prime" here; its logo says the rest. */
+      .wp-pick:has(.wp-pick-btn:nth-child(4)) .wp-pick-rest {
+        display: none;
+      }
+
       .wp-pick:has(.wp-pick-btn:nth-child(4)) .wp-left-long {
         display: none;
       }
