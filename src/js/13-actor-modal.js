@@ -431,9 +431,8 @@
       } else {
         filmographyHtml = pageMovies.map((m, idx) => {
           const type = m.mediaType || 'movie';
-          const year = m.release_date ? m.release_date.split('-')[0] : '';
           const role = isDirector ? 'Director' : (m.character || '');
-          const sub = [year, type === 'tv' ? 'Series' : '', role].filter(Boolean).join(' · ');
+          const sub = [type === 'tv' ? 'Series' : '', role].filter(Boolean).join(' · ');
           const open = isPage ? `openMoviePageById(${m.id}, '', '${type}')` : `handleActorFilmClick(${m.id}, '', ${!isModal}, '${type}')`;
           return posterCardHTML(m, { onclick: open, sub, index: idx, hideWatchlist: actorMediaTypeFilter === 'watchlist' });
         }).join('');

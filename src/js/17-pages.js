@@ -13,20 +13,31 @@
       const year = (m.release_date || m.first_air_date || m.releaseDate || '').slice(0, 4);
       const mediaType = m.mediaType || m.media_type || 'movie';
       const inWatchlist = scannedMovies.some(s => s.id === m.id && (s.mediaType || 'movie') === mediaType);
-      const badges = [
-        current ? '' : renderPosterRatingBadgeHtml(m),
-        inWatchlist && !current && !hideWatchlist ? '<span class="poster-corner-badge poster-wl-badge" title="On your watchlist">Watchlist</span>' : '',
-        current ? '<span class="poster-corner-badge poster-wl-badge">Viewing</span>' : ''
-      ].join('');
-      const caption = sub
-        ? `<div class="poster-card-caption is-stacked"><span class="poster-card-title">${safeTitle}</span><span class="poster-card-sub">${escapeHTML(sub)}</span></div>`
-        : `<div class="poster-card-caption"><span class="poster-card-title">${safeTitle}</span>${year ? `<span class="poster-card-year">${year}</span>` : ''}</div>`;
+      const flag = current ? '<span class="poster-flag">Viewing</span>'
+        : inWatchlist && !hideWatchlist ? '<span class="poster-flag" title="On your watchlist">Watchlist</span>' : '';
       return `<div class="poster-card${current ? ' is-current' : ''}" style="--i:${Math.min(index, 24)}">
         <a href="#" class="poster-card-art" aria-label="${safeTitle}${year ? ` (${year})` : ''}" data-movie-card-id="${m.id}" onclick="event.preventDefault();${current ? '' : onclick}">
           <div class="poster-card-clip">${poster ? `<img src="${poster}" alt="" loading="lazy" decoding="async">` : `<div class="poster-card-fallback">${safeTitle}</div>`}</div>
-          ${badges}
+          ${flag ? `<div class="poster-flags">${flag}</div>` : ''}
         </a>
-        ${caption}
+        ${posterCaptionHTML({ title, year, rating: current ? '' : renderPosterRatingBadgeHtml(m), sub })}
+      </div>`;
+    }
+
+    // A details line: "IMDb 8.0 · 2016 · 2h 9m · Comedy". Each part carries the dot before it, and the
+    // CSS hides the dot that lands first on a row, so a wrapped line never ends in a stray dot.
+    function metaLineHTML(parts) {
+      return parts.filter(Boolean).map(p => `<span class="meta-item">${p}</span>`).join('');
+    }
+
+    // Under every poster: the title on a line of its own, then where you can watch it (service logos,
+    // in the results) or the year, with the IMDb rating at the end. The poster itself stays clear:
+    // only a status (New, days left, VPN, Watchlist) sits on it, top left (.poster-flags).
+    function posterCaptionHTML({ title, year = '', where = '', rating = '', sub = '' }) {
+      return `<div class="poster-card-caption${where ? ' has-where' : ''}">
+        <span class="poster-card-title">${escapeHTML(title)}</span>
+        <div class="poster-card-meta">${where}${year ? `<span class="poster-card-year">${year}</span>` : ''}${rating}</div>
+        ${sub ? `<span class="poster-card-sub">${escapeHTML(sub)}</span>` : ''}
       </div>`;
     }
 

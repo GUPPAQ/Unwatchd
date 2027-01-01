@@ -738,6 +738,13 @@
       syncHomeFilterButtonState();
     }
 
+    // "Clear filters" on an empty result: the title field as well as the filters.
+    function clearHomeSearchAndFilters() {
+      if (el.filterSearch) el.filterSearch.value = '';
+      if (el.clearResultsBtn) el.clearResultsBtn.classList.add('hidden');
+      resetHomeFilters();
+    }
+
     function syncHomeFilterButtonState() {
       const count = homeFilterCount();
       const canReset = count > 0 || homeFilterSort !== 'year_desc' || homeFilterNewOnly || homeFilterLeavingOnly;

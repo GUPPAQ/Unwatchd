@@ -938,13 +938,20 @@
       }
       if (!groups.length) { grid.innerHTML = '<p class="page-empty">No credits listed for this yet.</p>'; return; }
 
-      grid.innerHTML = groups.map(g => {
+      const section = (g, n = 0) => {
         const big = g.dept === 'Directing' || g.dept === 'Writing' || g.dept === 'Cast';
         const body = big
           ? `<div class="people-grid${g.dept === 'Cast' ? '' : ' people-grid-key'}">${g.people.map(portrait).join('')}</div>`
           : `<div class="crew-list">${g.people.map(row).join('')}</div>`;
-        return `<section class="page-section cast-dept"><div class="section-head"><h2 class="section-title">${CAST_DEPT_NAMES[g.dept] || g.dept}</h2><span class="section-count">${g.people.length}</span></div>${body}</section>`;
-      }).join('');
+        return `<section class="page-section cast-dept"${n ? ` style="--n:${n}"` : ''}><div class="section-head"><h2 class="section-title">${CAST_DEPT_NAMES[g.dept] || g.dept}</h2><span class="section-count">${g.people.length}</span></div>${body}</section>`;
+      };
+      // Who directed and who wrote it share the first row on computers (two columns at least each, six
+      // in all, which is what fits); with more writers than that they go one under the other.
+      const lead = groups.filter(g => g.dept === 'Directing' || g.dept === 'Writing');
+      const spans = lead.map(g => Math.max(2, g.people.length));
+      const inRow = lead.length > 1 && spans.reduce((a, b) => a + b, 0) <= 6;
+      grid.innerHTML = (lead.length ? `<div class="cast-lead${inRow ? ' is-row' : ''}">${lead.map((g, i) => section(g, spans[i])).join('')}</div>` : '')
+        + groups.filter(g => !lead.includes(g)).map(g => section(g)).join('');
     }
     let touchStartX = 0; let touchStartY = 0; let touchEndX = 0; let touchEndY = 0; let isSwipingModal = false;
     const modalContentEl = document.getElementById('modalContent');

@@ -339,29 +339,6 @@
       box-shadow: none;
     }
 
-    .poster-corner-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5.5px;
-      height: 24px;
-      padding: 0 7px;
-      border-radius: 7px;
-      position: absolute;
-      top: 10px;
-      z-index: 20;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
-      border: 1px solid var(--line);
-      line-height: 1;
-      user-select: none;
-      pointer-events: none;
-    }
-
-    .poster-rating-badge {
-      right: 10px;
-      background: rgba(10, 10, 11, 0.84);
-    }
-
     @media (max-width: 1023px) {
 
       #modalPrevBtn,
@@ -490,7 +467,7 @@
        card), so the bar's outer spacing moves onto the card. */
     .results-controls-card {
       margin-top: 40px;
-      margin-bottom: calc(22px + 1.5rem);
+      margin-bottom: 28px;
       position: sticky;
       top: env(safe-area-inset-top, 0px);
       z-index: 50;
@@ -1719,7 +1696,6 @@
       width: 22px;
       height: 22px;
       border-radius: 6px;
-      box-shadow: 0 0 0 2px var(--surface);
     }
 
     .ctx-menu-stack .svc-stack-more {
@@ -2007,6 +1983,15 @@
       font-size: clamp(2.2rem, 5vw, 4rem);
       line-height: 1.04;
       max-width: 24ch;
+    }
+
+    /* From tablets up each sentence gets a line of its own, across the page, so Tonight's pick
+       comes up into the first view. */
+    @media (min-width: 768px) {
+      .display-sm {
+        max-width: none;
+        font-size: clamp(2.1rem, 4.2vw, 3.75rem);
+      }
     }
 
     .lede {
@@ -2399,25 +2384,21 @@
       padding: 0 30px;
     }
 
-    /* Logo stacks (the pill above, and the context line over results). */
+    /* Small rows of service logos (the pill above, and the watchlist menu): side by side, whole. */
     .svc-stack {
       display: inline-flex;
       align-items: center;
       flex: none;
+      gap: 5px;
     }
 
     .svc-stack-logo {
-      width: 28px;
-      height: 28px;
+      width: 24px;
+      height: 24px;
       flex: none;
       overflow: hidden;
-      border-radius: 8px;
+      border-radius: 6px;
       background: var(--surface-2);
-      box-shadow: 0 0 0 2px var(--surface);
-    }
-
-    .svc-stack-logo + .svc-stack-logo {
-      margin-left: -6px;
     }
 
     .svc-stack-logo img,
@@ -2928,13 +2909,6 @@
       background: var(--faint);
     }
 
-    .context .svc-stack-logo {
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
-      box-shadow: 0 0 0 2px var(--bg);
-    }
-
     .context .svc-stack-more {
       font-size: 14px;
     }
@@ -3324,7 +3298,7 @@
       top: calc(100% + 10px);
       left: auto;
       right: 0;
-      width: max(100%, 440px);
+      width: 100%;
       padding: 6px;
     }
 
@@ -3634,8 +3608,17 @@
       box-shadow: inset 0 0 0 2px var(--accent);
     }
 
-    .new-since:not(.hidden) + .leaving-soon {
-      margin-top: 6px;
+    /* "Just arrived" and "leaving soon": side by side, one under the other on phones. */
+    .notices {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: 24px;
+    }
+
+    @media (max-width: 639px) {
+      .notices {
+        display: block;
+      }
     }
 
     .new-since .link-btn {
@@ -3693,32 +3676,6 @@
       align-items: center;
       gap: 8px;
       white-space: nowrap;
-    }
-
-    /* Doubled class: the Design system's dark badge fill (.poster-corner-badge[class], further
-       down) must not cover the ember. */
-    .poster-corner-badge.poster-new-badge[class] {
-      left: 7px;
-      background: var(--accent);
-      color: #0a0a0b;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    /* Phone cards are too narrow for "New" beside the rating: an ember dot, like the one on the
-       "arrived since your last check" line above the grid. */
-    @media (max-width: 639px) {
-      .poster-card .poster-corner-badge.poster-new-badge[class] {
-        top: 12px;
-        left: 10px;
-        width: 12px;
-        height: 12px;
-        padding: 0;
-        border-radius: 50%;
-        overflow: hidden;
-        color: transparent;
-        box-shadow: 0 0 0 2px rgba(10, 10, 11, 0.85);
-      }
     }
 
     .svc-chips {
@@ -3846,6 +3803,15 @@
         linear-gradient(to top, rgba(10, 10, 11, 0.85) 0%, rgba(10, 10, 11, 0) 50%);
     }
 
+    /* Smaller laptops: the words reach further into the picture, so the dark does too. */
+    @media (max-width: 1279px) {
+      .pick-art::after {
+        background:
+          linear-gradient(to right, rgba(10, 10, 11, 0.92) 0%, rgba(10, 10, 11, 0.78) 36%, rgba(10, 10, 11, 0.42) 56%, rgba(10, 10, 11, 0) 80%),
+          linear-gradient(to top, rgba(10, 10, 11, 0.85) 0%, rgba(10, 10, 11, 0) 60%);
+      }
+    }
+
     @media (hover: hover) and (pointer: fine) {
       .pick-card:hover .pick-art img {
         transform: scale(1.03);
@@ -3918,13 +3884,34 @@
     }
 
     .pick-meta {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    /* Details line (metaLineHTML): every part has a dot before it, and the one that lands first on
+       a row falls outside the line's visible box. */
+    .meta-line {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 4px 10px;
-      margin: 0;
-      color: var(--muted);
-      font-size: 15px;
+      row-gap: 4px;
+      margin: 0 0 0 -24px;
+      clip-path: inset(0 0 0 24px);
+    }
+
+    .meta-item {
+      position: relative;
+      padding-left: 24px;
+      white-space: nowrap;
+    }
+
+    .meta-item::before {
+      content: "·";
+      position: absolute;
+      left: 0;
+      width: 24px;
+      color: var(--faint);
+      text-align: center;
     }
 
     .pick-rating {
@@ -3933,10 +3920,6 @@
       gap: 8px;
       color: var(--text);
       font-weight: 500;
-    }
-
-    .pick-dot {
-      color: var(--faint);
     }
 
     .pick-overview {
@@ -4059,7 +4042,6 @@
     }
 
     /* A rating IMDb doesn't have (yet): the logo stays, the number is a muted dash. */
-    .poster-rating-badge.is-empty .poster-rating-val,
     .imdb-rating-badge.is-empty .imdb-rating-num,
     .pick-rating.is-empty > span {
       color: var(--muted) !important;
@@ -4201,7 +4183,7 @@
     /* Below laptop width the tabs and the tools don't fit on one line, so the bar is two rows on
        purpose: the tabs on their own line (their hairline runs under them, edge to edge), then
        the tools across the full width under it, the search field taking what's left. */
-    @media (max-width: 1199px) {
+    @media (max-width: 1079px) {
       .results-controls-card > .results-bar {
         row-gap: 0;
         border-bottom: 0;
@@ -4224,6 +4206,13 @@
 
       .results-controls-card > .results-bar > .results-tools .filter-field {
         max-width: none;
+      }
+    }
+
+    /* Smaller laptops: a shorter field, so the tabs keep some air beside it. */
+    @media (min-width: 1080px) and (max-width: 1279px) {
+      .results-controls-card .filter-field {
+        max-width: 220px;
       }
     }
 
@@ -4493,86 +4482,76 @@
       }
     }
 
+    /* Under the poster: the title, then where it streams or the year, and the IMDb rating at the end. */
     .poster-card-caption {
-      display: none;
+      margin-top: 10px;
     }
 
-    @media (min-width: 560px) {
-      .poster-card-caption {
-        display: flex;
-        justify-content: space-between;
-        gap: 10px;
-        margin-top: 10px;
-        font-size: 14px;
-        line-height: 1.3;
-      }
-
-      .poster-card-title {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        color: var(--text);
-        font-weight: 500;
-      }
-
-      .poster-card-year {
-        flex: none;
-        color: var(--faint);
-      }
+    .poster-card-title,
+    .poster-card-sub {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    .poster-corner-badge[class] {
-      top: 7px;
-      height: 22px;
-      padding: 0 6px;
-      gap: 4px;
-      border-radius: 6px;
-      border: 0;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
-    }
-
-    .poster-rating-badge[class] {
-      right: 7px;
-      background: rgba(10, 10, 11, 0.86);
+    .poster-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 20px;
+      margin-top: 4px;
     }
 
     .poster-services {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: none;
+    }
+
+    .poster-services img {
+      width: 20px;
+      height: 20px;
+      border-radius: 22.5%;
+      object-fit: cover;
+      background: #111;
+    }
+
+    .poster-services-more {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .poster-rating-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-left: auto;
+    }
+
+    .poster-rating-badge.is-empty {
+      display: none;
+    }
+
+    /* On the poster itself only a status: New, days left, VPN, not out yet, Watchlist. */
+    .poster-flags {
       position: absolute;
+      top: 7px;
       left: 7px;
-      bottom: 7px;
+      right: 7px;
       z-index: 20;
       display: flex;
+      flex-wrap: wrap;
       gap: 4px;
       pointer-events: none;
     }
 
-    .poster-services img,
-    .poster-services-more {
-      width: 24px;
-      height: 24px;
-      border-radius: 22.5%;
-      object-fit: cover;
-      background: #111;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
-    }
-
-    .poster-services-more {
+    .poster-flag {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      width: auto;
-      min-width: 24px;
-      padding: 0 5px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    /* "In cinemas" / "Out 18 Dec" on a film that isn't anywhere yet: the VPN chip's shape, in the
-       text colour. */
-    .poster-status-chip {
-      display: inline-flex;
-      align-items: center;
+      gap: 4px;
       height: 24px;
       padding: 0 8px;
       border-radius: var(--r-xs);
@@ -4582,77 +4561,38 @@
       font-size: 12px;
       font-weight: 600;
       line-height: 1;
+      letter-spacing: 0.01em;
       white-space: nowrap;
     }
 
-    @media (min-width: 560px) {
-      .poster-status-chip {
-        height: 28px;
+    .poster-flag.is-new {
+      background: var(--accent);
+      color: #0a0a0b;
+    }
+
+    /* Three across on a phone: smaller marks, and the year steps aside for the service logos. */
+    @media (max-width: 559px) {
+      .poster-card-meta {
+        gap: 6px;
+        height: 18px;
       }
-    }
 
-    .poster-vpn-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      height: 24px;
-      padding: 0 7px;
-      border-radius: 6px;
-      background: rgba(10, 10, 11, 0.86);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
-      color: var(--accent-soft);
-      font-size: 12px;
-      font-weight: 600;
-      line-height: 1;
-      white-space: nowrap;
-    }
-
-    @media (min-width: 560px) {
-      .poster-vpn-chip {
-        height: 28px;
-      }
-    }
-
-    /* The narrowest cards (small phones, three across) get slightly smaller marks so the row fits. */
-    .poster-card-art {
-      container-type: inline-size;
-    }
-
-    @container (max-width: 119px) {
       .poster-services {
         gap: 3px;
       }
 
-      .poster-services img,
-      .poster-services-more {
-        width: 20px;
-        height: 20px;
-        min-width: 20px;
+      .poster-services img {
+        width: 18px;
+        height: 18px;
       }
 
-      .poster-services-more {
-        width: auto;
-        padding: 0 4px;
+      .poster-card-caption.has-where .poster-card-year {
+        display: none;
       }
 
-      .poster-vpn-chip {
-        height: 20px;
-        padding: 0 5px;
-      }
-    }
-
-    /* On the shared cards, "Watchlist" moves to the bottom corner for the same reason. */
-    .poster-wl-badge[class] {
-      top: auto;
-      bottom: 7px;
-    }
-
-    @media (min-width: 560px) {
-      .poster-services img,
-      .poster-services-more {
-        width: 28px;
-        height: 28px;
-        min-width: 28px;
+      .poster-flag {
+        height: 22px;
+        padding: 0 7px;
       }
     }
 
@@ -5114,17 +5054,6 @@
       transition-duration: 0.08s;
     }
 
-    /* Poster cards outside the home grid: watchlist marker, the film you're on, role captions. */
-    .poster-wl-badge[class] {
-      left: 7px;
-      display: inline-flex;
-      align-items: center;
-      background: rgba(10, 10, 11, 0.86);
-      color: var(--accent-soft);
-      font-size: 12px;
-      font-weight: 600;
-    }
-
     /* The ring sits inside the card's edge: the rail clips anything drawn outside it, which cut
        the ring off on the first card. */
     .poster-card.is-current .poster-card-art {
@@ -5140,35 +5069,6 @@
       pointer-events: none;
     }
 
-    .poster-card-caption.is-stacked {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      margin-top: 9px;
-      font-size: 14px;
-      line-height: 1.3;
-    }
-
-    .poster-card-caption.is-stacked .poster-card-title {
-      overflow: hidden;
-      color: var(--text);
-      font-weight: 500;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .poster-card-sub {
-      overflow: hidden;
-      color: var(--faint);
-      font-size: 13px;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .rail .poster-card-caption {
-      display: flex;
-    }
-
     .grid-span-all {
       grid-column: 1 / -1;
     }
@@ -5176,10 +5076,18 @@
     .page-empty {
       grid-column: 1 / -1;
       margin: 0;
-      padding: 48px 0;
+      padding: 32px 0 48px;
       color: var(--muted);
-      font-size: 16px;
-      text-align: center;
+      font-size: 17px;
+      line-height: 1.5;
+    }
+
+    .page-empty .section-title {
+      margin: 0 0 6px;
+    }
+
+    .page-empty .btn {
+      margin-top: 20px;
     }
 
     /* Footer on film and person pages: links to the same title elsewhere with Copy link at the far
@@ -5430,6 +5338,36 @@
       padding-top: 8px;
     }
 
+    /* Director and writers, when they fit, side by side on the same columns as the cast under them. */
+    .cast-lead {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-section);
+    }
+
+    @media (min-width: 1100px) {
+      .cast-lead.is-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 0 20px;
+      }
+
+      .cast-lead.is-row > section {
+        display: grid;
+        grid-column: span var(--n);
+        grid-template-columns: subgrid;
+        align-content: start;
+      }
+
+      .cast-lead.is-row > section > * {
+        grid-column: 1 / -1;
+      }
+
+      .cast-lead.is-row .people-grid {
+        grid-template-columns: subgrid;
+      }
+    }
+
     .people-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
@@ -5643,6 +5581,12 @@
       margin-top: 10px;
     }
 
+    @media (min-width: 640px) {
+      #actorFilmGrid.poster-grid {
+        padding-top: 12px;
+      }
+    }
+
     #actorFilterToggleBtn.text-blue-400 {
       color: var(--accent-soft);
     }
@@ -5756,7 +5700,7 @@
     }
 
     /* Small text opens slightly so it stays legible on the dark ground. */
-    :is(.ask-seg-label, .person-card-role, .poster-card-sub, .crew-row-role, .search-row-sub, .credits-fine, .svc-panel-count, .search-field-kbd, .poster-corner-badge) {
+    :is(.ask-seg-label, .person-card-role, .poster-card-sub, .crew-row-role, .search-row-sub, .credits-fine, .svc-panel-count, .search-field-kbd) {
       letter-spacing: 0.01em;
     }
 
@@ -5773,21 +5717,8 @@
       font-weight: 500;
     }
 
-    /* The IMDb rating sits next to its logo. */
-    .poster-rating-badge[class] {
-      gap: 5px;
-      padding: 0 7px;
-    }
-
-    .poster-rating-tag {
-      color: #f5c518;
-      font-family: var(--sans);
-      font-weight: 600;
-    }
-
-    .poster-rating-tag,
     .poster-rating-val {
-      font-size: 12px;
+      font-size: 13px;
       line-height: 1;
     }
 
@@ -6112,12 +6043,11 @@
       transition: transform var(--t-fast) var(--ease-out), color var(--t-fast);
     }
 
-    /* Overlapping logos on the Rent or buy / Other services buttons. */
+    /* The first two logos on the Rent or buy / Other services buttons. */
     .wp-stack {
       display: flex;
       flex: none;
-      justify-content: center;
-      width: 52px;
+      gap: 4px;
     }
 
     .wp-stack-logo {
@@ -6125,13 +6055,8 @@
       height: 24px;
       flex: none;
       overflow: hidden;
-      border-radius: 8px;
+      border-radius: 6px;
       background: var(--surface-2);
-      box-shadow: 0 0 0 2px rgb(18, 18, 20);
-    }
-
-    .wp-stack-logo + .wp-stack-logo {
-      margin-left: -10px;
     }
 
     .wp-empty-title {
@@ -6233,21 +6158,9 @@
     }
 
     .hero-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px 10px;
       color: var(--text);
       font-size: 17px;
       font-weight: 500;
-    }
-
-    .hero-meta > span:not(.hero-meta-sep) {
-      white-space: nowrap;
-    }
-
-    .hero-meta-sep {
-      color: var(--faint);
     }
 
     .hero-meta .imdb-rating-badge {
@@ -6306,17 +6219,6 @@
         font-size: 15px;
       }
 
-      /* Poster captions in rows: title over year, not squeezed side by side. */
-      .rail .poster-card-caption {
-        flex-direction: column;
-        gap: 2px;
-      }
-
-      .rail .poster-card-title {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
     }
 
     /* ── Film banner actions: one family, one height ──
@@ -6358,7 +6260,8 @@
     }
 
     .poster-rating-badge .imdb-logo {
-      height: 13px;
+      height: 12px;
+      vertical-align: 0;
     }
 
     #moviePageView .imdb-rating-badge .imdb-logo {
@@ -6547,6 +6450,15 @@
     .cast-bar[class],
     .person-bar[class] {
       border-bottom: 0;
+    }
+
+    /* The filter panel opens as wide as the content, not as wide as the bar. */
+    @media (min-width: 640px) {
+      .person-bar .filter-panel-responsive[class] {
+        left: var(--pad) !important;
+        right: var(--pad) !important;
+        width: auto !important;
+      }
     }
 
     /* Those full-width layers reach past the sides of the page; never let them make it scroll sideways. */
@@ -6782,8 +6694,8 @@
     }
 
     .film-watch .wp-more-btn {
-      gap: 10px;
-      padding: 8px 10px 8px 8px;
+      gap: 12px;
+      padding: 8px 12px;
       border-radius: 14px;
     }
 
@@ -6804,10 +6716,6 @@
       margin-left: auto;
     }
 
-    .film-watch .wp-more-btn .wp-stack {
-      width: 40px;
-    }
-
     /* Side by side the whole button is the target; the arrow would only crowd the label. */
     .film-watch .wp-more-btn .wp-chevron {
       display: none;
@@ -6819,6 +6727,31 @@
 
     .film-watch .wp-more-btn .wp-sub {
       font-size: 13px;
+    }
+
+    /* Phones: each gets the full width, so the names read in full and there's room for the arrow. */
+    @media (max-width: 639px) {
+      .film-watch .wp-more[class] {
+        grid-auto-flow: row;
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .film-watch .wp-more-btn[class] {
+        min-height: 56px;
+        padding: 8px 12px 8px 16px;
+      }
+
+      .film-watch .wp-more-btn .wp-chevron {
+        display: block;
+      }
+
+      /* And no frame around them: the service card and the two buttons are cards already. */
+      .film-watch .watch-panel[class] {
+        padding: 0;
+        border: 0;
+        border-radius: 0 !important;
+        background: none;
+      }
     }
 
     /* ── The services card in Where to watch ──
@@ -7271,7 +7204,6 @@
       border-radius: var(--r-sm);
     }
 
-    .poster-corner-badge[class],
     .context .svc-stack-logo,
     .ctx-menu-stack .svc-stack-logo {
       border-radius: var(--r-xs);
@@ -7385,12 +7317,6 @@
     }
 
     /* 9. Shadows. */
-    .poster-corner-badge[class],
-    .poster-card-art img + .poster-corner-badge {
-      box-shadow: var(--shadow-badge);
-      border-color: var(--line);
-    }
-
     .person-hero-photo[class] {
       box-shadow: var(--shadow-float);
     }
@@ -7440,13 +7366,6 @@
 
     /* 12. Badges: labels on pictures (rating, Watchlist, Viewing) share one shape; counts are
        quiet numbers that don't shift width as they change. */
-    .poster-corner-badge[class] {
-      height: 24px;
-      padding: 0 8px;
-      background: rgba(10, 10, 11, 0.86);
-      border: 1px solid var(--line);
-    }
-
     .tab-badge,
     .svc-chip-count,
     .section-count {
@@ -7485,7 +7404,6 @@
       }
     }
 
-    .pick[class],
     .results-controls-card[class] {
       margin-top: var(--gap-section);
     }
@@ -7497,6 +7415,12 @@
     .section-head[class],
     .film-top .section-head[class] {
       margin-bottom: 16px;
+    }
+
+    @media (max-width: 639px) {
+      .results-controls-card[class] {
+        margin-bottom: 12px;
+      }
     }
 
     /* 16. Keyboard focus: the ember outline on everything you can reach with Tab; fields show
@@ -7559,11 +7483,6 @@
     .imdb-rating-num[class],
     .pick-rating[class] > span:last-child {
       font-weight: 600 !important;
-    }
-
-    .hero-meta-sep[class],
-    .pick-dot[class] {
-      color: var(--faint) !important;
     }
 
     .hero-overview[class],
@@ -7800,8 +7719,10 @@
         <p id="resultsSubline" class="results-subline"><span id="resultsWatchlistSlot" class="results-from"></span><span id="resultsSublineText"></span></p>
         <div id="exampleBar" class="example-bar hidden"><p>Yours will show your own films, on the services you pay for.</p><button type="button" class="btn btn-primary" onclick="tryOwnWatchlist()">Try my watchlist</button></div>
         <p id="scanAge" class="scan-age hidden"><span id="scanAgeText"></span> <button id="scanAgeRefreshBtn" type="button" class="link-btn">Check again</button></p>
+        <div class="notices">
         <p id="newSince" class="new-since hidden"><span class="new-since-dot" aria-hidden="true"></span><span><span id="newSinceText"></span> <button id="newSinceBtn" type="button" class="link-btn">Show them</button></span><button id="newSinceDismiss" type="button" class="new-since-dismiss" aria-label="Dismiss" title="Dismiss"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg></button></p>
         <p id="leavingSoon" class="new-since leaving-soon hidden"><span class="new-since-dot" aria-hidden="true"></span><span id="leavingSoonText"></span><button type="button" class="new-since-dismiss" aria-label="Dismiss" title="Dismiss" onclick="dismissLeavingSoon()"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg></button></p>
+        </div>
         <p id="scanNotice" role="status" class="scan-notice hidden"></p>
 
         <div id="serviceChips" class="svc-chips" role="group" aria-label="Show films on one service"></div>
@@ -7816,7 +7737,7 @@
                 <img id="tonightPickLogo" alt="" class="pick-logo hidden">
                 <h3 id="tonightPickTitle" class="pick-title"></h3>
               </div>
-              <p id="tonightPickMeta" class="pick-meta"></p>
+              <p id="tonightPickMeta" class="pick-meta meta-line"></p>
               <p id="tonightPickOverview" class="pick-overview"></p>
               <div id="tonightPickWhere" class="pick-where"></div>
               <div class="pick-actions">
