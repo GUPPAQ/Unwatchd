@@ -516,23 +516,6 @@
       content.scrollTop = scrollTop;
     }
 
-    async function refreshActorFilmography(isModal) {
-      actorCurrentPage = 1;
-      actorFilterQuery = '';
-      actorFilterProviders = new Set(['all']);
-      actorFilterGenres = new Set(['all']);
-      actorFilterDecades = new Set(['all']);
-      actorFilterProvider = 'all';
-      actorFilterGenre = 'all';
-      actorFilterDecade = 'all';
-      actorFilterRating = 'all';
-      window.actorFilterRating = 'all';
-      actorFilterRuntime = 'all';
-      window.actorFilterRuntime = 'all';
-      actorFilterSort = 'popularity';
-      refreshActorFilmographyGrid();
-    }
-
     function setActorPage(p) {
       actorCurrentPage = p;
       refreshActorFilmographyGrid();

@@ -685,27 +685,7 @@
     let modalActiveActorId = null;
     let modalActiveActorRoleHint = '';
 
-    const ACTOR_SORT_OPTIONS = [
-      { value: 'year_desc', label: 'Newest first' },
-      { value: 'year_asc', label: 'Oldest first' },
-      { value: 'popularity', label: 'Popular' },
-      { value: 'rating_desc', label: 'Highest rated' },
-      { value: 'az', label: 'A-Z' },
-      { value: 'za', label: 'Z-A' }
-    ];
 
-    const ACTOR_DECADE_OPTIONS = [
-      { value: 'all', label: 'All decades' },
-      { value: '2020s', label: '2020s' },
-      { value: '2010s', label: '2010s' },
-      { value: '2000s', label: '2000s' },
-      { value: '1990s', label: '1990s' },
-      { value: '1980s', label: '1980s' },
-      { value: '1970s', label: '1970s' },
-      { value: '1960s', label: '1960s' },
-      { value: '1950s', label: '1950s' },
-      { value: 'older', label: 'Older' }
-    ];
 
     function setActorTab(mediaType) {
       if (!mediaType) return;
@@ -782,9 +762,6 @@
       syncActorFilterButtonState();
     }
 
-    // Aliases
-    function toggleActorFilterSheet(e) { toggleActorFilterDropdown(e); }
-    function openActorFilterSheet() { openActorFilterDropdown(); }
     function closeActorFilterSheet() { closeActorFilterDropdown(); }
 
     async function ensureActorRuntimesFetched(person) {
@@ -887,37 +864,6 @@
           refreshActorFilmographyGrid();
         }
         await new Promise(r => setTimeout(r, 40));
-      }
-    }
-
-    function setActorRating(val) {
-      actorFilterRating = val;
-      window.actorFilterRating = val;
-      actorCurrentPage = 1;
-      renderAllCustomFilters('actor');
-      refreshActorFilmographyGrid();
-      syncActorFilterButtonState();
-      if (val !== 'all') {
-        const actorId = window.currentActorPageId || modalActiveActorId || currentActorId;
-        const person = (actorId ? actorDetailsCache.get(actorId) : null) || window.currentActorPersonObj;
-        if (person) {
-          const { allMovies } = getActorMoviesList(person, false, currentActorRoleHint || modalActiveActorRoleHint);
-          ensureActorRatingsFetched(allMovies);
-        }
-      }
-    }
-
-    function setActorRuntime(val) {
-      actorFilterRuntime = val;
-      window.actorFilterRuntime = val;
-      actorCurrentPage = 1;
-      renderAllCustomFilters('actor');
-      refreshActorFilmographyGrid();
-      syncActorFilterButtonState();
-      if (val !== 'all') {
-        const actorId = window.currentActorPageId || modalActiveActorId || currentActorId;
-        const person = (actorId ? actorDetailsCache.get(actorId) : null) || window.currentActorPersonObj;
-        if (person) ensureActorRuntimesFetched(person);
       }
     }
 

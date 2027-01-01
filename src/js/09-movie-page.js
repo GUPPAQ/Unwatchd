@@ -765,62 +765,6 @@
 
     let currentAllCastActiveTab = 'all';
     let currentAllCastMovieContext = null;
-    let allCastCurrentPage = 1;
-    const ALL_CAST_PER_PAGE = 48;
-
-    function setAllCastPage(p) {
-      allCastCurrentPage = p;
-      renderAllCastGrid();
-      const modal = document.getElementById('allCastModal');
-      if (modal) modal.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function renderAllCastPaginationHtml(currentPage, maxPage) {
-      if (maxPage <= 1) return '';
-      let btnsHtml = '';
-
-      const createBtn = (text, disabled, page, isActive = false) => {
-        if (isActive) {
-          return `<button type="button" class="w-9 h-9 flex items-center justify-center rounded-full bg-blue-600 text-white font-bold text-sm shadow-[0_0_12px_rgba(255,90,54,0.6)]">${text}</button>`;
-        } else if (disabled && text !== '...') {
-          return `<button type="button" disabled class="w-9 h-9 flex items-center justify-center rounded-full bg-transparent text-gray-600 font-bold text-sm cursor-not-allowed">${text}</button>`;
-        } else if (text === '...') {
-          return `<button type="button" disabled class="w-9 h-9 flex items-center justify-center bg-transparent text-gray-500 font-bold text-sm pointer-events-none">...</button>`;
-        } else {
-          return `<button type="button" onclick="setAllCastPage(${page})" class="w-9 h-9 flex items-center justify-center rounded-full liquid-glass text-white font-bold text-sm transition-all active:scale-95 cursor-pointer">${text}</button>`;
-        }
-      };
-
-      const prevDisabled = currentPage === 1;
-      btnsHtml += createBtn('<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>', prevDisabled, currentPage - 1);
-
-      if (maxPage <= 5) {
-        for (let i = 1; i <= maxPage; i++) btnsHtml += createBtn(i, false, i, i === currentPage);
-      } else {
-        if (currentPage <= 3) {
-          for (let i = 1; i <= 4; i++) btnsHtml += createBtn(i, false, i, i === currentPage);
-          btnsHtml += createBtn('...', true, 0);
-          btnsHtml += createBtn(maxPage, false, maxPage, maxPage === currentPage);
-        } else if (currentPage >= maxPage - 2) {
-          btnsHtml += createBtn(1, false, 1, 1 === currentPage);
-          btnsHtml += createBtn('...', true, 0);
-          for (let i = maxPage - 3; i <= maxPage; i++) btnsHtml += createBtn(i, false, i, i === currentPage);
-        } else {
-          btnsHtml += createBtn(1, false, 1, 1 === currentPage);
-          btnsHtml += createBtn('...', true, 0);
-          btnsHtml += createBtn(currentPage - 1, false, currentPage - 1, false);
-          btnsHtml += createBtn(currentPage, false, currentPage, true);
-          btnsHtml += createBtn(currentPage + 1, false, currentPage + 1, false);
-          btnsHtml += createBtn('...', true, 0);
-          btnsHtml += createBtn(maxPage, false, maxPage, false);
-        }
-      }
-
-      const nextDisabled = currentPage === maxPage;
-      btnsHtml += createBtn('<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>', nextDisabled, currentPage + 1);
-
-      return `<div class="col-span-full flex justify-center items-center gap-2 mt-6 sm:mt-7 mb-0">${btnsHtml}</div>`;
-    }
 
     function openFullCastModal(isPage = false, pushHistory = true) {
       if (!window.currentMovieFullCredits) return;
@@ -831,7 +775,6 @@
 
       currentAllCastActiveTab = 'all';
       currentAllCastMovieContext = isPage;
-      allCastCurrentPage = 1;
 
       if (isPage && pushHistory && !location.hash.includes('/cast') && !location.hash.includes('-cast')) {
         const mId = window.currentMovieFullCredits?.movieId || window.currentMoviePageObj?.id || '0';
@@ -882,7 +825,6 @@
 
     function setAllCastTab(tab) {
       currentAllCastActiveTab = tab;
-      allCastCurrentPage = 1;
       updateAllCastTabsUI();
       renderAllCastGrid();
     }
@@ -924,7 +866,6 @@
       if (clearBtn && searchInput) {
         clearBtn.classList.toggle('hidden', !searchInput.value);
       }
-      allCastCurrentPage = 1;
       renderAllCastGrid();
     }
 
@@ -936,7 +877,6 @@
         searchInput.focus();
       }
       if (clearBtn) clearBtn.classList.add('hidden');
-      allCastCurrentPage = 1;
       renderAllCastGrid();
     }
 

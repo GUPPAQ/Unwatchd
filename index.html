@@ -62,16 +62,7 @@
 
     :root {
       --bg-base: #0a0a0b;
-      --panel-bg: rgba(21, 21, 23, 0.6);
       --accent: #ff5a36;
-    }
-
-    .ytp-pause-overlay,
-    .ytp-scroll-min,
-    .ytp-impression-link,
-    .ytp-chrome-top,
-    .ytp-chrome-bottom {
-      display: none !important;
     }
 
     #heroVideoIframe {
@@ -80,11 +71,6 @@
       -webkit-user-select: none !important;
       transform: scale(1.05) !important;
       transform-origin: center center !important;
-    }
-
-    #heroVideoFullscreenIframe {
-      pointer-events: auto !important;
-      user-select: auto !important;
     }
 
     #trailerIframeWrapper iframe {
@@ -231,24 +217,6 @@
       transform: translateY(0);
     }
 
-
-    .bg-fixed-gradient {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100dvh;
-      background-image: radial-gradient(circle at 50% 0%, #0a0a0b 0%, #0a0a0b 55%);
-      z-index: -1;
-      pointer-events: none;
-      transform: translateZ(0);
-    }
-
-    .safe-area-wrapper {
-      padding-top: max(4.6rem, calc(4.6rem + env(safe-area-inset-top)));
-      padding-bottom: max(0.75rem, calc(0.75rem + env(safe-area-inset-bottom)));
-    }
-
     .movie-page-nav {
       padding-top: max(1rem, calc(env(safe-area-inset-top, 0px) + 0.5rem)) !important;
       padding-bottom: 0.75rem !important;
@@ -284,15 +252,7 @@
       display: block !important;
     }
 
-    .hero-portrait-flex {
-      display: flex !important;
-    }
-
     .hero-landscape-block {
-      display: none !important;
-    }
-
-    .hero-landscape-flex {
       display: none !important;
     }
 
@@ -308,16 +268,8 @@
         display: none !important;
       }
 
-      .hero-portrait-flex {
-        display: none !important;
-      }
-
       .hero-landscape-block {
         display: block !important;
-      }
-
-      .hero-landscape-flex {
-        display: flex !important;
       }
     }
 
@@ -328,199 +280,7 @@
       box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
     }
 
-    .service-btn {
-      background: transparent;
-      border: none;
-      padding: 0;
-      margin: 0;
-      position: relative;
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      cursor: pointer;
-      outline: none;
-      -webkit-user-select: none;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
-      filter: grayscale(100%) opacity(0.5);
-    }
-
-    .logo-wrapper {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      border-radius: 22.5%;
-      display: grid;
-      place-items: center;
-      -webkit-backface-visibility: hidden;
-      backface-visibility: hidden;
-      transform: translateZ(0);
-    }
-
-    .logo-wrapper img {
-      width: 100%;
-      height: 100%;
-      display: block;
-      object-fit: cover;
-      border-radius: inherit;
-      transform: translateZ(0);
-      -webkit-user-drag: none;
-      pointer-events: none;
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .service-btn {
-        transition: filter var(--t-fast) ease, opacity var(--t-fast) ease;
-      }
-
-      .logo-wrapper {
-        transition: box-shadow var(--t-fast) ease, transform var(--t-fast) ease-out;
-      }
-
-      .service-btn:not(.selected):not(.locked):hover {
-        filter: grayscale(30%) opacity(0.85);
-      }
-
-      .service-btn:not(.selected):not(.locked):hover .logo-wrapper {
-        box-shadow: 0 0 14px rgba(255, 255, 255, 0.15);
-      }
-    }
-
-    .service-btn.selected {
-      filter: none;
-    }
-
-    .service-btn.selected .logo-wrapper {
-      box-shadow: 0 0 0 1.5px #ff5a36, 0 0 8px rgba(255, 90, 54, 0.35);
-    }
-
-    .service-btn.locked {
-      opacity: 0.2;
-      cursor: not-allowed;
-      pointer-events: none;
-      filter: grayscale(100%);
-    }
-
     /* Hover Overlay for + and X */
-    .hover-action-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.6);
-      border-radius: inherit;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      transition: opacity var(--t-fast) ease;
-      z-index: 20;
-      pointer-events: none;
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .service-tile:not(.locked):hover .hover-action-overlay {
-        opacity: 1;
-      }
-    }
-
-    .execute-btn {
-      transition: background-color var(--t-fast) ease, color var(--t-fast) ease, box-shadow var(--t-fast) ease, opacity var(--t-fast) ease, transform var(--t-fast) ease;
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .execute-btn:hover:not(:disabled) {
-        box-shadow: 0 10px 24px rgba(255, 255, 255, 0.18);
-      }
-    }
-
-    .execute-btn:active:not(:disabled) {
-      transform: scale(0.98);
-      opacity: 0.92;
-    }
-
-    .execute-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .filter-select-wrapper {
-      position: relative;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .filter-select-wrapper .filter-select-label {
-      display: flex;
-      align-items: center;
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #a5a097;
-      padding: 0.625rem 2.5rem 0.625rem 1rem;
-      height: 42px;
-      pointer-events: none;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      border-radius: 0.75rem;
-      background-color: rgba(0, 0, 0, 0.4);
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
-      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.5)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-      background-repeat: no-repeat;
-      background-position: right 1rem center;
-      background-size: 1em;
-      transition: all var(--t-fast) ease;
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .filter-select-wrapper:hover .filter-select-label {
-        color: #ffffff;
-        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
-      }
-    }
-
-    .filter-select-wrapper:focus-within .filter-select-label {
-      color: #ffffff;
-      box-shadow: inset 0 0 0 1px rgba(255, 90, 54, 0.5), 0 0 0 1px rgba(255, 90, 54, 0.5);
-    }
-
-    select.filter-select {
-      position: absolute !important;
-      inset: 0 !important;
-      width: 100% !important;
-      height: 100% !important;
-      opacity: 0 !important;
-      cursor: pointer !important;
-      -webkit-appearance: none !important;
-      -moz-appearance: none !important;
-      appearance: none !important;
-      border: none !important;
-      background: none !important;
-      font-size: 16px !important;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent !important;
-    }
-
-    select.region-select {
-      -webkit-appearance: none !important;
-      -moz-appearance: none !important;
-      appearance: none !important;
-      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.5)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-      background-repeat: no-repeat;
-      background-position: right 1rem center;
-      background-size: 1em;
-      outline: none !important;
-      cursor: pointer;
-      color: white;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent !important;
-    }
-
-    select.filter-select option,
-    select.region-select option {
-      background: #151517;
-      color: white;
-    }
 
     .liquid-glass {
       position: relative;
@@ -548,20 +308,6 @@
       .liquid-glass:hover {
         background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.07) 40%, rgba(255, 255, 255, 0.03) 100%);
         border-color: rgba(255, 255, 255, 0.28);
-      }
-    }
-
-    .provider-glass {
-      position: relative;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--line);
-      overflow: hidden;
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .provider-glass:hover {
-        background: rgba(255, 255, 255, 0.09);
-        border-color: var(--line-strong);
       }
     }
 
@@ -593,11 +339,6 @@
       box-shadow: none;
     }
 
-    .poster-badge-glass {
-      position: relative;
-      overflow: hidden;
-    }
-
     .poster-corner-badge {
       display: inline-flex;
       align-items: center;
@@ -619,76 +360,6 @@
     .poster-rating-badge {
       right: 10px;
       background: rgba(10, 10, 11, 0.84);
-    }
-
-    .poster-vpn-badge {
-      left: 10px;
-      background: rgba(29, 29, 32, 0.88);
-      border-color: rgba(255, 122, 92, 0.35);
-      color: #ffb09c;
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .poster-badge-glass::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      pointer-events: none;
-      background: linear-gradient(120deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 35%);
-      opacity: 0.55;
-    }
-
-    .mobile-scroll-row {
-      display: flex;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-    }
-
-    .mobile-scroll-row::-webkit-scrollbar {
-      display: none;
-    }
-
-    @media (max-width: 767px) {
-      .mobile-scroll-row {
-        flex-wrap: nowrap;
-        gap: 0.5rem;
-      }
-
-      .mobile-scroll-row>* {
-        flex: none !important;
-        width: auto !important;
-        white-space: nowrap;
-      }
-    }
-
-    @media (max-width: 639px) {
-      .filter-select-wrapper .filter-select-label {
-        font-size: 0.7rem;
-        letter-spacing: 0.06em;
-        padding: 0.55rem 1.6rem 0.55rem 0.65rem;
-        background-position: right 0.6rem center;
-        background-size: 0.85em;
-        height: 42px;
-      }
-    }
-
-    select.region-select {
-      background-color: transparent;
-      border: none;
-      font-size: 0.875rem;
-      font-weight: 700;
-      padding: 0.75rem 2.5rem 0.75rem 0.5rem;
-      border-radius: 99px;
-    }
-
-    select.region-select:disabled {
-      cursor: not-allowed;
     }
 
     @media (max-width: 1023px) {
@@ -750,7 +421,6 @@
       button:active,
       a:active,
       .tab-btn:active,
-      .opt-seg-btn:active,
       .custom-filter-trigger:active,
       .active\:scale-95:active,
       [class*="active:scale-95"]:active,
@@ -814,14 +484,6 @@
       overflow-x: hidden !important;
     }
 
-    .filter-tabs-scroll.tabs-fit .tab-btn-flexrow {
-      flex: 1 1 0 !important;
-    }
-
-    .tab-btn-flexrow {
-      flex: 0 0 auto !important;
-    }
-
     /* Results Controls Card: Unboxed & Clean on all screen sizes */
     /* The tabs + filter bar stays at the top while you scroll the films. The card around it is
        what sticks (a sticky element can't leave its own parent, and the bar's parent is this
@@ -853,34 +515,6 @@
       position: relative;
       z-index: 1 !important;
       isolation: isolate !important;
-    }
-
-    .opt-seg-btn {
-      color: #a5a097;
-      background: transparent;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      user-select: none;
-      border: 1px solid transparent;
-      font-size: 0.75rem;
-      font-weight: 700;
-      transition: all var(--t-fast) ease;
-      border-radius: 0.5rem;
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .opt-seg-btn:hover {
-        color: #ffffff;
-        background: rgba(255, 255, 255, 0.08);
-      }
-    }
-
-    .opt-seg-btn.active {
-      background: rgba(255, 90, 54, 0.25) !important;
-      color: #ffb09c !important;
-      border-color: rgba(255, 90, 54, 0.4) !important;
     }
 
     /* Responsive Filter Panel: Bottom Sheet on Mobile, Full-Width Popover on Desktop */
@@ -1124,48 +758,7 @@
       color: #ffffff;
     }
 
-    .page-btn {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--line);
-      color: white;
-      padding: 0.5rem 1.2rem;
-      border-radius: 99px;
-      font-size: 0.875rem;
-      font-weight: 700;
-      transition: all var(--t-fast) ease;
-      cursor: pointer;
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .page-btn:hover:not(:disabled) {
-        background: rgba(255, 255, 255, 0.1);
-        border-color: var(--line-strong);
-      }
-    }
-
-    .page-btn:disabled {
-      opacity: 0.3;
-      cursor: not-allowed;
-    }
-
-
-
-
     /* Sleek subtle Apple TV glow — shared by movies & actors */
-    .glow-card {
-      position: relative;
-      overflow: visible !important;
-      transition: border-color var(--t-med) cubic-bezier(0.4, 0, 0.2, 1),
-        box-shadow var(--t-med) cubic-bezier(0.4, 0, 0.2, 1) !important;
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .glow-card:hover,
-      .tilt-card:hover .glow-card {
-        border-color: rgba(255, 90, 54, 0.75) !important;
-        box-shadow: 0 0 10px rgba(255, 90, 54, 0.35) !important;
-      }
-    }
 
     .tilt-card {
       overflow: visible !important;
@@ -1178,35 +771,6 @@
       padding-bottom: 16px !important;
       margin-top: -10px !important;
       margin-bottom: -16px !important;
-    }
-
-    .tilt-card-inner {
-      -webkit-backface-visibility: hidden;
-      backface-visibility: hidden;
-    }
-
-    .load-fill {
-      position: relative;
-      background: linear-gradient(90deg, #7a2412, #ff5a36, #ffb09c, #ff5a36, #7a2412);
-      background-size: 300% 100%;
-      animation: sleekGradient 2.5s ease-in-out infinite;
-      transition: width var(--t-med) ease-out;
-      border-radius: 9999px;
-      box-shadow: 0 0 12px rgba(255, 90, 54, 0.4), inset 0 0 6px rgba(255, 255, 255, 0.4);
-    }
-
-    @keyframes sleekGradient {
-      0% {
-        background-position: 0% 50%;
-      }
-
-      50% {
-        background-position: 100% 50%;
-      }
-
-      100% {
-        background-position: 0% 50%;
-      }
     }
 
     @keyframes fadeUp {
@@ -1231,10 +795,6 @@
       }
     }
 
-    .service-unselected-fade {
-      animation: fadeInSimple 0.22s ease-out forwards;
-    }
-
     /* Visible by default (fill-mode both covers the delay), so nothing stays hidden when
        animations are switched off. */
     .animate-fade {
@@ -1248,19 +808,6 @@
     }
 
     /* ── Roulette Styles ── */
-    @keyframes rouletteSpinIcon {
-      0% {
-        transform: rotate(0deg);
-      }
-
-      100% {
-        transform: rotate(360deg);
-      }
-    }
-
-    .roulette-spin-active {
-      animation: rouletteSpinIcon 0.5s linear infinite;
-    }
 
     /* Modal popup panel style matching site aesthetics */
     .premium-popup-panel {
@@ -1312,86 +859,6 @@
     @media (min-width: 640px) {
       .modal-header-title {
         font-size: 1.5rem;
-      }
-    }
-
-    /* Backward compatibility for any inline premium-popup-header */
-    .premium-popup-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 1rem;
-      padding-bottom: 1.25rem;
-      margin-bottom: 1.5rem;
-      border-bottom: 1px solid var(--line);
-      width: 100%;
-    }
-
-    .premium-popup-header h3 {
-      font-size: 1.25rem;
-      font-weight: 900;
-      color: white;
-      letter-spacing: -0.02em;
-      line-height: 1.25;
-      word-break: break-word;
-    }
-
-    @media (min-width: 640px) {
-      .premium-popup-header h3 {
-        font-size: 1.5rem;
-      }
-    }
-
-    /* Stat cards for Insights popup */
-    .insight-stat-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 0.75rem;
-      padding: 1.25rem 1.15rem;
-      border-radius: 1.25rem;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      position: relative;
-      overflow: hidden;
-      transition: all var(--t-med) ease;
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .insight-stat-card:hover {
-        border-color: var(--line-strong);
-        background: rgba(255, 255, 255, 0.06);
-        transform: translateY(-2px);
-      }
-    }
-
-    .insight-stat-card .stat-icon {
-      font-size: 1.4rem;
-      line-height: 1;
-    }
-
-    .insight-stat-card .stat-label {
-      font-size: 0.6875rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: #a5a097;
-    }
-
-    .insight-stat-card .stat-value {
-      font-size: 1.4rem;
-      font-weight: 900;
-      color: white;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      line-height: 1.1;
-      letter-spacing: -0.02em;
-    }
-
-    @media (min-width: 640px) {
-      .insight-stat-card .stat-value {
-        font-size: 1.75rem;
       }
     }
 
@@ -1553,11 +1020,6 @@
       display: none;
     }
 
-    .blue-focus:focus-within {
-      border-color: rgba(255, 90, 54, 0.5);
-      box-shadow: 0 0 0 1px rgba(255, 90, 54, 0.5);
-    }
-
     input {
       font-size: 16px !important;
     }
@@ -1566,7 +1028,6 @@
 
       input#quickSearchInput,
       input#resultsSearch,
-      input#serviceBrowserSearch,
       input#allCastSearchInput,
       input#actorFilmSearch {
         font-size: 14px !important;
@@ -1601,25 +1062,6 @@
       display: none;
     }
 
-    .kbd-hint {
-      display: none;
-    }
-
-    @media (min-width: 1024px) {
-      .kbd-hint {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        background: rgba(255, 255, 255, 0.1);
-        border: 1px solid var(--line-strong);
-        border-radius: 4px;
-        padding: 0 6px;
-        font-size: 10px;
-        color: rgba(255, 255, 255, 0.5);
-        margin-left: 8px;
-      }
-    }
-
     .vpn-active {
       background: rgba(255, 90, 54, 0.15) !important;
       border-color: rgba(255, 90, 54, 0.4) !important;
@@ -1641,26 +1083,9 @@
       #homeFilterToggleBtn:not(.bg-blue-500\/10):hover,
       #actorFilterToggleBtn:not(.bg-blue-500\/10):hover,
       #vpnToggleBtnInline:hover:not(.vpn-active),
-      #statsBtn:hover:not(.vpn-active),
       #regionTriggerBtn:hover {
         background-color: rgba(255, 255, 255, 0.1) !important;
         color: white !important;
-      }
-
-      #rouletteBtn:hover {
-        background-color: rgba(255, 90, 54, 0.2) !important;
-        border-color: rgba(255, 90, 54, 0.3) !important;
-        color: rgb(255, 176, 156) !important;
-      }
-
-      .add-services-btn:hover {
-        border-color: rgba(255, 90, 54, 0.35);
-        background: rgba(255, 90, 54, 0.06);
-        transform: translateY(-1px);
-      }
-
-      #serviceAllGrid .service-tile:hover {
-        transform: translateY(-2px);
       }
     }
 
@@ -1679,16 +1104,10 @@
       #vpnToggleBtn,
       .tab-btn,
       .actor-tab-btn,
-      .service-btn,
-      .execute-btn,
-      .page-btn,
       #homeFilterToggleBtn,
       #actorFilterToggleBtn,
-      #statsBtn,
-      #rouletteBtn,
       #vpnToggleBtnInline,
       #regionTriggerBtn,
-      select.filter-select,
       #categoriesBar,
       #actorCategoriesBar,
       .custom-filter-trigger {
@@ -1696,7 +1115,7 @@
         -webkit-tap-highlight-color: transparent !important;
       }
 
-      /* Control buttons: Options, VPN, Insights, Roulette on mobile */
+      /* Control buttons: Options and VPN on mobile */
       #homeFilterToggleBtn:not(.bg-blue-500\/10):hover,
       #homeFilterToggleBtn:not(.bg-blue-500\/10):focus,
       #homeFilterToggleBtn:not(.bg-blue-500\/10):active,
@@ -1709,12 +1128,6 @@
       #vpnToggleBtn:not(.vpn-active):hover,
       #vpnToggleBtn:not(.vpn-active):focus,
       #vpnToggleBtn:not(.vpn-active):active,
-      #statsBtn:hover,
-      #statsBtn:focus,
-      #statsBtn:active,
-      #rouletteBtn:hover,
-      #rouletteBtn:focus,
-      #rouletteBtn:active,
       #regionTriggerBtn:hover,
       #regionTriggerBtn:focus,
       #regionTriggerBtn:active {
@@ -1764,25 +1177,6 @@
       }
     }
 
-    /* Inline Service Browser Styles */
-    .add-services-btn {
-      border: 2px dashed var(--line);
-      background: rgba(255, 255, 255, 0.02);
-      border-radius: 1.5rem;
-      padding: 2.5rem 1.5rem;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.9rem;
-      transition: all var(--t-med) ease;
-      cursor: pointer;
-    }
-
-    #serviceAllGrid .service-tile {
-      transition: all var(--t-fast) ease;
-    }
-
     /* Actor Modal */
     #actorModalContent {
       overscroll-behavior: none;
@@ -1799,56 +1193,6 @@
       display: none;
     }
 
-    .actor-profile-photo {
-      width: 140px;
-      height: 175px;
-      border-radius: 1.25rem;
-      object-fit: cover;
-      border: 2px solid var(--line);
-      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.8);
-    }
-
-    @media (min-width: 640px) {
-      .actor-profile-photo {
-        width: 170px;
-        height: 215px;
-        border-radius: 1.25rem;
-      }
-    }
-
-    .actor-toggle-btn {
-      padding: 0.5rem 1.2rem;
-      font-size: 0.7rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      border-radius: 99px;
-      border: 1px solid var(--line);
-      background: rgba(0, 0, 0, 0.4);
-      color: #a5a097;
-      cursor: pointer;
-      transition: all var(--t-fast) ease;
-      white-space: nowrap;
-    }
-
-    .actor-toggle-btn.active {
-      background: rgba(255, 90, 54, 0.15);
-      color: white;
-      border-color: rgba(255, 90, 54, 0.3);
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .actor-toggle-btn:hover:not(.active) {
-        color: rgba(255, 255, 255, 0.8);
-        background: rgba(255, 255, 255, 0.05);
-      }
-    }
-
-    .actor-toggle-btn-lg {
-      padding: 0.7rem 1.5rem;
-      font-size: 0.8rem;
-    }
-
     /* Smooth fluid horizontal scrolling without rigid snap jumps */
     #castCrewTrack,
     #relatedMoviesTrack,
@@ -1858,56 +1202,12 @@
     }
 
     /* Spotify-style marquee scrolling for actor and character names */
-    .spotify-marquee-container {
-      width: 100%;
-      overflow: hidden;
-      white-space: nowrap;
-      position: relative;
-      display: flex;
-      justify-content: center;
-    }
-
-    .spotify-marquee-text {
-      display: inline-block;
-      white-space: nowrap;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      will-change: transform;
-    }
-
-
-
-    .actor-bio-text {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      transition: all var(--t-med) ease;
-    }
-
-    .actor-bio-text.expanded {
-      -webkit-line-clamp: unset;
-    }
 
     @media (max-height: 520px) {
-      .actor-hero-container {
-        height: 100vh !important;
-        min-height: 320px !important;
-      }
-
-      .actor-hero-content {
-        padding-top: 4.5rem !important;
-        padding-bottom: 1.25rem !important;
-      }
 
       .actor-hero-name {
         font-size: 2.5rem !important;
         line-height: 1.05 !important;
-      }
-
-      .actor-hero-small-img {
-        width: 7.5rem !important;
       }
 
       #actorFilmGrid {
@@ -1919,18 +1219,6 @@
         grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
         gap: 1.25rem !important;
       }
-    }
-
-    .movie-overview-text {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      transition: all var(--t-med) ease;
-    }
-
-    .movie-overview-text.expanded {
-      -webkit-line-clamp: unset;
     }
 
     .movie-hero-title {
@@ -1956,44 +1244,6 @@
     /* A black title logo (checkTitleLogoTone) shows as a light silhouette in the text colour. */
     .titleLogoImg.title-logo-dark {
       filter: brightness(0) invert(0.94) sepia(0.06) drop-shadow(0 8px 24px rgba(0, 0, 0, 0.95));
-    }
-
-
-    /* Scales up the shared cast/similar/watch-now fragments when they render inside the
-       full-page movie/actor view, which has far more room than the old compact modal. */
-    .ps-page-scale>h3 {
-      font-size: 1.05rem;
-      letter-spacing: 0.16em;
-    }
-
-    .ps-page-scale .cast-chip-card {
-      width: 7.5rem;
-    }
-
-    .ps-page-scale .cast-chip-card span {
-      font-size: 0.95rem;
-    }
-
-    .ps-page-scale .tilt-card {
-      width: 9.5rem;
-    }
-
-    .ps-page-scale .tilt-card h4 {
-      font-size: 0.85rem;
-    }
-
-    .ps-page-scale .tilt-card p {
-      font-size: 0.72rem;
-    }
-
-    @media (min-width: 640px) {
-      .ps-page-scale .cast-chip-card {
-        width: 9rem;
-      }
-
-      .ps-page-scale .tilt-card {
-        width: 12rem;
-      }
     }
 
     /* Mobile Video Handling */
@@ -2167,7 +1417,6 @@
 
     .tab-badge,
     .svc-chip-count,
-    .scan-progress-pct,
     .poster-rating-val,
     .poster-card-year {
       font-variant-numeric: tabular-nums;
@@ -2552,9 +1801,6 @@
 
     /* The services' logos are gone from the results bar everywhere: the chips under the headline
        already show which services, with counts. */
-    #scanCompactBar .context-services {
-      display: none !important;
-    }
 
     .ghost-btn {
       display: inline-flex;
@@ -2772,77 +2018,9 @@
     }
 
     /* ── Quick search ── */
-    .quick-search {
-      position: relative;
-      z-index: 90;
-      margin: 0 0 28px;
-    }
 
-    .quick-search-field {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      height: 56px;
-      padding: 0 8px 0 20px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      transition: border-color var(--t-fast);
-    }
-
-    .quick-search-field:focus-within {
-      border-color: var(--line-strong);
-    }
-
-    .quick-search-field > svg {
-      width: 18px;
-      height: 18px;
-      color: var(--muted);
-      flex: none;
-    }
-
-    .quick-search-field input {
-      flex: 1;
-      min-width: 0;
-      height: 100%;
-      border: 0;
-      outline: 0;
-      background: transparent;
-      color: var(--text);
-      font-size: 16px;
-    }
-
-    .quick-search-field input::placeholder,
     .filter-field input::placeholder {
       color: var(--faint);
-    }
-
-    .quick-search-go {
-      height: 40px;
-      padding: 0 18px;
-      border: 0;
-      border-radius: 999px;
-      background: var(--text);
-      color: #0a0a0b;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .kbd-hint[class] {
-      display: none;
-      padding: 2px 7px;
-      border-radius: 6px;
-      border: 1px solid var(--line);
-      color: var(--faint);
-      font-size: 12px;
-      background: transparent;
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .kbd-hint[class] {
-        display: inline-block;
-      }
     }
 
     .search-dropdown {
@@ -3280,12 +2458,6 @@
       line-height: 1.45;
     }
 
-    .landing-back svg {
-      width: 16px;
-      height: 16px;
-      margin-left: -4px;
-    }
-
     /* Phones and narrow tablets: the bar stacks into a card, one row per question. */
     @media (max-width: 719px) {
       .ask {
@@ -3339,10 +2511,6 @@
 
       .form-error {
         margin-left: 4px;
-      }
-
-      .landing-back {
-        align-self: flex-start;
       }
     }
 
@@ -3760,13 +2928,6 @@
       background: var(--faint);
     }
 
-    @media (min-width: 640px) {
-      .context-services:not(.context-dot) {
-        display: inline-flex;
-        align-items: center;
-      }
-    }
-
     .context .svc-stack-logo {
       width: 24px;
       height: 24px;
@@ -3824,9 +2985,6 @@
        headline name the services), and so is the word "Watchlist". A long pair of names wraps,
        and the links follow on the next line. */
     @media (max-width: 639px) {
-      .context-services {
-        display: none;
-      }
 
       #scanCompactBar:not(.hidden) {
         gap: 6px 12px;
@@ -3863,7 +3021,6 @@
       }
     }
 
-
     /* ── Motion and response (see src/js/16-motion.js) ──
        Feedback on press, not release; no grey tap flash; no double-tap zoom delay. */
     a,
@@ -3878,7 +3035,6 @@
     .svc-chip,
     .ghost-btn,
     .icon-btn,
-    .quick-search-go,
     .tabs .tab-btn[class],
     .poster-card-art,
     .pick-art,
@@ -3892,7 +3048,6 @@
     .svc-chip:active,
     .ghost-btn:active,
     .icon-btn:active,
-    .quick-search-go:active,
     .custom-filter-trigger[class]:active,
     .custom-filter-item[class]:active {
       transform: scale(0.96);
@@ -3994,7 +3149,6 @@
       .svc-chip:active,
       .ghost-btn:active,
       .icon-btn:active,
-      .quick-search-go:active,
       .poster-card-art:active,
       .custom-filter-trigger[class]:active,
       .custom-filter-item[class]:active,
@@ -4393,11 +3547,6 @@
       display: none;
     }
 
-    /* No services picked: no logo stack (or its dot) in the results bar. */
-    #scanCompactBar.no-services .context-services {
-      display: none;
-    }
-
     /* How old the saved scan is, once it's more than a day old. */
     .scan-age {
       margin: 12px 0 0;
@@ -4649,7 +3798,6 @@
       align-items: center;
     }
 
-
     .pick-card {
       position: relative;
       display: grid;
@@ -4696,10 +3844,6 @@
       background:
         linear-gradient(to right, rgba(10, 10, 11, 0.9) 0%, rgba(10, 10, 11, 0.62) 30%, rgba(10, 10, 11, 0) 62%),
         linear-gradient(to top, rgba(10, 10, 11, 0.85) 0%, rgba(10, 10, 11, 0) 50%);
-    }
-
-    .pick.is-swapping .pick-art img {
-      opacity: 0;
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -4983,8 +4127,6 @@
         background: rgba(72, 72, 77, 0.85);
       }
     }
-
-    /* Laptops: the words get half the card, so the details and buttons have room. */
 
     /* Narrower screens: the still on top, the words under it. */
     @media (max-width: 899px) {
@@ -5394,14 +4536,6 @@
       background: rgba(10, 10, 11, 0.86);
     }
 
-    .poster-vpn-badge[class] {
-      left: 7px;
-      background: rgba(10, 10, 11, 0.86);
-      color: var(--text);
-      font-size: 11px;
-      letter-spacing: 0.02em;
-    }
-
     .poster-services {
       position: absolute;
       left: 7px;
@@ -5434,8 +4568,6 @@
       color: var(--text);
     }
 
-    /* "VPN" (with the country's flag) after the service logos: it says how you'd watch it, so it
-       sits with them, and the top of the poster is left to the rating. */
     /* "In cinemas" / "Out 18 Dec" on a film that isn't anywhere yet: the VPN chip's shape, in the
        text colour. */
     .poster-status-chip {
@@ -5591,8 +4723,6 @@
       }
     }
 
-
-
     /* ── Legacy components re-skinned (film pages, actor pages, menus, popups) ── */
     .glass-panel[class] {
       background: var(--surface);
@@ -5620,11 +4750,6 @@
       }
     }
 
-    .provider-glass[class] {
-      background: rgba(255, 255, 255, 0.04);
-      border-color: var(--line);
-    }
-
     .premium-popup-panel[class] {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -5640,8 +4765,7 @@
 
     .modal-header-title[class],
     .movie-hero-title[class],
-    .actor-hero-name[class],
-    #allCastModalTitle[class] {
+    .actor-hero-name[class] {
       font-family: var(--serif);
       font-weight: 400;
       letter-spacing: -0.01em;
@@ -5878,7 +5002,6 @@
     .rail > * {
       scroll-snap-align: start;
     }
-
 
     .rail-arrow {
       position: absolute;
@@ -6520,7 +5643,6 @@
       margin-top: 10px;
     }
 
-    #actorFilterToggleBtn.has-filters,
     #actorFilterToggleBtn.text-blue-400 {
       color: var(--accent-soft);
     }
@@ -6566,7 +5688,6 @@
       .person-facts {
         font-size: 15px;
       }
-
 
       .cast-hero {
         padding-top: 96px;
@@ -6652,18 +5773,13 @@
       font-weight: 500;
     }
 
-    .poster-vpn-badge[class] {
-      text-transform: none;
-    }
-
     /* The IMDb rating sits next to its logo. */
     .poster-rating-badge[class] {
       gap: 5px;
       padding: 0 7px;
     }
 
-    .poster-rating-tag,
-    .rating-tag {
+    .poster-rating-tag {
       color: #f5c518;
       font-family: var(--sans);
       font-weight: 600;
@@ -6680,16 +5796,9 @@
       font-weight: 600;
     }
 
-    #moviePageView .imdb-rating-badge > .rating-tag,
     #moviePageView .imdb-rating-badge > span:first-child {
       color: #f5c518 !important;
       font-weight: 600 !important;
-    }
-
-    .poster-vpn-badge[class] {
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.01em;
     }
 
     .poster-services-more {
@@ -6853,47 +5962,6 @@
       pointer-events: auto;
     }
 
-    .watch-panel-hero {
-      flex: 0 0 440px;
-    }
-
-    @media (min-width: 1536px) {
-      .watch-panel-hero {
-        flex-basis: 480px;
-      }
-    }
-
-    .watch-panel-inline {
-      display: none;
-    }
-
-    @media (max-width: 1023px) {
-      .watch-panel-hero {
-        display: none;
-      }
-
-      .watch-panel-inline {
-        display: flex;
-        margin-top: 4px;
-      }
-    }
-
-    .wp-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .wp-title {
-      margin: 0;
-      font-family: var(--serif);
-      font-size: 1.6rem;
-      font-weight: 400;
-      line-height: 1.1;
-      letter-spacing: -0.01em;
-    }
-
     .wp-vpn[class] {
       display: inline-flex;
       align-items: center;
@@ -7035,25 +6103,6 @@
       color: var(--accent-soft);
     }
 
-    .wp-go {
-      flex: none;
-      display: inline-flex;
-      align-items: center;
-      height: 44px;
-      padding: 0 22px;
-      border-radius: 999px;
-      background: var(--text);
-      color: var(--bg);
-      font-size: 15px;
-      font-weight: 600;
-    }
-
-    .wp-row + .wp-row .wp-go {
-      border: 1px solid var(--line-strong);
-      background: transparent;
-      color: var(--text);
-    }
-
     .wp-chevron {
       width: 18px;
       height: 18px;
@@ -7083,10 +6132,6 @@
 
     .wp-stack-logo + .wp-stack-logo {
       margin-left: -10px;
-    }
-
-    .wp-empty {
-      padding: 6px 4px 2px;
     }
 
     .wp-empty-title {
@@ -7171,11 +6216,6 @@
 
       .wp-name {
         font-size: 16px;
-      }
-
-      .wp-go {
-        height: 40px;
-        padding: 0 18px;
       }
     }
 
@@ -7266,38 +6306,6 @@
         font-size: 15px;
       }
 
-      /* Headings stay on one line: the region note goes, the switch keeps its words together. */
-      .wn-section .section-count {
-        display: none;
-      }
-
-      .section-head-end .wn-chip[class] {
-        white-space: nowrap;
-      }
-
-      /* Rent or buy and other services scroll sideways like the other rows, names in full. */
-      .wn-tiles {
-        display: flex;
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        margin: 0 calc(var(--pad) * -1);
-        padding: 0 var(--pad) 2px;
-        scrollbar-width: none;
-      }
-
-      .wn-tiles::-webkit-scrollbar {
-        display: none;
-      }
-
-      .wn-tile {
-        flex: none;
-        padding-right: 18px;
-      }
-
-      .wn-tile-name {
-        overflow: visible;
-      }
-
       /* Poster captions in rows: title over year, not squeezed side by side. */
       .rail .poster-card-caption {
         flex-direction: column;
@@ -7322,35 +6330,10 @@
       margin-top: 6px;
     }
 
-    .hero-watch-slot:empty {
-      display: none;
-    }
-
     .hero-actions .btn {
       height: 52px;
       font-size: 16px;
       font-weight: 600;
-    }
-
-    .hero-watch-btn {
-      gap: 12px;
-      padding: 0 24px 0 8px;
-    }
-
-    .hero-watch-logo {
-      width: 36px;
-      height: 36px;
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      border-radius: 10px;
-      background: #000;
-    }
-
-    .hero-watch-logo img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
     }
 
     .hero-actions .hero-icon-btn[class] {
@@ -7363,17 +6346,6 @@
     .hero-icon-btn svg {
       width: 20px;
       height: 20px;
-    }
-
-    @media (max-width: 479px) {
-      .hero-watch-slot {
-        flex-basis: 100%;
-      }
-
-      .hero-watch-btn {
-        width: 100%;
-        justify-content: center;
-      }
     }
 
     /* The IMDb logo: the real yellow plate, sized to sit on the line it's on. */
@@ -7744,11 +6716,6 @@
       white-space: nowrap;
     }
 
-    .wp-feature-actions {
-      display: flex;
-      gap: 8px;
-    }
-
     .wp-watch {
       flex: 1;
       min-width: 0;
@@ -7778,32 +6745,11 @@
       .wp-watch:hover svg {
         transform: translateX(3px);
       }
-
-      .wp-mini:hover {
-        box-shadow: 0 0 0 2px var(--line-strong);
-      }
     }
 
-    .wp-watch:active,
-    .wp-mini:active {
+    .wp-watch:active {
       transform: scale(0.96);
       transition-duration: 0.06s;
-    }
-
-    .wp-mini {
-      width: 46px;
-      height: 46px;
-      flex: none;
-      overflow: hidden;
-      border-radius: 12px;
-      background: var(--surface);
-      transition: box-shadow var(--t-fast), transform var(--t-fast) ease-out;
-    }
-
-    .wp-mini img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
     }
 
     .wp-feature.is-empty {
@@ -8350,7 +7296,6 @@
       border-color: transparent !important;
       color: var(--text) !important;
     }
-
 
     /* 6. Fields: one height, one outline; the outline strengthens while you type in it. */
     label.filter-field[class],

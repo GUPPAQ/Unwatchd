@@ -23,81 +23,6 @@
 
       }, 220);
     }
-    function handleSpotifyMarqueeEnter(cardEl) {
-      if (!cardEl) return;
-      cardEl.querySelectorAll('.spotify-marquee-container').forEach(container => {
-        const textEl = container.querySelector('.spotify-marquee-text');
-        if (!textEl) return;
-
-        // Temporarily unconstrain to measure real text width
-        const savedMaxW = textEl.style.maxWidth;
-        const savedOF = textEl.style.overflow;
-        textEl.style.maxWidth = 'none';
-        textEl.style.overflow = 'visible';
-        const textWidth = textEl.scrollWidth;
-        const containerWidth = container.clientWidth;
-        const overflow = textWidth - containerWidth;
-
-        if (overflow <= 2) {
-          textEl.style.maxWidth = savedMaxW;
-          textEl.style.overflow = savedOF;
-          return;
-        }
-
-        // Align left so first letter stays visible, text extends rightward
-        container.style.justifyContent = 'flex-start';
-        textEl.style.textOverflow = 'clip';
-        textEl.style.transform = 'translateX(0px)';
-
-        const scrollDist = overflow + 4;
-        const duration = Math.max(1.2, Math.min(3.2, scrollDist / 35));
-
-        if (textEl._marqueeTimer) clearTimeout(textEl._marqueeTimer);
-
-        function scrollForward() {
-          textEl.style.transition = `transform ${duration}s cubic-bezier(0.25, 0.1, 0.25, 1)`;
-          textEl.style.transform = `translateX(-${scrollDist}px)`;
-          textEl._marqueeTimer = setTimeout(() => {
-            if (!cardEl.matches(':hover')) return;
-            scrollBack();
-          }, (duration * 1000) + 700);
-        }
-
-        function scrollBack() {
-          textEl.style.transition = `transform ${duration}s cubic-bezier(0.25, 0.1, 0.25, 1)`;
-          textEl.style.transform = 'translateX(0px)';
-          textEl._marqueeTimer = setTimeout(() => {
-            if (!cardEl.matches(':hover')) return;
-            scrollForward();
-          }, (duration * 1000) + 700);
-        }
-
-        // Brief pause before starting
-        textEl._marqueeTimer = setTimeout(() => {
-          if (cardEl.matches(':hover')) scrollForward();
-        }, 500);
-      });
-    }
-
-    function handleSpotifyMarqueeLeave(cardEl) {
-      if (!cardEl) return;
-      cardEl.querySelectorAll('.spotify-marquee-container').forEach(container => {
-        const textEl = container.querySelector('.spotify-marquee-text');
-        if (!textEl) return;
-        if (textEl._marqueeTimer) clearTimeout(textEl._marqueeTimer);
-        textEl.style.transition = 'transform 0.3s ease-out';
-        textEl.style.transform = 'translateX(0px)';
-        setTimeout(() => {
-          container.style.justifyContent = '';
-          textEl.style.maxWidth = '';
-          textEl.style.overflow = '';
-          textEl.style.textOverflow = '';
-          textEl.style.transition = '';
-          textEl.style.transform = '';
-        }, 320);
-      });
-    }
-
     function _openGenericPopupAnimated() {
       const overlay = document.getElementById('genericPopupOverlay');
       const content = document.getElementById('genericPopupContent');
@@ -135,10 +60,6 @@
           </button>
         </div>
       `;
-    }
-
-    function _premiumHeaderHTML(title, category = '') {
-      return _modalHeaderHTML(title, category);
     }
 
     function openCustomPopup(title, html, category = '') {
@@ -350,9 +271,7 @@
       __heroResizeLastWidth = window.innerWidth;
       const f = document.getElementById('heroVideoIframe');
       if (!f) return;
-      const fs = document.getElementById('heroVideoFullscreen');
-      if (fs && !fs.classList.contains('hidden')) fitHeroVideoContain(f);
-      else fitHeroVideoCover(f);
+      fitHeroVideoCover(f);
     });
     // Mobile browsers often finish settling their address-bar chrome (which changes the real
     // viewport height) a moment after load — re-fit once more to catch that.
@@ -361,87 +280,7 @@
       if (f) setTimeout(() => fitHeroVideoCover(f), 400);
     });
 
-    // Uncropped "contain" fit for fullscreen viewing — unlike the cover-fit used for the
-    // autoplay background, here we want the whole frame visible, letterboxed if needed.
-    function fitHeroVideoContain(iframeEl) {
-      if (!iframeEl) return;
-      const container = iframeEl.parentElement;
-      if (!container) return;
-      const rect = container.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const videoAspect = 16 / 9;
-      const containerAspect = rect.width / rect.height;
-      let w, h;
-      if (containerAspect > videoAspect) { h = rect.height; w = h * videoAspect; }
-      else { w = rect.width; h = w / videoAspect; }
-      iframeEl.style.width = w + 'px';
-      iframeEl.style.height = h + 'px';
-      iframeEl.style.left = ((rect.width - w) / 2) + 'px';
-      iframeEl.style.top = ((rect.height - h) / 2) + 'px';
-    }
-
     // ---- Watch Trailer -> expand the already-playing hero video to fullscreen ----
-    let heroFullscreenOriginalParent = null;
-    let heroFullscreenOriginalSrc = null;
-    function expandHeroVideoFullscreen() {
-      const oldIframe = document.getElementById('heroVideoIframe');
-      if (!oldIframe) return;
-      const keyMatch = oldIframe.src.match(/embed\/([^?]+)/);
-      const videoKey = keyMatch ? keyMatch[1] : null;
-      if (!videoKey) return;
-      heroFullscreenOriginalParent = oldIframe.parentElement;
-      heroFullscreenOriginalSrc = oldIframe.src;
-
-      let fsContainer = document.getElementById('heroVideoFullscreen');
-      if (!fsContainer) {
-        fsContainer = document.createElement('div');
-        fsContainer.id = 'heroVideoFullscreen';
-        fsContainer.className = 'fixed inset-0 z-[400] bg-black hidden';
-        const closeBtn = document.createElement('button');
-        closeBtn.type = 'button';
-        closeBtn.setAttribute('aria-label', 'Close');
-        closeBtn.className = 'absolute top-4 right-4 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center liquid-glass active:scale-95 transition-all text-white cursor-pointer shrink-0';
-        closeBtn.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>';
-        closeBtn.onclick = collapseHeroVideoFullscreen;
-        fsContainer.appendChild(closeBtn);
-        document.body.appendChild(fsContainer);
-      }
-
-      // Build a brand-new iframe with real controls rather than mutating .src on the existing one —
-      // that relied on the browser cleanly re-navigating the same iframe, which wasn't reliably
-      // showing YouTube's control bar. A fresh element with the right params from the start is safer.
-      oldIframe.remove();
-      const newIframe = document.createElement('iframe');
-      newIframe.id = 'heroVideoFullscreenIframe';
-      newIframe.src = `https://www.youtube.com/embed/${videoKey}?autoplay=1&controls=1&playsinline=1&enablejsapi=1&fs=1&modestbranding=1&rel=0&cc_load_policy=0&cc_lang_pref=none&hl=en`;
-      newIframe.title = 'Trailer';
-      newIframe.setAttribute('allow', 'autoplay; encrypted-media; fullscreen');
-      newIframe.setAttribute('allowfullscreen', '');
-      newIframe.setAttribute('frameborder', '0');
-      newIframe.style.cssText = 'border:0; position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:auto; touch-action:auto;';
-      fsContainer.appendChild(newIframe);
-      fsContainer.classList.remove('hidden');
-    }
-    function collapseHeroVideoFullscreen() {
-      const fsContainer = document.getElementById('heroVideoFullscreen');
-      const fsIframe = document.getElementById('heroVideoFullscreenIframe');
-      if (fsIframe) fsIframe.remove();
-      if (fsContainer) fsContainer.classList.add('hidden');
-      // Rebuild the background hero video fresh (muted, no controls, autoplaying) in its original spot,
-      // rather than trying to reuse/rewind the fullscreen iframe we just tore down.
-      if (heroFullscreenOriginalParent && heroFullscreenOriginalSrc) {
-        const bgIframe = document.createElement('iframe');
-        bgIframe.id = 'heroVideoIframe';
-        bgIframe.src = heroFullscreenOriginalSrc;
-        bgIframe.title = 'preview';
-        bgIframe.setAttribute('allow', 'autoplay; encrypted-media');
-        bgIframe.className = 'absolute pointer-events-none opacity-0 transition-opacity duration-700 transform-gpu';
-        bgIframe.style.border = '0';
-        bgIframe.onload = () => onHeroVideoLoad(bgIframe);
-        heroFullscreenOriginalParent.appendChild(bgIframe);
-      }
-    }
-
     // Hard safety net for title logos: if an image hasn't confirmed it actually rendered pixels
     // within ~1.8s (covers slow loads, silent failures, or a TMDB entry that "loads" but is blank),
     // force the plain-text fallback rather than leaving a broken/invisible title.
@@ -559,8 +398,6 @@
       if (data.event !== 'onStateChange' && !(data.event === 'infoDelivery' && data.info)) return;
       const state = data.event === 'onStateChange' ? data.info : (data.info && data.info.playerState);
       if (state === 0) {
-        const fsContainer = document.getElementById('heroVideoFullscreen');
-        if (fsContainer && !fsContainer.classList.contains('hidden')) return;
         const iframeEl = document.getElementById('heroVideoIframe');
         const overlay = document.getElementById('heroFadeOverlay');
         if (!iframeEl) return;
