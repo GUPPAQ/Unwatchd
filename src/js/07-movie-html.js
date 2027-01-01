@@ -1024,7 +1024,7 @@
 
       if (isPage) {
         const watchBoxHtml = renderMovieWatchOptionsBox(movieObj, details, true, false);
-        const heroMetaHtml = `<div class="hero-meta meta-line">${metaLineHTML([modalRatingBadgeHtml, year && year !== 'N/A' ? year : '', runtime, genres])}</div>`;
+        const heroMetaHtml = `<div class="hero-meta meta-line">${metaLineHTML([modalRatingBadgeHtml, year && year !== 'N/A' ? year : '', runtime, genres ? `<span class="meta-genres">${genres}</span>` : ''])}</div>`;
         const heroActionsHtml = `${pageTrailerBtnHtml}${soundBtnInlineHtml}`;
         const heroBackdropUrl = movieObj.backdrop ? movieObj.backdrop.replace('/t/p/w1280/', '/t/p/original/') : null;
         const hasHero = !!(heroBackdropUrl || heroTrailer);

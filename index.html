@@ -3799,8 +3799,8 @@
       inset: 0;
       pointer-events: none;
       background:
-        linear-gradient(to right, rgba(10, 10, 11, 0.9) 0%, rgba(10, 10, 11, 0.62) 30%, rgba(10, 10, 11, 0) 62%),
-        linear-gradient(to top, rgba(10, 10, 11, 0.85) 0%, rgba(10, 10, 11, 0) 50%);
+        linear-gradient(to right, rgba(10, 10, 11, 0.9) 0%, rgba(10, 10, 11, 0.7) 32%, rgba(10, 10, 11, 0.28) 50%, rgba(10, 10, 11, 0) 68%),
+        linear-gradient(to top, rgba(10, 10, 11, 0.85) 0%, rgba(10, 10, 11, 0) 55%);
     }
 
     /* Smaller laptops: the words reach further into the picture, so the dark does too. */
@@ -3901,6 +3901,8 @@
 
     .meta-item {
       position: relative;
+      display: inline-flex;
+      align-items: center;
       padding-left: 24px;
       white-space: nowrap;
     }
@@ -4124,7 +4126,8 @@
       }
 
       .pick-art::after {
-        background: linear-gradient(to top, var(--surface) 0%, rgba(21, 21, 23, 0.55) 18%, rgba(21, 21, 23, 0) 45%);
+        bottom: -1px; /* no hairline of picture left where the words begin */
+        background: linear-gradient(to top, var(--surface) 1px, rgba(21, 21, 23, 0.55) 18%, rgba(21, 21, 23, 0) 45%);
       }
 
       .pick-body {
@@ -4485,6 +4488,7 @@
     /* Under the poster: the title, then where it streams or the year, and the IMDb rating at the end. */
     .poster-card-caption {
       margin-top: 10px;
+      container-type: inline-size;
     }
 
     .poster-card-title,
@@ -4593,6 +4597,26 @@
       .poster-flag {
         height: 22px;
         padding: 0 7px;
+      }
+    }
+
+    /* When the line runs out of room, the least useful part goes: the year beside three services,
+       then "+1", then (on the very smallest phones) the IMDb logo beside the number. */
+    @container (max-width: 175px) {
+      .poster-services:has(.poster-services-more) + .poster-card-year {
+        display: none;
+      }
+    }
+
+    @container (max-width: 109px) {
+      .poster-services-more {
+        display: none;
+      }
+    }
+
+    @container (max-width: 95px) {
+      .poster-services + .poster-card-year + .poster-rating-badge .imdb-logo {
+        display: none;
       }
     }
 
@@ -6198,8 +6222,20 @@
         text-align: center;
       }
 
+      /* Centred, so there's no left edge for the dots to hide behind: the first part has none, and
+         on phones the genres take a line of their own. */
       .hero-meta {
         justify-content: center;
+        margin-left: 0;
+        clip-path: none;
+      }
+
+      .hero-meta .meta-item:first-child {
+        padding-left: 0;
+      }
+
+      .hero-meta .meta-item:first-child::before {
+        content: none;
       }
 
       #moviePageView .hero-actions {
@@ -6214,6 +6250,18 @@
     }
 
     @media (max-width: 639px) {
+      .hero-meta .meta-item:has(.meta-genres) {
+        flex-basis: 100%;
+        justify-content: center;
+        padding-left: 0;
+        text-align: center;
+        white-space: normal;
+      }
+
+      .hero-meta .meta-item:has(.meta-genres)::before {
+        content: none;
+      }
+
       .hero-meta,
       .hero-overview {
         font-size: 15px;
@@ -7441,7 +7489,7 @@
          synopsis        17/400, text-2, 1.55 (16 phone)                       overviews, biographies
          lede            18/400, muted, 1.5 (17 phone)                         the sentence under a big headline
          card title      14/600, text                                          names under posters and faces
-         card line       13/400, muted                                         year, role, character under them
+         card line       13/400, muted                                         year, role, character under them (rating 13/600, text)
          field label     13/500, muted                                         the small label over a field
          field value     15/500, text                                          dropdowns and their options
          panel title     serif 1.8rem, text                                    popups, the filter panel
