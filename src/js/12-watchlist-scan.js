@@ -497,10 +497,11 @@
           } else if (msg.startsWith('WATCHLIST_EMPTY:')) {
             const u = msg.split(':')[1];
             // Usually a private watchlist, which looks the same as an empty one from here.
+            // The button sits on the watchlist page itself (not in Letterboxd's settings), for the owner only.
             const own = u === inviteUsername(el.usernameInput ? el.usernameInput.value : '');
             msgHtml = `We found ${escapeHTML(u)}, but the watchlist looks empty. If it isn't, it's probably private. ${own
-              ? 'Make it public in <a class="link-btn" href="https://letterboxd.com/settings/" target="_blank" rel="noopener">your Letterboxd settings</a> and try again.'
-              : 'Only they can make it public, in their Letterboxd settings.'}`;
+              ? `Open <a class="link-btn" href="https://letterboxd.com/${encodeURIComponent(u)}/watchlist/" target="_blank" rel="noopener">your watchlist</a> on Letterboxd, press "Make this list public" and try again.`
+              : 'Only they can change that, with "Make this list public" on their own watchlist page.'}`;
           } else if (msg.startsWith('PARSE_FAILURE:')) {
             const u = msg.split(':')[1];
             msg = `We reached Letterboxd but couldn't read ${u}'s watchlist. Letterboxd may have changed its page. This is on our side, please try again later.`;
