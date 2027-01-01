@@ -708,7 +708,7 @@
       });
 
       // Rent or buy, and services you don't have: two buttons side by side, each opening a list.
-      const stack = (list) => `<span class="wp-stack">${list.slice(0, 3).map(p => makeProviderLink(p, '', 'logo')).join('')}</span>`;
+      const stack = (list) => `<span class="wp-stack">${list.slice(0, 2).map(p => makeProviderLink(p, '', 'logo')).join('')}</span>`;
       const chevron = '<svg class="wp-chevron" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"></path></svg>';
       const rbList = [...rbMap.values()].map(v => v.p);
       const moreBtns = [
@@ -1024,8 +1024,7 @@
 
       if (isPage) {
         const watchBoxHtml = renderMovieWatchOptionsBox(movieObj, details, true, false);
-        const metaSep = '<span class="hero-meta-sep" aria-hidden="true">·</span>';
-        const heroMetaHtml = `<div class="hero-meta">${[modalRatingBadgeHtml, year && year !== 'N/A' ? `<span>${year}</span>` : '', runtime ? `<span>${runtime}</span>` : '', genres ? `<span>${genres}</span>` : ''].filter(Boolean).join(metaSep)}</div>`;
+        const heroMetaHtml = `<div class="hero-meta meta-line">${metaLineHTML([modalRatingBadgeHtml, year && year !== 'N/A' ? year : '', runtime, genres ? `<span class="meta-genres">${genres}</span>` : ''])}</div>`;
         const heroActionsHtml = `${pageTrailerBtnHtml}${soundBtnInlineHtml}`;
         const heroBackdropUrl = movieObj.backdrop ? movieObj.backdrop.replace('/t/p/w1280/', '/t/p/original/') : null;
         const hasHero = !!(heroBackdropUrl || heroTrailer);

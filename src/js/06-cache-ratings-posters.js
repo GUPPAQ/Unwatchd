@@ -450,11 +450,9 @@
       if (isTt) {
         selectorList.push(`.poster-rating-badge[data-imdb-id="${idStr}"]`);
         if (reverseMovieId) {
-          selectorList.push(`#poster-rating-${reverseMovieId}`);
           selectorList.push(`.poster-rating-badge[data-movie-id="${reverseMovieId}"]`);
         }
       } else {
-        selectorList.push(`#poster-rating-${idStr}`);
         selectorList.push(`.poster-rating-badge[data-movie-id="${idStr}"]`);
         if (imdbIdStr) {
           selectorList.push(`.poster-rating-badge[data-imdb-id="${imdbIdStr}"]`);
@@ -472,18 +470,16 @@
           if (valEl) valEl.textContent = rating;
         });
       } else if (!isTt) {
-        const card = document.querySelector(`[data-movie-card-id="${idStr}"]`);
-        if (card && !card.querySelector('.poster-rating-badge')) {
+        const meta = document.querySelector(`[data-movie-card-id="${idStr}"]`)?.closest('.poster-card')?.querySelector('.poster-card-meta');
+        if (meta && !meta.querySelector('.poster-rating-badge')) {
           const badge = document.createElement('div');
-          badge.id = `poster-rating-${idStr}`;
-          badge.className = 'poster-corner-badge poster-rating-badge';
+          badge.className = 'poster-rating-badge';
           badge.dataset.movieId = idStr;
           badge.dataset.ratingSource = 'imdb';
           if (imdbIdStr) badge.dataset.imdbId = imdbIdStr;
           badge.title = `IMDb Rating: ${rating}/10`;
-          const tagHtml = IMDB_TAG_HTML;
-          badge.innerHTML = `${tagHtml}<span class="poster-rating-val font-black text-white text-[11px] sm:text-xs leading-none tracking-tight">${rating}</span>`;
-          card.appendChild(badge);
+          badge.innerHTML = `${RATING_STAR_HTML}<span class="poster-rating-val">${rating}</span>`;
+          meta.appendChild(badge);
         }
       }
     }
@@ -616,13 +612,12 @@
       const data = getPosterRatingData(movieObj);
       if (!data || !data.rating) {
         // No rating (yet): a quiet placeholder. If one arrives later, the badge is filled in place.
-        return `<div class="poster-corner-badge poster-rating-badge is-empty" data-movie-id="${movieObj.id}" data-rating-source="imdb" title="${NO_RATING_TITLE}">${IMDB_TAG_HTML}<span class="poster-rating-val">${NO_RATING_TEXT}</span></div>`;
+        return `<div class="poster-rating-badge is-empty" data-movie-id="${movieObj.id}" data-rating-source="imdb" title="${NO_RATING_TITLE}">${RATING_STAR_HTML}<span class="poster-rating-val">${NO_RATING_TEXT}</span></div>`;
       }
-      const tagHtml = IMDB_TAG_HTML;
       const imdbAttr = data.imdbId ? ` data-imdb-id="${data.imdbId}"` : '';
       const sourceAttr = ' data-rating-source="imdb"';
       const titleAttr = `IMDb Rating: ${data.rating}/10`;
-      return `<div class="poster-corner-badge poster-rating-badge" data-movie-id="${movieObj.id}"${imdbAttr}${sourceAttr} title="${titleAttr}">${tagHtml}<span class="poster-rating-val">${data.rating}</span></div>`;
+      return `<div class="poster-rating-badge" data-movie-id="${movieObj.id}"${imdbAttr}${sourceAttr} title="${titleAttr}">${RATING_STAR_HTML}<span class="poster-rating-val">${data.rating}</span></div>`;
     }
 
     let debouncedApplyFiltersTimer = null;

@@ -76,7 +76,7 @@ Tokens and components live in the "FILM-NIGHT WORLD" block at the end of the `<s
   everything else; both served from `/fonts/`. Three weights only: 400 text, 500 controls, 600
   emphasis (the wordmark is the one 700). Sizes from 12/13/14/15/16/17/18/20 plus the serif display
   sizes. No text below 12px, no letter-spaced capitals, no other faces (ratings show the IMDb logo,
-  `IMDB_TAG_HTML`). The "Type system" block at the end of the `<style>` folds older utility classes
+  `IMDB_TAG_HTML`; under posters a star). The "Type system" block at the end of the `<style>` folds older utility classes
   (font-black, uppercase, tracking-*, text-[10px]) into these rules.
   Each kind of text has one look everywhere (page title, details line, synopsis, lede, card title,
   card line, field label/value, panel title, buttons): the "Type roles" block at the very end of the
@@ -102,6 +102,14 @@ Tokens and components live in the "FILM-NIGHT WORLD" block at the end of the `<s
   it's the name in the line under the headline ("From hamplars's watchlist ▾ · …"), same menu. When a saved
   scan comes back on a later visit, the headline opens with a time-of-day greeting (`returnGreeting()`)
   until a new scan starts. The poster wall drifts (CSS), still for reduced motion.
+- Posters stay clear: title, service logos (or year) and the IMDb rating (a quiet star, `RATING_STAR_HTML`, not the yellow logo)
+  go under them (`posterCaptionHTML()` in `17-pages.js`); on phones the results grid leaves the title out, the poster says it;
+  only a status sits on the poster, top left (`.poster-flags`: New, days left, VPN, Watchlist, not out yet).
+  Service logos are never overlapped. Details lines ("IMDb 8.0 · 2016 · 2h 9m") come from `metaLineHTML()`, which hides the
+  dot that would start a wrapped row.
+- Where to watch is one grey box with everything in it (the owner wants it framed); on phones Rent or buy and Other services
+  are rows at the bottom of it with a line between, no boxes inside the box.
+- `about.html`, `privacy.html` and `404.html` share `pages.css` (same tokens, top bar and footer as the app; written by hand).
 - Film, person and cast pages build from the shared pieces in `src/js/17-pages.js`
   (`posterCardHTML`, `personCardHTML`, `pageNavHTML`, `pageFooterHTML`), so a film or a person looks
   the same everywhere. Section headings are `.section-head` > `.section-title` (serif).

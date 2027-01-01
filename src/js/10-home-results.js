@@ -59,7 +59,6 @@
 
     function createMovieCard(movieObj, delayIndex = 0) {
       const safeTitle = escapeHTML(movieObj.title);
-      const safeSubtext = escapeHTML(movieObj.subtext);
       const wrapper = document.createElement('div');
       wrapper.className = 'poster-card';
       wrapper.style.setProperty('--i', Math.min(delayIndex, 24));
@@ -77,63 +76,44 @@
       }
       a.appendChild(innerClip);
 
-      if (movieObj.newOnServices && localStorage.getItem('ps_new_region') === currentRegion) {
-        const isNew = document.createElement('div');
-        isNew.className = 'poster-corner-badge poster-new-badge';
-        isNew.title = 'Arrived on your services since your last check';
-        isNew.textContent = 'New';
-        a.appendChild(isNew);
-      }
-
-      const badgeHtml = renderPosterRatingBadgeHtml(movieObj);
-      if (badgeHtml) {
-        const tmp = document.createElement('div');
-        tmp.innerHTML = badgeHtml;
-        const badgeEl = tmp.firstElementChild;
-        if (badgeEl) {
-          badgeEl.id = `poster-rating-${movieObj.id}`;
-          a.appendChild(badgeEl);
-        }
-      }
-
-      // Where it's available, as small service logos along the bottom of the poster.
-      // `subtext` is "Netflix, Max" (or "Netflix · 🇺🇸 VPN" for a VPN unlock).
-      // A VPN unlock gets a small "VPN" chip at the end of that row (with the country's flag), so
-      // the top of the poster stays free for the rating, however narrow the card.
-      // At most two logos (one beside a VPN chip) and a "+N" for the rest, so the row fits the
-      // narrowest phone cards; the film page lists every service.
-      const serviceNames = (movieObj.subtext || '').split(' · ')[0].split(', ').map(s => s.trim()).filter(s => s && s !== 'Not streaming in region');
+      // On the poster, top left, only what's special about it: new to your services, leaving soon,
+      // needs a VPN (with the country's flag), not out yet. Everything else goes under it.
       const vpnRegion = movieObj.vpnInfo && REGION_META[movieObj.vpnInfo.region];
       const leaving = vpnRegion ? null : leavingForYou(movieObj);
-      const maxLogos = vpnRegion || leaving ? 1 : 2;
-      const logos = serviceNames.slice(0, maxLogos).map(name => {
-        const src = getProviderLogoUrl(name);
-        return src ? `<img src="${escapeHTML(src)}" alt="${escapeHTML(name)}" loading="lazy" onerror="this.remove()">` : '';
-      }).join('');
-      const vpnChip = vpnRegion
-        ? `<span class="poster-vpn-chip" title="Requires switching your VPN to ${escapeHTML(vpnRegion.name)}">${vpnRegion.flag} VPN</span>`
-        : '';
+      const flags = [];
+      if (movieObj.newOnServices && localStorage.getItem('ps_new_region') === currentRegion) {
+        flags.push('<span class="poster-flag is-new" title="Arrived on your services since your last check">New</span>');
+      }
+      if (leaving) flags.push(`<span class="poster-flag poster-leaving-chip" title="${escapeHTML(leavingText(leaving))}"><span>${leavingTileHTML(leaving)}</span></span>`);
+      if (vpnRegion) flags.push(`<span class="poster-flag is-vpn" title="Requires switching your VPN to ${escapeHTML(vpnRegion.name)}">${vpnRegion.flag} VPN</span>`);
       // Nowhere yet: say whether it's still to come or (probably) in cinemas, from its release date.
-      let statusChip = '';
       if (movieObj.subtext === 'Not streaming in region') {
         const release = filmReleaseStatus(movieObj, null);
-        if (release) statusChip = `<span class="poster-status-chip">${release.kind === 'upcoming' ? `Out ${escapeHTML(formatShortDate(release.date))}` : 'In cinemas'}</span>`;
+        if (release) flags.push(`<span class="poster-flag">${release.kind === 'upcoming' ? `Out ${escapeHTML(formatShortDate(release.date))}` : 'In cinemas'}</span>`);
       }
-      if (leaving) statusChip = `<span class="poster-status-chip poster-leaving-chip" title="${escapeHTML(leavingText(leaving))}"><span>${leavingTileHTML(leaving)}</span></span>`;
-      if (logos || vpnChip || statusChip) {
+      if (flags.length) {
         const row = document.createElement('div');
-        row.className = 'poster-services';
-        row.innerHTML = logos + (logos && !vpnChip && !leaving && serviceNames.length > maxLogos ? `<span class="poster-services-more">+${serviceNames.length - maxLogos}</span>` : '') + vpnChip + statusChip;
+        row.className = 'poster-flags';
+        row.innerHTML = flags.join('');
         a.appendChild(row);
       }
 
+      // Where it's available, as small service logos under the poster.
+      // `subtext` is "Netflix, Max" (or "Netflix · 🇺🇸 VPN" for a VPN unlock).
+      // At most two logos and a "+N" for the rest, so the line fits the narrowest phone cards;
+      // the film page lists every service.
+      const serviceNames = (movieObj.subtext || '').split(' · ')[0].split(', ').map(s => s.trim()).filter(s => s && s !== 'Not streaming in region');
+      const logos = serviceNames.slice(0, 2).map(name => {
+        const src = getProviderLogoUrl(name);
+        return src ? `<img src="${escapeHTML(src)}" alt="${escapeHTML(name)}" title="${escapeHTML(name)}" loading="lazy" onerror="this.remove()">` : '';
+      }).join('');
+      const where = logos ? `<span class="poster-services">${logos}${serviceNames.length > 2 ? `<span class="poster-services-more">+${serviceNames.length - 2}</span>` : ''}</span>` : '';
+
       a.setAttribute('aria-label', movieObj.title || 'Film');
       wrapper.appendChild(a);
-      const year = (movieObj.releaseDate || '').slice(0, 4);
-      const caption = document.createElement('div');
-      caption.className = 'poster-card-caption';
-      caption.innerHTML = `<span class="poster-card-title">${safeTitle}</span>${year ? `<span class="poster-card-year">${year}</span>` : ''}`;
-      wrapper.appendChild(caption);
+      wrapper.insertAdjacentHTML('beforeend', posterCaptionHTML({
+        title: movieObj.title || '', year: (movieObj.releaseDate || '').slice(0, 4), where, rating: renderPosterRatingBadgeHtml(movieObj)
+      }));
       return wrapper;
     }
     function renderPagination(maxPage) { const pagDiv = el.paginationControls; if (!pagDiv) return; pagDiv.innerHTML = ''; if (maxPage <= 1) { pagDiv.classList.add('hidden'); return; } pagDiv.classList.remove('hidden'); const createBtn = (text, disabled, onClick, isActive = false) => { const btn = document.createElement('button'); btn.innerHTML = text; btn.disabled = disabled; if (isActive) { btn.className = 'w-9 h-9 flex items-center justify-center rounded-full bg-blue-600 text-white font-bold text-sm shadow-[0_0_12px_rgba(255,90,54,0.6)]'; } else if (disabled && text !== '...') { btn.className = 'w-9 h-9 flex items-center justify-center rounded-full bg-transparent text-gray-600 font-bold text-sm cursor-not-allowed'; } else if (text === '...') { btn.className = 'w-9 h-9 flex items-center justify-center bg-transparent text-gray-500 font-bold text-sm pointer-events-none'; } else { btn.className = 'w-9 h-9 flex items-center justify-center rounded-full liquid-glass text-white font-bold text-sm transition-all cursor-pointer'; btn.onclick = onClick; } return btn; }; const goToPage = (p) => { currentPage = p; renderActiveGrid(); window.scrollTo({ top: el.resultsSection.offsetTop - 100, behavior: 'smooth' }); }; pagDiv.appendChild(createBtn('<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>', currentPage === 1, () => goToPage(currentPage - 1))); const addPage = (p) => { pagDiv.appendChild(createBtn(p, false, () => goToPage(p), p === currentPage)); }; if (maxPage <= 5) { for (let i = 1; i <= maxPage; i++) addPage(i); } else { if (currentPage <= 3) { for (let i = 1; i <= 4; i++) addPage(i); pagDiv.appendChild(createBtn('...', true)); addPage(maxPage); } else if (currentPage >= maxPage - 2) { addPage(1); pagDiv.appendChild(createBtn('...', true)); for (let i = maxPage - 3; i <= maxPage; i++) addPage(i); } else { addPage(1); pagDiv.appendChild(createBtn('...', true)); addPage(currentPage - 1); addPage(currentPage); addPage(currentPage + 1); pagDiv.appendChild(createBtn('...', true)); addPage(maxPage); } } pagDiv.appendChild(createBtn('<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>', currentPage === maxPage, () => goToPage(currentPage + 1))); }
@@ -420,11 +400,12 @@
       const container = el.activeGridContainer; if (!container) return; container.innerHTML = ''; const currentData = currentGroupedResults[activeTab] || [];
       if (activeTab === 'other' && currentData.length > 0 && currentPage === 1) renderOtherServiceHint(container, currentData);
       if (currentData.length === 0) {
-        const hasActiveFilter = (el.filterSearch && el.filterSearch.value.trim() !== '') || (el.filterGenre && el.filterGenre.value !== 'all') || (el.filterDecade && el.filterDecade.value !== 'all');
-        const emptyIcon = hasActiveFilter ? '' : '';
-        const emptyMsg = hasActiveFilter ? 'No titles match your filters' : 'No films in this category';
-        const emptySub = hasActiveFilter ? 'Try a different search, genre, or decade.' : 'Nothing landed here for your current selection.';
-        container.innerHTML = `<div class="col-span-full flex flex-col items-center justify-center min-h-[300px] text-gray-500 gap-2"><span class="text-3xl opacity-60">${emptyIcon}</span><span class="font-bold uppercase tracking-widest text-sm">${emptyMsg}</span><span class="text-xs text-gray-600 font-medium normal-case tracking-normal">${emptySub}</span></div>`;
+        const query = el.filterSearch ? el.filterSearch.value.trim() : '';
+        const filtered = query || homeFilterCount() > 0 || homeFilterNewOnly || homeFilterLeavingOnly;
+        const elsewhere = Object.values(currentGroupedResults).some(list => Array.isArray(list) && list.length > 0);
+        container.innerHTML = filtered
+          ? `<div class="page-empty"><h3 class="section-title">${query ? `Nothing here matches “${escapeHTML(query)}”` : 'Nothing here matches your filters'}</h3><p>${elsewhere ? 'But there are matches under the other tabs.' : 'Nothing under the other tabs either.'}</p><button type="button" class="btn btn-quiet" onclick="clearHomeSearchAndFilters()">${query && !homeFilterCount() ? 'Clear search' : 'Clear filters'}</button></div>`
+          : `<div class="page-empty"><h3 class="section-title">No films here</h3><p>Nothing on ${isFriendMatchActive ? 'your shared list' : 'your watchlist'} falls under this tab right now.</p></div>`;
         if (el.paginationControls) { el.paginationControls.innerHTML = ''; el.paginationControls.classList.add('hidden'); }
         return;
       }

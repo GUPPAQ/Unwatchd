@@ -9,7 +9,7 @@
       return `<img src="${provider.logoPath}" alt="${escapeHTML(provider.name)}" loading="lazy" class="bg-gray-800" data-tmdb="${escapeHTML(tmdb)}" onerror="const tm=this.dataset.tmdb; if(tm && this.src!==tm){this.src=tm;} else {this.onerror=null;this.parentElement.innerHTML='<div class=\\'w-full h-full flex items-center justify-center bg-gray-800 text-[9px] font-bold text-gray-400 rounded-[22.5%]\\'>${initials}</div>';}">`;
     }
 
-    // A small stack of overlapping service logos, used on the landing's "Streaming on" pill
+    // A small row of service logos, used on the landing's "Streaming on" pill
     // and in the results' context line. Shows up to `max` logos, then "+N".
     function serviceStackHTML(providers, max = 4) {
       if (!providers.length) return '';
