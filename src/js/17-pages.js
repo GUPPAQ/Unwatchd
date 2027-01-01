@@ -69,28 +69,22 @@
       if (input) { try { input.focus({ preventScroll: true }); } catch (e) { logIgnored('scanFromPage', e); } }
     }
 
-    // Outside links as plain text pills, then the attribution line (TMDB and JustWatch).
-    // `links` is [{ label, href }] or [{ label, onclick }].
-    function pageFooterHTML(links = [], extraNote = '') {
-      // Plain text links (an arrow for "opens elsewhere", a chain for Copy link): a row on wide
-      // screens, a two-column list on phones.
-      const label = (l) => `<span class="page-link-label">${escapeHTML(String(l.label).replace(' (Twitter)', ''))}</span>`;
-      const items = links.filter(Boolean).map(l => l.href
-        ? `<a class="page-link" href="${l.href}" target="_blank" rel="noopener">${label(l)}<svg class="page-link-ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9"/></svg></a>`
-        : `<button type="button" class="page-link" onclick="${l.onclick}">${label(l)}<svg class="page-link-ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>`).join('');
+    // The film or person elsewhere (plain text links), Copy link at the other end of the row (after
+    // the links on phones), then the credits line.
+    // `links` is [{ label, href }]; `pageUrl` is what Copy link copies.
+    function pageFooterHTML(links, pageUrl) {
+      const items = links.filter(Boolean).map(l => `<a class="page-link" href="${l.href}" target="_blank" rel="noopener">${escapeHTML(String(l.label).replace(' (Twitter)', ''))}</a>`).join('');
       return `<footer class="page-footer">
-        ${items ? `<div class="page-links">${items}</div>` : ''}
-        ${extraNote}
+        <div class="page-links">${items}<button type="button" class="page-link page-link-copy" onclick="copyPageLink(this, '${pageUrl}')"><svg class="page-link-ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span class="page-link-label">Copy link</span></button></div>
         ${creditsHTML()}
       </footer>`;
     }
 
-    // Where the data comes from, the required TMDB notice, and Privacy: one block, the same in
+    // The required TMDB logo and notice (keep its wording), JustWatch, and the site's own links: one line, the same in
     // every footer (the home footer in index.html has the same markup).
     function creditsHTML() {
       return `<div class="page-credits">
-          <p class="credits-sources"><a href="https://www.themoviedb.org/" target="_blank" rel="noopener" class="credits-logo"><img src="/icons/tmdb-logo.svg" alt="TMDB" width="92" height="12"></a>Film data from <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>. Streaming availability from <a href="https://www.justwatch.com" target="_blank" rel="noopener">JustWatch</a>.</p>
-          <p class="credits-fine">This product uses the TMDB API but is not endorsed or certified by TMDB. Not affiliated with Letterboxd or any streaming service.</p>
+          <p class="credits-fine"><a href="https://www.themoviedb.org/" target="_blank" rel="noopener" class="credits-logo"><img src="/icons/tmdb-logo.svg" alt="TMDB" width="92" height="12"></a>This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming data from <a href="https://www.justwatch.com" target="_blank" rel="noopener">JustWatch</a>.</p>
           <div class="credits-links"><a href="/about.html">How it works</a><a href="/privacy.html">Privacy</a></div>
         </div>`;
     }

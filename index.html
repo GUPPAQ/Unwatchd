@@ -5997,11 +5997,12 @@
       text-align: center;
     }
 
-    /* Footer on every page: plain outside links, then the attribution. */
+    /* Footer on film and person pages: links to the same title elsewhere with Copy link at the far
+       end, then the credits line. */
     .page-footer {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 18px;
       margin-top: 56px;
       padding: 28px 0 40px;
       border-top: 1px solid var(--line);
@@ -6010,13 +6011,7 @@
     .page-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    /* Links to the film or person elsewhere, and Copy link: text with a small icon, in a row. */
-    .page-links {
-      column-gap: 28px;
-      row-gap: 10px;
+      gap: 10px 28px;
     }
 
     .page-link {
@@ -6034,11 +6029,14 @@
       transition: color var(--t-fast), opacity var(--t-fast);
     }
 
+    .page-link-copy {
+      margin-left: auto;
+    }
+
     .page-link-ico {
       flex: none;
       width: 14px;
       height: 14px;
-      color: var(--muted);
     }
 
     .page-link:active {
@@ -6046,66 +6044,33 @@
     }
 
     @media (hover: hover) and (pointer: fine) {
-      .page-link:hover,
-      .page-link:hover .page-link-ico {
+      .page-link:hover {
         color: var(--text);
       }
     }
 
-    /* Phones: the links stay a wrapping row of text links (a list of full-width rows made the
-       footer very tall); the credits follow under them. */
-    @media (max-width: 639px) {
-      .page-footer {
-        gap: 0;
-        padding: 24px 0 32px;
-      }
-
-      .page-links {
-        column-gap: 22px;
-        row-gap: 4px;
-        margin-bottom: 22px;
-      }
-
-      .page-link {
-        min-height: 36px;
-      }
-
-      .page-note {
-        margin-bottom: 20px;
-      }
-    }
-
-    /* Credits: sources on the first line, the fine print under it, Privacy on the right. */
+    /* Credits, the same on every page: the TMDB logo and notice and JustWatch on one line, the
+       site's own links on the right. */
     .page-credits {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 4px 32px;
+      display: flex;
       align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 32px;
       flex: 1;
+      font-size: 13px;
       line-height: 1.5;
     }
 
-    .page-credits p {
-      margin: 0;
-    }
-
-    .credits-sources {
-      color: var(--muted);
-      font-size: 14px;
-    }
-
     .credits-fine {
-      grid-column: 1;
+      margin: 0;
       color: var(--faint);
-      font-size: 13px;
+      text-wrap: pretty;
     }
 
     .credits-links {
-      grid-column: 2;
-      grid-row: 1;
       display: flex;
+      flex: none;
       gap: 20px;
-      font-size: 14px;
     }
 
     .page-credits a {
@@ -6116,10 +6081,6 @@
       transition: color var(--t-fast), text-decoration-color var(--t-fast);
     }
 
-    .credits-sources a {
-      color: var(--text);
-    }
-
     @media (hover: hover) and (pointer: fine) {
       .page-credits a:hover {
         color: var(--text);
@@ -6127,17 +6088,27 @@
       }
     }
 
-    /* Phones: smaller print, the TMDB logo leading the first line, and the two links right
-       after the fine print, so the block stays a few short lines. */
+    /* Phones: Copy link follows the other links, and the site's links go under the credits. */
     @media (max-width: 639px) {
-      .page-credits {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 6px;
-        line-height: 1.45;
+      .page-footer {
+        gap: 16px;
+        padding: 24px 0 32px;
       }
 
-      .credits-sources {
-        font-size: 13px;
+      .page-links {
+        gap: 4px 22px;
+      }
+
+      .page-link {
+        min-height: 36px;
+      }
+
+      .page-link-copy {
+        margin-left: 0;
+      }
+
+      .page-credits {
+        flex-direction: column;
       }
 
       .credits-fine {
@@ -6153,38 +6124,9 @@
         height: 10px;
       }
 
-      .credits-links {
-        grid-column: 1;
-        grid-row: auto;
-        gap: 18px;
-        margin-top: 4px;
-        font-size: 13px;
-      }
-
       .site-footer {
         padding: 24px 0 32px;
       }
-    }
-
-    /* A note about this page (the VPN warning), on its own line, marked like the VPN status. */
-    .page-note {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-      margin: 0;
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.5;
-    }
-
-    .page-note::before {
-      content: "";
-      width: 7px;
-      height: 7px;
-      flex: none;
-      border-radius: 50%;
-      background: var(--accent);
-      transform: translateY(-1px);
     }
 
     /* ── Film page tweaks: same nav, buttons, headings and type as the rest ── */
@@ -8944,8 +8886,7 @@
 
     <footer class="site-footer">
       <div class="page-credits">
-        <p class="credits-sources"><a href="https://www.themoviedb.org/" target="_blank" rel="noopener" class="credits-logo"><img src="/icons/tmdb-logo.svg" alt="TMDB" width="92" height="12"></a>Film data from <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>. Streaming availability from <a href="https://www.justwatch.com" target="_blank" rel="noopener">JustWatch</a>.</p>
-        <p class="credits-fine">This product uses the TMDB API but is not endorsed or certified by TMDB. Not affiliated with Letterboxd or any streaming service.</p>
+        <p class="credits-fine"><a href="https://www.themoviedb.org/" target="_blank" rel="noopener" class="credits-logo"><img src="/icons/tmdb-logo.svg" alt="TMDB" width="92" height="12"></a>This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming data from <a href="https://www.justwatch.com" target="_blank" rel="noopener">JustWatch</a>.</p>
         <div class="credits-links"><a href="/about.html">How it works</a><a href="/privacy.html">Privacy</a></div>
       </div>
     </footer>
@@ -9015,8 +8956,7 @@
 
       <footer class="page-footer">
         <div class="page-credits">
-          <p class="credits-sources"><a href="https://www.themoviedb.org/" target="_blank" rel="noopener" class="credits-logo"><img src="/icons/tmdb-logo.svg" alt="TMDB" width="92" height="12"></a>Film data from <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>. Streaming availability from <a href="https://www.justwatch.com" target="_blank" rel="noopener">JustWatch</a>.</p>
-          <p class="credits-fine">This product uses the TMDB API but is not endorsed or certified by TMDB. Not affiliated with Letterboxd or any streaming service.</p>
+          <p class="credits-fine"><a href="https://www.themoviedb.org/" target="_blank" rel="noopener" class="credits-logo"><img src="/icons/tmdb-logo.svg" alt="TMDB" width="92" height="12"></a>This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming data from <a href="https://www.justwatch.com" target="_blank" rel="noopener">JustWatch</a>.</p>
           <div class="credits-links"><a href="/about.html">How it works</a><a href="/privacy.html">Privacy</a></div>
         </div>
       </footer>
