@@ -497,11 +497,14 @@
           } else if (msg.startsWith('WATCHLIST_EMPTY:')) {
             const u = msg.split(':')[1];
             // Usually a private watchlist, which looks the same as an empty one from here.
-            // The button sits on the watchlist page itself (not in Letterboxd's settings), for the owner only.
+            // The owner changes it with a button on the watchlist page of the website. The Letterboxd app doesn't have
+            // it, and takes over links to letterboxd.com/<user>/..., so phones get the front page, which stays in the browser.
             const own = u === inviteUsername(el.usernameInput ? el.usernameInput.value : '');
-            msgHtml = `We found ${escapeHTML(u)}, but the watchlist looks empty. If it isn't, it's probably private. ${own
-              ? `Open <a class="link-btn" href="https://letterboxd.com/${encodeURIComponent(u)}/watchlist/" target="_blank" rel="noopener">your watchlist</a> on Letterboxd, press "Make this list public" and try again.`
-              : 'Only they can change that, with "Make this list public" on their own watchlist page.'}`;
+            const link = (path, text) => `<a class="link-btn" href="https://letterboxd.com/${path}" target="_blank" rel="noopener">${text}</a>`;
+            const fix = !own ? 'Only they can change that, with "Make this list public" on their watchlist page at letterboxd.com (not in the app).'
+              : isMobile ? `You change that on the website, not in the app: open ${link('', 'letterboxd.com')} in your browser, go to your watchlist and press "Make this list public". Then try again.`
+              : `Open ${link(encodeURIComponent(u) + '/watchlist/', 'your watchlist')} on Letterboxd, press "Make this list public" and try again.`;
+            msgHtml = `We found ${escapeHTML(u)}, but the watchlist looks empty. If it isn't, it's probably private. ${fix}`;
           } else if (msg.startsWith('PARSE_FAILURE:')) {
             const u = msg.split(':')[1];
             msg = `We reached Letterboxd but couldn't read ${u}'s watchlist. Letterboxd may have changed its page. This is on our side, please try again later.`;
