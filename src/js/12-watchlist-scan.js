@@ -1,6 +1,6 @@
     // One film's TMDB watch/providers results, as the scan keeps them: only regions the app can
     // show (REGION_META; TMDB returns about 60), each service once, as slim entries. Shared by the
-    // scan and the daily background check (autoCheckForArrivals).
+    // scan and the daily background check (autoCheckAvailability).
     function slimProviderResults(provResults) {
       const slim = (list, isRentBuy, region) => {
         if (!list || !Array.isArray(list)) return [];

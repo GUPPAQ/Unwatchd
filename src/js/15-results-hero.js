@@ -134,24 +134,30 @@
       return arrived.size;
     }
 
-    // On a return visit, at most once a day: check in the background whether films on the
-    // watchlist have arrived on your services, without reading Letterboxd again. Only films not
-    // streaming for you now can arrive, so only those are looked up (the 300 most popular, about
-    // half a megabyte), and nothing runs on a Save-Data connection or while a scan runs. Arrivals
-    // get the usual "New" marks and line; marks you haven't dismissed stay.
-    async function autoCheckForArrivals() {
+    // On a return visit, at most once a day: look up in the background where the films stream now,
+    // without reading Letterboxd again, so the saved results don't go stale. Two groups:
+    // - films not streaming for you, which may have arrived (the 300 most popular); arrivals get
+    //   the usual "New" marks and line, and marks you haven't dismissed stay;
+    // - films that are streaming for you, which may have left or moved (300 a day, the ones checked
+    //   longest ago first, so a long list is covered over a few days); these just move, quietly.
+    // About a megabyte at most; nothing runs on a Save-Data connection or while a scan runs.
+    async function autoCheckAvailability() {
       try {
         if (isScanning || !scannedMovies.length || document.hidden) return;
         if (navigator.connection && navigator.connection.saveData) return;
-        const last = Math.max(Number(localStorage.getItem('ps_scanned_at')) || 0, Number(localStorage.getItem('ps_auto_checked_at')) || 0);
+        const last = Math.max(Number(localStorage.getItem('ps_scanned_at')) || 0, Number(localStorage.getItem('ps_daily_check_at')) || 0);
         if (Date.now() - last < 20 * 3600 * 1000) return;
-        localStorage.setItem('ps_auto_checked_at', String(Date.now())); // before the lookups, so a reload doesn't start a second one
+        localStorage.setItem('ps_daily_check_at', String(Date.now())); // before the lookups, so a reload doesn't start a second one
+        localStorage.removeItem('ps_auto_checked_at'); // older name, from when only arrivals were checked
         const key = (m) => `${m.mediaType || 'movie'}_${m.id}`;
         const isSubscribed = buildSubscribedMatcher();
-        const streamingNow = new Set(groupMoviesByAvailability(scannedMovies, isSubscribed).stream.map(key));
-        const candidates = scannedMovies.filter(m => !streamingNow.has(key(m)))
-          .sort((a, b) => (b.popularity || 0) - (a.popularity || 0)).slice(0, 300);
-        if (!candidates.length) return;
+        const streamingKeys = () => new Set(groupMoviesByAvailability(scannedMovies, isSubscribed).stream.map(key));
+        const before = streamingKeys();
+        const byPopularity = (a, b) => (b.popularity || 0) - (a.popularity || 0);
+        const mayArrive = scannedMovies.filter(m => !before.has(key(m))).sort(byPopularity).slice(0, 300);
+        const mayLeave = scannedMovies.filter(m => before.has(key(m)))
+          .sort((a, b) => (a.checkedAt || 0) - (b.checkedAt || 0) || byPopularity(a, b)).slice(0, 300);
+        const candidates = [...mayLeave, ...mayArrive];
         const startedWith = scannedMovies;
         const fresh = new Map();
         let next = 0;
@@ -164,13 +170,28 @@
               if (!res.ok) continue;
               const data = await res.json();
               if (data && data.results) fresh.set(key(m), slimProviderResults(data.results));
-            } catch (e) { logIgnored('autoCheckForArrivals lookup', e); }
+            } catch (e) { logIgnored('autoCheckAvailability lookup', e); }
           }
         };
         await Promise.all(Array.from({ length: 4 }, worker));
         if (isScanning || scannedMovies !== startedWith || !fresh.size) return;
+
+        const oldProviders = new Map(scannedMovies.map(m => [key(m), m.allProviders]));
+        const servicesHere = (providers) => (((providers || {})[currentRegion] || {}).flatrate || []).map(p => p.provider_name).sort().join();
         scannedMovies.forEach(m => { const p = fresh.get(key(m)); if (p) m.allProviders = p; });
-        const arrived = new Set(groupMoviesByAvailability(scannedMovies, isSubscribed).stream.map(key).filter(k => !streamingNow.has(k)));
+        // A handful of films leave at a time. If a big share seems to have gone at once, TMDB is
+        // having a bad day (empty answers): keep what we had for those.
+        const checked = mayLeave.filter(m => fresh.has(key(m)));
+        let now = streamingKeys();
+        let left = checked.filter(m => !now.has(key(m)));
+        if (left.length > Math.max(5, checked.length * 0.4)) {
+          left.forEach(m => { m.allProviders = oldProviders.get(key(m)); fresh.delete(key(m)); });
+          left = [];
+          now = streamingKeys();
+        }
+        checked.forEach(m => { if (fresh.has(key(m))) m.checkedAt = Date.now(); });
+        left.forEach(m => { delete m.newOnServices; });
+        const arrived = new Set([...now].filter(k => !before.has(k)));
         if (arrived.size) {
           // Marks left from another region don't belong next to these.
           const markedRegion = localStorage.getItem('ps_new_region');
@@ -179,8 +200,9 @@
           localStorage.setItem('ps_new_region', currentRegion);
         }
         saveScanToStorage(scannedMovies, isFriendMatchActive);
-        if (arrived.size) applyFiltersAndRender();
-      } catch (e) { logIgnored('autoCheckForArrivals', e); }
+        const changed = scannedMovies.some(m => fresh.has(key(m)) && servicesHere(m.allProviders) !== servicesHere(oldProviders.get(key(m))));
+        if (arrived.size || left.length || changed) applyFiltersAndRender();
+      } catch (e) { logIgnored('autoCheckAvailability', e); }
     }
 
     function renderNewSince() {
