@@ -4123,11 +4123,16 @@
         grid-column: 1;
         grid-row: 1;
         aspect-ratio: 16 / 9;
+        background: var(--surface);
+      }
+
+      /* Stops a pixel short, so no line of picture shows where the words begin. */
+      .pick-art img {
+        height: calc(100% - 1px);
       }
 
       .pick-art::after {
-        bottom: -1px; /* no hairline of picture left where the words begin */
-        background: linear-gradient(to top, var(--surface) 1px, rgba(21, 21, 23, 0.55) 18%, rgba(21, 21, 23, 0) 45%);
+        background: linear-gradient(to top, var(--surface) 2px, rgba(21, 21, 23, 0.55) 18%, rgba(21, 21, 23, 0) 45%);
       }
 
       .pick-body {
