@@ -5511,7 +5511,7 @@
 
     .person-hero-art {
       position: absolute;
-      inset: 0;
+      inset: 0 0 1px; /* ends just inside the banner, which cuts off at its edge (see the cover below) */
     }
 
     .person-hero-art img {
@@ -5547,6 +5547,20 @@
       background:
         linear-gradient(to right, rgba(10, 10, 11, 0.55) 0%, rgba(10, 10, 11, 0.22) 40%, rgba(10, 10, 11, 0) 65%),
         linear-gradient(to top, var(--bg) 0%, rgba(10, 10, 11, 0.9) 8%, rgba(10, 10, 11, 0.72) 18%, rgba(10, 10, 11, 0.5) 30%, rgba(10, 10, 11, 0.3) 42%, rgba(10, 10, 11, 0.14) 55%, rgba(10, 10, 11, 0.05) 68%, rgba(10, 10, 11, 0) 80%);
+    }
+
+    /* The picture's (or the playing trailer's) last row of pixels can peek out under the fade when the
+       edge falls between two screen pixels: a thin light line across the page. This covers it. */
+    :is(.hero-mobile-aspect, .person-hero)::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      z-index: 25;
+      height: 4px;
+      background: var(--bg);
+      pointer-events: none;
     }
 
     /* On phones the text covers more of the still, so the fade reaches a little higher. */
