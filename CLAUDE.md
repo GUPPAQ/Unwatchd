@@ -107,8 +107,9 @@ Tokens and components live in the "FILM-NIGHT WORLD" block at the end of the `<s
   only a status sits on the poster, top left (`.poster-flags`: New, days left, VPN, Watchlist, not out yet).
   Service logos are never overlapped. Details lines ("IMDb 8.0 · 2016 · 2h 9m") come from `metaLineHTML()`, which hides the
   dot that would start a wrapped row.
-- Where to watch is one grey box with everything in it (the owner wants it framed); on phones Rent or buy and Other services
-  are rows at the bottom of it with a line between, no boxes inside the box.
+- Where to watch is one grey box with everything in it, the same design on every screen (the owner wants it framed and identical
+  on phone and laptop): thin lines between the parts, no boxes inside the box. Rent or buy and Other services are rows along the
+  bottom: side by side from 640px (so the box stays as tall as the cast), under each other on phones.
 - `about.html`, `privacy.html` and `404.html` share `pages.css` (same tokens, top bar and footer as the app; written by hand).
 - Film, person and cast pages build from the shared pieces in `src/js/17-pages.js`
   (`posterCardHTML`, `personCardHTML`, `pageNavHTML`, `pageFooterHTML`), so a film or a person looks
