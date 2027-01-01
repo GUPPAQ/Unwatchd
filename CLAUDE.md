@@ -90,6 +90,8 @@ Tokens and components live in the "FILM-NIGHT WORLD" block at the end of the `<s
   durations (`--t-fast/med/slow`) and section spacing (`--gap-section`). Its header comment lists the
   values; new components should use these tokens, not new numbers.
 - No emoji as icons. Inline SVG or nothing. Region flags are the exception.
+- `/?example` ("See an example" under the form, `19-example.js`): the results page with two dozen well-known films.
+  While `isExample` is on nothing is saved and `hasScan()` is false; check it in anything new that stores or compares scans.
 - Landing: the whole scan form is one bar (`.ask-bar`: username, optional friend, "Streaming on"
   pill, button) that stacks into a card on phones. "Streaming on" grows the bar itself downwards
   into a card of service chips (a second grid row); picks apply as you tap. While scanning, the bar

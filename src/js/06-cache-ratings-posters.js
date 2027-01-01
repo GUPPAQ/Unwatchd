@@ -81,7 +81,7 @@
     }
 
     async function saveScanToStorage(movies, isFriendMatch) {
-      if (!Array.isArray(movies)) return;
+      if (!Array.isArray(movies) || isExample) return; // the example watchlist is never saved
       assignUniqueScannedSlugs(movies);
       movies.forEach(m => {
         if (!m.imdbId) m.imdbId = getStoredImdbId(m.mediaType, m.id);
@@ -232,6 +232,7 @@
         } else {
           isFriendMatchActive = localStorage.getItem('ps_is_friend_match_active') === 'true';
         }
+        loadLeavingList(currentRegion); // early, so Tonight's pick can already favour films that are leaving
         greetReturningVisitor = true; // the headline says hello until a new scan starts
         const renderCachedGallery = () => {
           try {

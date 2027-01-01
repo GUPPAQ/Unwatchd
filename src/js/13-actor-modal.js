@@ -88,9 +88,13 @@
       Producer: { 'Producer': 1, 'Creator': 0.9, 'Executive Producer': 0.6 },
       Composer: { 'Original Music Composer': 1, 'Music': 1, 'Composer': 1, 'Songs': 0.5, 'Main Title Theme Composer': 0.35 }
     };
+    // Where the sums get it wrong and changing them makes others worse: person id -> film id.
+    const KNOWN_FOR_BY_HAND = { 380: 769 }; // Robert De Niro: GoodFellas, not Joker
     function pickKnownForCredit(person, role = 'Actor') {
       const credits = person && (person.combined_credits || person.movie_credits);
       if (!credits) return null;
+      const byHand = role === 'Actor' && (credits.cast || []).find(m => m.id === KNOWN_FOR_BY_HAND[person.id] && m.media_type !== 'tv' && m.backdrop_path);
+      if (byHand) return byHand;
       const isTv = (m) => (m.media_type || (m.first_air_date ? 'tv' : 'movie')) === 'tv';
       const longRun = (m) => isTv(m) && (m.episode_count || 0) >= 100;
       const usable = (m) => !!((m.title || m.name) && m.backdrop_path && (longRun(m) || !(m.genre_ids || []).some(g => KNOWN_FOR_SKIP_GENRES.includes(g))));

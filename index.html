@@ -2663,6 +2663,25 @@
       text-decoration-color: var(--accent);
     }
 
+    /* Phones: text links are easy to miss with a thumb, so they react a bit outside the words. */
+    @media (max-width: 639px) {
+      .link-btn,
+      .credits-links a {
+        position: relative;
+      }
+
+      .link-btn::after,
+      .credits-links a::after {
+        content: "";
+        position: absolute;
+        inset: -8px -6px;
+      }
+
+      .new-since:not(.hidden) + .leaving-soon[class] {
+        margin-top: 16px;
+      }
+    }
+
     /* ── Buttons ── */
     .btn {
       display: inline-flex;
@@ -4397,6 +4416,44 @@
       white-space: nowrap;
     }
 
+    /* "See an example" under the scan form, and the line on the example itself (19-example.js). */
+    .example-row {
+      margin: 20px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      text-align: center;
+    }
+
+    .example-row .link-btn {
+      margin-left: 4px;
+    }
+
+    .example-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 18px;
+      margin-top: 18px;
+    }
+
+    .example-row.hidden,
+    .example-bar.hidden,
+    .is-example #resultsSubline {
+      display: none;
+    }
+
+    /* The results bar usually makes this room above the headline; the example has none. */
+    body.is-example #resultsHeadline {
+      margin-top: 36px;
+    }
+
+    .example-bar p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
     /* Films that arrived on your services since the last check. */
     .new-since {
       display: flex;
@@ -4798,6 +4855,11 @@
     .pick-where-status {
       color: var(--muted);
       font-size: 14px;
+    }
+
+    .pick-where-status.is-leaving {
+      color: var(--text);
+      font-weight: 500;
     }
 
     .pick-where-status.is-vpn {
@@ -8747,6 +8809,7 @@
               </div>
             </div>
             <p id="formError" role="alert" class="form-error hidden"></p>
+            <p id="exampleRow" class="example-row">Not sure yet? <button id="exampleBtn" type="button" class="link-btn" onclick="openExample()">See an example</button></p>
             <!-- After "Change": what's waiting for you, and the way back to it -->
             <button id="landingBackBtn" type="button" class="landing-return hidden">
               <span id="landingReturnPosters" class="landing-return-posters" aria-hidden="true"></span>
@@ -8790,6 +8853,7 @@
 
         <h2 id="resultsHeadline" class="display display-sm"></h2>
         <p id="resultsSubline" class="results-subline"><span id="resultsWatchlistSlot" class="results-from"></span><span id="resultsSublineText"></span></p>
+        <div id="exampleBar" class="example-bar hidden"><p>Yours will show your own films, on the services you pay for.</p><button type="button" class="btn btn-primary" onclick="tryOwnWatchlist()">Try my watchlist</button></div>
         <p id="scanAge" class="scan-age hidden"><span id="scanAgeText"></span> <button id="scanAgeRefreshBtn" type="button" class="link-btn">Check again</button></p>
         <p id="newSince" class="new-since hidden"><span class="new-since-dot" aria-hidden="true"></span><span><span id="newSinceText"></span> <button id="newSinceBtn" type="button" class="link-btn">Show them</button></span><button id="newSinceDismiss" type="button" class="new-since-dismiss" aria-label="Dismiss" title="Dismiss"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg></button></p>
         <p id="leavingSoon" class="new-since leaving-soon hidden"><span class="new-since-dot" aria-hidden="true"></span><span id="leavingSoonText"></span><button type="button" class="new-since-dismiss" aria-label="Dismiss" title="Dismiss" onclick="dismissLeavingSoon()"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg></button></p>

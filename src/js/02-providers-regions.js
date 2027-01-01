@@ -720,6 +720,7 @@
       }
     }
     let scannedMovies = [];
+    let isExample = false; // the films are the example watchlist (19-example.js), not the visitor's
     let selectedServiceIds = new Set();
     try {
       // Guarded: this runs while the page boots, and a corrupt saved value would otherwise stop every script after it.
