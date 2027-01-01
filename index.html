@@ -4536,8 +4536,15 @@
     .poster-rating-badge {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       margin-left: auto;
+      color: var(--muted);
+    }
+
+    .rating-star {
+      width: 12px;
+      height: 12px;
+      flex: none;
     }
 
     .poster-rating-badge.is-empty {
@@ -4599,6 +4606,16 @@
         display: none;
       }
 
+      /* In your results the poster already says the name, so only the services and rating go under
+         it. (Elsewhere, like More like this, the title stays.) */
+      #activeGridContainer .poster-card-title {
+        display: none;
+      }
+
+      #activeGridContainer .poster-card-meta {
+        margin-top: 0;
+      }
+
       .poster-flag {
         height: 22px;
         padding: 0 7px;
@@ -4606,21 +4623,15 @@
     }
 
     /* When the line runs out of room, the least useful part goes: the year beside three services,
-       then "+1", then (on the very smallest phones) the IMDb logo beside the number. */
-    @container (max-width: 175px) {
+       then (on the very smallest phones) "+1". */
+    @container (max-width: 160px) {
       .poster-services:has(.poster-services-more) + .poster-card-year {
         display: none;
       }
     }
 
-    @container (max-width: 109px) {
+    @container (max-width: 99px) {
       .poster-services-more {
-        display: none;
-      }
-    }
-
-    @container (max-width: 95px) {
-      .poster-services + .poster-card-year + .poster-rating-badge .imdb-logo {
         display: none;
       }
     }
@@ -5752,8 +5763,7 @@
     }
 
     .poster-rating-val {
-      color: var(--text);
-      font-weight: 600;
+      font-weight: 500;
     }
 
     #moviePageView .imdb-rating-badge > span:first-child {
@@ -6310,11 +6320,6 @@
       height: 14px;
       width: auto;
       vertical-align: -2px;
-    }
-
-    .poster-rating-badge .imdb-logo {
-      height: 12px;
-      vertical-align: 0;
     }
 
     #moviePageView .imdb-rating-badge .imdb-logo {
@@ -7505,8 +7510,8 @@
          details line    16/500, text (15 phone); separators faint             year · runtime · genres, person facts
          synopsis        17/400, text-2, 1.55 (16 phone)                       overviews, biographies
          lede            18/400, muted, 1.5 (17 phone)                         the sentence under a big headline
-         card title      14/600, text                                          names under posters and faces
-         card line       13/400, muted                                         year, role, character under them (rating 13/600, text)
+         card title      14/500, text-2                                        names under posters and faces
+         card line       13/400, muted                                         year, role, character under them (rating 13/500, muted)
          field label     13/500, muted                                         the small label over a field
          field value     15/500, text                                          dropdowns and their options
          panel title     serif 1.8rem, text                                    popups, the filter panel
@@ -7569,9 +7574,9 @@
     .poster-card-title[class],
     .person-card-name[class] {
       font-size: 14px !important;
-      font-weight: 600 !important;
+      font-weight: 500 !important;
       line-height: 1.3;
-      color: var(--text);
+      color: var(--text-2);
     }
 
     .poster-card-year[class],
