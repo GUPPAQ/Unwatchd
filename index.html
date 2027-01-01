@@ -6782,27 +6782,38 @@
       font-size: 13px;
     }
 
-    /* Phones: each gets the full width, so the names read in full and there's room for the arrow. */
+    /* Phones: one grey box around everything, the two buttons as full-width rows at the bottom of it
+       with a line between them (no boxes inside the box), so the names read in full. */
     @media (max-width: 639px) {
       .film-watch .wp-more[class] {
         grid-auto-flow: row;
         grid-template-columns: minmax(0, 1fr);
       }
 
+      .film-watch .wp-more[class] {
+        gap: 0;
+      }
+
       .film-watch .wp-more-btn[class] {
-        min-height: 56px;
-        padding: 8px 12px 8px 16px;
+        min-height: 64px;
+        padding: 10px 14px 10px 18px;
+        border: 0;
+        border-top: 1px solid var(--line);
+        border-radius: 0;
       }
 
       .film-watch .wp-more-btn .wp-chevron {
         display: block;
       }
 
-      /* And no frame around them: the service card and the two buttons are cards already. */
       .film-watch .watch-panel[class] {
         padding: 0;
-        border: 0;
-        border-radius: 0 !important;
+        overflow: hidden;
+      }
+
+      .film-watch .wp-feature[class] {
+        padding: 18px;
+        border-radius: 0;
         background: none;
       }
     }
