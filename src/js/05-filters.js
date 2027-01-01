@@ -8,17 +8,7 @@
       'TV Movie': '', 'Thriller': '', 'War': '', 'Western': ''
     };
 
-    const DECADE_ICON_MAP = {
-      'all': '', '2020': '', '2010': '', '2000': '', '1990': '',
-      '1980': '', '1970': '', '1960': '', '1950': '', 'older': '',
-      '2020s': '', '2010s': '', '2000s': '', '1990s': '', '1980s': '',
-      '1970s': '', '1960s': '', '1950s': ''
-    };
 
-    const SORT_ICON_MAP = {
-      'year_desc': '', 'year_asc': '', 'popularity': '',
-      'rating_desc': '', 'az': '', 'za': ''
-    };
 
     // Home Filter State
     let homeFilterSort = 'year_desc';
@@ -710,11 +700,6 @@
       syncHomeFilterButtonState();
     }
 
-    // Aliases
-    function toggleHomeFilterSheet(e) { toggleHomeFilterDropdown(e); }
-    function openHomeFilterSheet() { openHomeFilterDropdown(); }
-    function closeHomeFilterSheet() { closeHomeFilterDropdown(); }
-
     async function ensureRuntimesFetched() {
       const missing = scannedMovies.filter(m => !m.runtime || m.runtime === 0);
       if (missing.length === 0) return;
@@ -733,30 +718,6 @@
       }));
       if (window.homeFilterRuntime && window.homeFilterRuntime !== 'all') {
         applyFiltersAndRender();
-      }
-    }
-
-    function setHomeRating(val) {
-      homeFilterRating = val;
-      window.homeFilterRating = val;
-      currentPage = 1;
-      renderAllCustomFilters('home');
-      applyFiltersAndRender();
-      syncHomeFilterButtonState();
-      if (val !== 'all') {
-        syncWatchlistImdbRatings(scannedMovies);
-      }
-    }
-
-    function setHomeRuntime(val) {
-      homeFilterRuntime = val;
-      window.homeFilterRuntime = val;
-      currentPage = 1;
-      renderAllCustomFilters('home');
-      applyFiltersAndRender();
-      syncHomeFilterButtonState();
-      if (val !== 'all') {
-        ensureRuntimesFetched();
       }
     }
 

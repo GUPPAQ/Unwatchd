@@ -19,10 +19,6 @@
       return { rating: null, label: 'IMDb', source: 'imdb' };
     }
 
-    function resolveAndFetchMovieImdbRating(movieObj) {
-      enqueueImdbResolution(movieObj, false);
-    }
-
     function getCachedRating(movieObj) {
       if (!movieObj) return null;
       const mediaType = movieObj.mediaType || movieObj.media_type || (movieObj.name && !movieObj.title ? 'tv' : 'movie');
