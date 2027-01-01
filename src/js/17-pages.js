@@ -57,13 +57,14 @@
     }
 
     function hasScan() {
-      return typeof scannedMovies !== 'undefined' && scannedMovies.length > 0;
+      return typeof scannedMovies !== 'undefined' && scannedMovies.length > 0 && !isExample;
     }
 
     // From a film or person page to the start page, ready to type a username.
     function scanFromPage(source) {
       if (source) trackEvent(source);
       goHomeFromPage();
+      closeExample(); // film pages opened from the example watchlist invite you to scan too
       window.scrollTo({ top: 0 });
       const input = document.getElementById('usernameInput');
       if (input) { try { input.focus({ preventScroll: true }); } catch (e) { logIgnored('scanFromPage', e); } }

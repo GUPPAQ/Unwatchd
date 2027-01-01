@@ -6,6 +6,7 @@
     // 10-home-results.js can run before this file's lines have executed during page load.
     var tonightPickKey = null;        // `${mediaType}_${id}` of the film the pick card shows
     var currentTonightPick = null;
+    var tonightPickAt = 0;            // when the current pick was first drawn; 0 once you've asked for another
     var scanPanelExpanded = false;    // true after "Change" is pressed, until the next scan starts
 
     function movieKeyOf(m) { return `${m.mediaType || 'movie'}_${m.id}`; }
@@ -54,6 +55,13 @@
         headline.innerHTML = `<em>${streaming.toLocaleString()}</em> of ${whose} ${streaming === 1 ? 'is' : 'are'} yours to watch tonight.`;
       } else {
         headline.textContent = `None of ${whose} are on your services tonight.`;
+      }
+      if (isExample) {
+        const these = `these ${filmsCount(total)}`;
+        const onWhat = noServices ? `streaming in ${escapeHTML(hereName)}` : 'on your services';
+        headline.innerHTML = `<span class="headline-greet">An example watchlist.</span>${streaming > 0
+          ? `<em>${streaming}</em> of ${these} ${streaming === 1 ? 'is' : 'are'} ${onWhat}.`
+          : `None of ${these} are ${onWhat}.`}`;
       }
       const greeting = greetReturningVisitor ? returnGreeting() : '';
       document.getElementById('resultsSubline')?.classList.toggle('is-greeted', !!greeting);
@@ -106,7 +114,7 @@
       let text = '';
       try {
         const at = Number(localStorage.getItem('ps_scanned_at'));
-        if (at > 0 && scannedMovies.length && !isScanning && inviteUsername(localStorage.getItem('ps_username'))) text = scanAgeText(Date.now() - at);
+        if (at > 0 && scannedMovies.length && !isScanning && !isExample && inviteUsername(localStorage.getItem('ps_username'))) text = scanAgeText(Date.now() - at);
       } catch (e) { logIgnored('renderScanAge', e); }
       const label = document.getElementById('scanAgeText');
       if (label) label.textContent = text ? `${text} Streaming catalogues change every week.` : '';
@@ -143,7 +151,11 @@
     // About a megabyte at most; nothing runs on a Save-Data connection or while a scan runs.
     async function autoCheckAvailability() {
       try {
-        if (isScanning || !scannedMovies.length || document.hidden) return;
+        if (isScanning || !scannedMovies.length || isExample) return;
+        if (document.hidden) { // opened in a background tab: check once it's looked at
+          document.addEventListener('visibilitychange', () => autoCheckAvailability(), { once: true });
+          return;
+        }
         if (navigator.connection && navigator.connection.saveData) return;
         const last = Math.max(Number(localStorage.getItem('ps_scanned_at')) || 0, Number(localStorage.getItem('ps_daily_check_at')) || 0);
         if (Date.now() - last < 20 * 3600 * 1000) return;
@@ -271,7 +283,10 @@
           leavingLists[region] = { status: 'done', byService };
           if (region !== currentRegion || isScanning || !scannedMovies.length) return;
           const isSubscribed = buildSubscribedMatcher();
-          if (scannedMovies.some(m => leavingForYou(m, isSubscribed))) applyFiltersAndRender();
+          if (!scannedMovies.some(m => leavingForYou(m, isSubscribed))) return;
+          // The list came just after the first pick was drawn: choose again, now that it can count.
+          if (tonightPickAt && Date.now() - tonightPickAt < 1000) tonightPickKey = null;
+          applyFiltersAndRender();
         })
         .catch(e => { logIgnored('loadLeavingList', e); });
     }
@@ -482,6 +497,14 @@
       return allowed.length ? allowed : pool;
     }
 
+    // Films you're about to lose come up about four times as often; otherwise it's a fair draw.
+    function drawPick(pool) {
+      const isSubscribed = buildSubscribedMatcher();
+      const weights = pool.map(m => (leavingForYou(m, isSubscribed) ? 4 : 1));
+      let at = Math.random() * weights.reduce((sum, w) => sum + w, 0);
+      return pool.find((m, i) => (at -= weights[i]) < 0) || pool[pool.length - 1];
+    }
+
     // The pick comes from the visible "Streaming" tab, so filters (genre, length...) shape it.
     // It stays put while it's still in that list, and only changes on "Another pick".
     function renderTonightPick() {
@@ -495,8 +518,9 @@
       }
       let pick = pool.find(m => movieKeyOf(m) === tonightPickKey);
       if (!pick) {
-        pick = pool[Math.floor(Math.random() * pool.length)];
+        pick = drawPick(pool);
         tonightPickKey = movieKeyOf(pick);
+        tonightPickAt = Date.now();
       }
       fillTonightPick(pick, pool.length);
       card.classList.remove('hidden');
@@ -599,12 +623,13 @@
         else {
           const logoUrl = getProviderLogoUrl(serviceName);
           const others = viaVpn ? [] : [...new Set(local.map(cleanProviderName))].filter(n => n !== serviceName);
-          const status = viaVpn
+          const leaving = viaVpn ? null : leavingForYou(m);
+          const status = leaving ? leavingText(leaving) : viaVpn
             ? `Needs a VPN set to ${regionInText(region)}`
             : others.length
               ? `Also on ${others.length === 1 ? others[0] : `${others[0]} and ${others.length - 1} more`}`
               : isFreeService(serviceName) ? 'Free to watch' : (selectedServiceIds.size === 0 ? `Streaming in ${regionInText(currentRegion)}` : 'Included with your subscription');
-          where.innerHTML = `<span class="pick-where-logo">${logoUrl ? `<img src="${escapeHTML(logoUrl)}" alt="">` : ''}</span><span class="pick-where-text"><span class="pick-where-name">${escapeHTML(serviceName)}</span><span class="pick-where-status${viaVpn ? ' is-vpn' : ''}">${escapeHTML(status)}</span></span>`;
+          where.innerHTML = `<span class="pick-where-logo">${logoUrl ? `<img src="${escapeHTML(logoUrl)}" alt="">` : ''}</span><span class="pick-where-text"><span class="pick-where-name">${escapeHTML(serviceName)}</span><span class="pick-where-status${viaVpn ? ' is-vpn' : leaving ? ' is-leaving' : ''}">${escapeHTML(status)}</span></span>`;
         }
       }
 
@@ -634,8 +659,9 @@
       const pool = pickPool();
       const others = pool.filter(m => movieKeyOf(m) !== tonightPickKey);
       if (others.length === 0) return;
-      const pick = others[Math.floor(Math.random() * others.length)];
+      const pick = drawPick(others);
       tonightPickKey = movieKeyOf(pick);
+      tonightPickAt = 0;
       // Start loading the next film's still at once; when it's ready (or after a short wait),
       // swap title, details and image in the same frame and fade the old still out on top.
       // Tapping again before it lands just retargets to the newer pick.
@@ -722,11 +748,15 @@
       if (!full || !bar) return;
       const resultsVisible = !!(el.resultsSection && !el.resultsSection.classList.contains('hidden'));
       const hasResults = resultsVisible && scannedMovies.length > 0 && !isScanning;
+      document.body.classList.toggle('is-example', isExample);
+      const exampleBar = document.getElementById('exampleBar');
+      if (exampleBar) exampleBar.classList.toggle('hidden', !(isExample && hasResults));
+      syncExampleLink();
       // A film page drawn before a saved scan came back may carry the scan invitations: hide them.
-      document.body.classList.toggle('has-scan', scannedMovies.length > 0);
+      document.body.classList.toggle('has-scan', hasScan());
       const compact = hasResults && !scanPanelExpanded;
       full.classList.toggle('hidden', compact);
-      bar.classList.toggle('hidden', !compact);
+      bar.classList.toggle('hidden', !compact || isExample);
       // "Change" opens a clean start page: the results wait behind "Back to your results".
       const landingMode = hasResults && scanPanelExpanded;
       document.body.classList.toggle('landing-mode', landingMode);
@@ -735,7 +765,7 @@
         back.classList.toggle('hidden', !landingMode);
         if (landingMode) fillLandingReturn();
       }
-      if (!compact) return;
+      if (!compact || isExample) return;
 
       const user = (localStorage.getItem('ps_username') || (el.usernameInput && el.usernameInput.value) || '').trim();
       const friend = isFriendMatchActive ? (localStorage.getItem('ps_friend_username') || '').trim() : '';
@@ -761,6 +791,12 @@
 
       const friendBtn = document.getElementById('scanCompactFriendBtn');
       if (friendBtn) friendBtn.classList.toggle('hidden', isFriendMatchActive);
+    }
+
+    // "See an example" is for people without results of their own, and out of the way of a scan.
+    function syncExampleLink() {
+      const row = document.getElementById('exampleRow');
+      if (row) row.classList.toggle('hidden', isScanning || scannedMovies.length > 0);
     }
 
     // One chip per selected service with films on it, plus "All". A chip narrows the grid

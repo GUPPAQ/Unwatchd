@@ -24,7 +24,9 @@ export const EVENTS = new Set([
   'form_empty',       // "Find my films" with no username
   'form_invalid',     // a username Letterboxd can't have (spaces, dots, a display name...)
   'form_friend_only', // a friend's name but not your own
-  'form_same'         // your own name in the friend field too
+  'form_same',        // your own name in the friend field too
+  'example_open',     // "See an example" on the start page
+  'example_try'       // "Try my watchlist" on the example
 ]);
 
 export default async function handler(req, res) {

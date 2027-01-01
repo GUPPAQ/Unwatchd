@@ -323,7 +323,7 @@
       box.classList.toggle('hidden', notes.length === 0);
     };
     function resetUI() {
-      isScanning = false; cancelRequested = false;
+      isScanning = false; cancelRequested = false; syncExampleLink();
       const startBtn = document.getElementById('startButton');
       if (startBtn) { startBtn.disabled = false; startBtn.innerHTML = 'Find my films'; }
       if (el.usernameInput) el.usernameInput.disabled = false; if (el.friendInput) el.friendInput.disabled = false; if (el.regionSelect) el.regionSelect.disabled = false; if (el.regionContainer) el.regionContainer.classList.remove('opacity-50', 'pointer-events-none');
@@ -333,6 +333,7 @@
     if (el.startButton) {
       el.startButton.addEventListener('click', async () => {
         if (isScanning) return;
+        closeExample();
         trackEvent('scan_press');
         const browserEl = document.getElementById('serviceBrowser');
         if (browserEl && !browserEl.classList.contains('hidden')) {
@@ -354,7 +355,8 @@
         trackEvent('scan_start');
         greetReturningVisitor = false;
         const myScanSessionId = ++activeScanSessionId; scanPanelExpanded = false; tonightPickKey = null;
-        isScanning = true; cancelRequested = false; if (el.startButton) el.startButton.disabled = true; if (el.usernameInput) el.usernameInput.disabled = true; if (el.friendInput) el.friendInput.disabled = true; if (el.clearSyncBtn) el.clearSyncBtn.classList.add('hidden'); if (el.removeFriendBtn) el.removeFriendBtn.classList.add('hidden'); { const pill = document.getElementById('servicePill'); if (pill) pill.disabled = true; } if (el.startButton) el.startButton.innerHTML = '<span class="animate-pulse">Scanning...</span>';
+        loadLeavingList(currentRegion); // ready by the time the results are
+        isScanning = true; cancelRequested = false; syncExampleLink(); if (el.startButton) el.startButton.disabled = true; if (el.usernameInput) el.usernameInput.disabled = true; if (el.friendInput) el.friendInput.disabled = true; if (el.clearSyncBtn) el.clearSyncBtn.classList.add('hidden'); if (el.removeFriendBtn) el.removeFriendBtn.classList.add('hidden'); { const pill = document.getElementById('servicePill'); if (pill) pill.disabled = true; } if (el.startButton) el.startButton.innerHTML = '<span class="animate-pulse">Scanning...</span>';
         const previousScan = scannedMovies.slice(); homeFilterNewOnly = false; homeFilterLeavingOnly = false; // compared with the new scan, for "New" markers
         scannedMovies = []; if (el.resultsSection) el.resultsSection.classList.add('hidden');
         if (el.filterSearch) el.filterSearch.value = ''; if (el.clearResultsBtn) el.clearResultsBtn.classList.add('hidden');
@@ -481,6 +483,7 @@
           if (myScanSessionId !== activeScanSessionId || cancelRequested) return;
           if (el.progressSection) el.progressSection.classList.add('hidden');
           let msg = err.message || '';
+          let msgHtml = '';
           trackEvent(msg.startsWith('USER_NOT_FOUND:') ? 'fail_not_found'
             : msg.startsWith('PROXY_FAILURE:') ? 'fail_reach'
             : msg.startsWith('WATCHLIST_EMPTY:') ? 'fail_empty'
@@ -493,13 +496,17 @@
             msg = `Couldn't reach Letterboxd right now. That's a problem on our side, not your privacy settings. Please try again in a moment.`;
           } else if (msg.startsWith('WATCHLIST_EMPTY:')) {
             const u = msg.split(':')[1];
-            msg = `Letterboxd shows no films on ${u}'s watchlist. If that's wrong, the watchlist may be hidden in their Letterboxd privacy settings.`;
+            // Usually a private watchlist, which looks the same as an empty one from here.
+            const own = u === inviteUsername(el.usernameInput ? el.usernameInput.value : '');
+            msgHtml = `We found ${escapeHTML(u)}, but the watchlist looks empty. If it isn't, it's probably private. ${own
+              ? 'Make it public in <a class="link-btn" href="https://letterboxd.com/settings/" target="_blank" rel="noopener">your Letterboxd settings</a> and try again.'
+              : 'Only they can make it public, in their Letterboxd settings.'}`;
           } else if (msg.startsWith('PARSE_FAILURE:')) {
             const u = msg.split(':')[1];
             msg = `We reached Letterboxd but couldn't read ${u}'s watchlist. Letterboxd may have changed its page. This is on our side, please try again later.`;
           }
           if (el.formError) {
-            el.formError.textContent = msg;
+            if (msgHtml) el.formError.innerHTML = msgHtml; else el.formError.textContent = msg;
             el.formError.classList.remove('hidden');
           }
           resetUI();
