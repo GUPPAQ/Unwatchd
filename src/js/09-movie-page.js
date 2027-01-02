@@ -657,6 +657,7 @@
       const wrapper = document.getElementById('trailerIframeWrapper');
       const titleEl = document.getElementById('trailerModalTitle');
       if (!modal || !wrapper) return;
+      trackEvent('tap_trailer');
 
       titleEl.textContent = movieTitle ? `${movieTitle} — Official Trailer` : 'Official Trailer';
 

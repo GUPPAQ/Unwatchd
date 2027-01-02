@@ -428,14 +428,26 @@
     const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     // Anonymous funnel counts (api/event.js): only the event's name is sent, nothing about you.
     // Fire-and-forget; never in the way of anything.
-    function trackEvent(name) {
+    function trackEvent(name) { sendCount(`/api/event?e=${encodeURIComponent(name)}`); }
+    // After a finished scan: which services were picked, and roughly how big the watchlist is.
+    // Each adds 1 to its own total on the server; no username goes along.
+    function trackScanDetails(films, serviceNames) {
+      const size = films <= 100 ? '1-100' : films <= 250 ? '101-250' : films <= 500 ? '251-500' : films <= 1000 ? '501-1000' : 'over 1000';
+      const services = [...new Set(serviceNames.map(cleanNormalize))];
+      sendCount('/api/event', [`size:${size}`, ...(services.length ? services : ['none']).map(s => `service:${s}`)].join('\n'));
+    }
+    function sendCount(url, body) {
       try {
         if (!/(^|\.)unwatchd\.online$/.test(location.hostname)) return; // not from previews or local copies
-        const url = `/api/event?e=${encodeURIComponent(name)}`;
-        if (navigator.sendBeacon) navigator.sendBeacon(url);
-        else fetch(url, { method: 'POST', keepalive: true }).catch(() => {});
+        if (navigator.sendBeacon) navigator.sendBeacon(url, body);
+        else fetch(url, { method: 'POST', body, keepalive: true }).catch(() => {});
       } catch (e) { /* counting must never break the page */ }
     }
+    // Which watch links get used. Listens on the way down, so a link's own handler can't hide the tap.
+    document.addEventListener('click', e => {
+      const link = e.target.closest?.('a.pick-watch, a.wp-watch, a.wp-row-pop');
+      if (link) trackEvent(link.matches('.pick-watch') ? 'tap_watch_pick' : link.matches('.wp-watch') ? 'tap_watch_film' : 'tap_watch_other');
+    }, true);
 
     const REGION_META = { SE: { name: 'Sweden', flag: '🇸🇪' }, US: { name: 'United States', flag: '🇺🇸' }, GB: { name: 'United Kingdom', flag: '🇬🇧' }, CA: { name: 'Canada', flag: '🇨🇦' }, AU: { name: 'Australia', flag: '🇦🇺' }, IE: { name: 'Ireland', flag: '🇮🇪' }, NZ: { name: 'New Zealand', flag: '🇳🇿' }, DE: { name: 'Germany', flag: '🇩🇪' }, FR: { name: 'France', flag: '🇫🇷' }, IT: { name: 'Italy', flag: '🇮🇹' }, ES: { name: 'Spain', flag: '🇪🇸' }, NL: { name: 'Netherlands', flag: '🇳🇱' }, PL: { name: 'Poland', flag: '🇵🇱' }, BR: { name: 'Brazil', flag: '🇧🇷' }, MX: { name: 'Mexico', flag: '🇲🇽' }, IN: { name: 'India', flag: '🇮🇳' }, JP: { name: 'Japan', flag: '🇯🇵' }, KR: { name: 'South Korea', flag: '🇰🇷' }, NO: { name: 'Norway', flag: '🇳🇴' }, DK: { name: 'Denmark', flag: '🇩🇰' }, FI: { name: 'Finland', flag: '🇫🇮' }, AT: { name: 'Austria', flag: '🇦🇹' }, CH: { name: 'Switzerland', flag: '🇨🇭' }, BE: { name: 'Belgium', flag: '🇧🇪' }, PT: { name: 'Portugal', flag: '🇵🇹' }, AR: { name: 'Argentina', flag: '🇦🇷' }, TR: { name: 'Turkey', flag: '🇹🇷' }, PH: { name: 'Philippines', flag: '🇵🇭' } };
     // A region's name as it reads inside a sentence: "streaming in the United States", "Which do

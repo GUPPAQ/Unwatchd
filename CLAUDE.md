@@ -50,6 +50,13 @@ After changing anything in `src/` or Tailwind classes in `index.html`:
 
 Commit the regenerated `app.js` and `styles.css` together with the source change.
 
+## Counters
+- Anonymous totals only, in Upstash: `trackEvent()` in `01-core.js` -> `api/event.js` (the `EVENTS` list) -> `/api/stats`.
+  Each finished scan also adds 1 per picked service and 1 to a watchlist size group (`trackScanDetails()`).
+  Never a username, an IP address or several values stored together. `privacy.html` describes what is counted:
+  update it, and its date, when adding a kind of counter.
+- `api/_services.js` is **generated** by the build from `ALLOWED_SERVICES`; commit it too.
+
 ## Scan data
 - Film matching (`findBestMediaMatch` in `src/js/11-search-matching.js`) follows rules measured
   against real data; the comment above `findBestTmdbMatch` explains them. After changing it,

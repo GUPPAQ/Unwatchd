@@ -478,6 +478,7 @@
             setScanNotice(incompleteNotes);
             syncWatchlistImdbRatings(scannedMovies);
             trackEvent('scan_done');
+            trackScanDetails(myTitles.length, currentProviders.filter(p => selectedServiceIds.has(p.id)).map(p => p.name));
           }, 600);
         } catch (err) {
           if (myScanSessionId !== activeScanSessionId || cancelRequested) return;
