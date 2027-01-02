@@ -547,15 +547,80 @@
       return info;
     }
 
+    // Is this film still the one on the card? Compared by film, not by object: every redraw of the
+    // results makes new copies, and a lookup that started before a redraw must still be used.
+    function isTonightPick(m) { return !!currentTonightPick && movieKeyOf(currentTonightPick) === movieKeyOf(m); }
+
     // Synopsis for the pick shown now (filled in when the lookup lands). Two lines at most.
+    var tonightPickOverview = '';
     function fillTonightPickText(m, info) {
-      if (currentTonightPick !== m) return;
-      const overview = document.getElementById('tonightPickOverview');
-      if (overview) overview.textContent = info ? info.overview : '';
+      if (!isTonightPick(m)) return;
+      tonightPickOverview = info ? info.overview : '';
+      fitTonightPickText();
+    }
+
+    // Two lines that end on a whole word. (The CSS clamp would cut in the middle of one.)
+    function fitTonightPickText() {
+      const p = document.getElementById('tonightPickOverview');
+      if (!p) return;
+      p.textContent = tonightPickOverview;
+      if (!p.clientHeight) return; // not on screen yet, see below
+      const fits = () => p.scrollHeight <= p.clientHeight + 2;
+      if (fits()) return;
+      const words = tonightPickOverview.split(/\s+/);
+      const upTo = n => { p.textContent = `${words.slice(0, n).join(' ').replace(/[,;:.\-–—]+$/, '')}…`; };
+      let lo = 1, hi = words.length - 1;
+      while (lo < hi) {
+        const mid = Math.ceil((lo + hi) / 2);
+        upTo(mid);
+        if (fits()) lo = mid; else hi = mid - 1;
+      }
+      upTo(lo);
+    }
+    // Measured again whenever the card gets another width: shown after being hidden, or resized.
+    {
+      const card = document.querySelector('.pick-card');
+      let width = 0;
+      if (card && 'ResizeObserver' in window) new ResizeObserver(() => { if (card.clientWidth !== width) { width = card.clientWidth; fitTonightPickText(); if (width && currentTonightPick) shadeTonightPick(currentTonightPick); } }).observe(card);
+    }
+
+    // How dark the patch behind the pick's words has to be for this still. Looks at a thumbnail of
+    // it: how bright the lower left is, where the words are. A dark still keeps nearly all its
+    // light, a white one gets the full shade (also the default, until this is known).
+    // /tmdb-img/ is TMDB's images on our own address (vercel.json), so the canvas may read them.
+    var tonightPickShades = new Map();
+    function shadeTonightPick(m) {
+      const card = document.querySelector('.pick-card');
+      if (!card) return;
+      const cols = Math.min(46, Math.round(620 / Math.max(card.clientWidth, 1) * 48)); // how far the words reach, out of 48
+      const key = `${movieKeyOf(m)}_${cols}`;
+      if (tonightPickShades.has(key)) { card.style.setProperty('--shade', tonightPickShades.get(key)); return; }
+      card.style.removeProperty('--shade');
+      const still = (m.backdrop || '').split('/').pop();
+      if (!still || window.innerWidth < 900) return; // narrower: the words are under the picture
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const w = 48, h = 27, canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(img, 0, 0, w, h);
+          const px = ctx.getImageData(1, 11, cols, 15).data; // behind the words, from the title down
+          const light = [];
+          for (let i = 0; i < px.length; i += 4) light.push(0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]);
+          light.sort((a, b) => a - b);
+          const bright = light[Math.floor(light.length * 0.9)];
+          const shade = Math.min(0.74, Math.max(0.2, 1 - 66 / Math.max(bright, 1)));
+          tonightPickShades.set(key, shade.toFixed(2));
+          if (isTonightPick(m)) card.style.setProperty('--shade', shade.toFixed(2));
+        } catch (e) { logIgnored('shadeTonightPick', e); }
+      };
+      img.src = `/tmdb-img/w300/${still}`;
     }
 
     function fillTonightPick(m, poolSize) {
       currentTonightPick = m;
+      shadeTonightPick(m);
       const card = document.getElementById('tonightPick');
       const img = document.getElementById('tonightPickBackdrop');
       if (img) {
@@ -573,14 +638,14 @@
         const known = tonightPickInfoCache.has(key) && !tonightPickInfoCache.get(key).logo;
         card.classList.toggle('logo-pending', !known);
         fillTonightPickText(m, tonightPickInfoCache.get(key));
-        const settle = () => { if (currentTonightPick === m) card.classList.remove('logo-pending'); };
+        const settle = () => { if (isTonightPick(m)) card.classList.remove('logo-pending'); };
         setTimeout(settle, 1500); // a slow lookup never hides the title for long
         loadTonightPickInfo(m).then((info) => {
-          if (currentTonightPick !== m) return; // a newer pick replaced this one meanwhile
+          if (!isTonightPick(m)) return; // a newer pick replaced this one meanwhile
           fillTonightPickText(m, info);
           const url = info.logo;
           if (!url) { settle(); return; }
-          logo.onload = () => { if (currentTonightPick === m) { logo.classList.remove('hidden'); card.classList.add('has-logo'); settle(); } };
+          logo.onload = () => { if (isTonightPick(m)) { logo.classList.remove('hidden'); card.classList.add('has-logo'); settle(); } };
           logo.onerror = settle;
           logo.alt = m.title || '';
           logo.src = url;
