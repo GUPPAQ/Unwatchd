@@ -1,7 +1,9 @@
 // Usage numbers from the anonymous counters: scans and unique watchlists (api/proxy.js), and
 // the scan funnel (api/event.js: start page opened, scan pressed, started, done, and why scans
-// failed), in total and per day for the last 30 days (UTC), newest first. Only aggregate counts.
-import { EVENTS } from './event.js';
+// failed, which buttons get used), in total and per day for the last 30 days (UTC), newest
+// first. Also how many scans had each service picked, and how big the watchlists were, in
+// total only. Only aggregate counts.
+import { EVENTS, SIZES } from './event.js';
 
 export default async function handler(req, res) {
   const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
@@ -21,7 +23,9 @@ export default async function handler(req, res) {
     ['PFCOUNT', 'watchlists:all'],
     ...days.flatMap(d => [['GET', `scans:${d}`], ['PFCOUNT', `watchlists:${d}`]]),
     ...events.map(e => ['GET', `events:${e}:total`]),
-    ...days.flatMap(d => events.map(e => ['GET', `events:${e}:${d}`]))
+    ...days.flatMap(d => events.map(e => ['GET', `events:${e}:${d}`])),
+    ['HGETALL', 'scans:services'],
+    ['HGETALL', 'scans:sizes']
   ];
 
   try {
@@ -31,7 +35,12 @@ export default async function handler(req, res) {
       body: JSON.stringify(commands),
       signal: AbortSignal.timeout(4000)
     });
-    const out = (await r.json()).map(x => Number(x.result) || 0);
+    const results = (await r.json()).map(x => x.result);
+    // A Redis hash comes back as [name, count, name, count...]
+    const pairs = flat => Array.from({ length: (flat || []).length / 2 }, (_, i) => [flat[i * 2], Number(flat[i * 2 + 1]) || 0]);
+    const sizes = Object.fromEntries(pairs(results.pop()));
+    const services = Object.fromEntries(pairs(results.pop()).sort((a, b) => b[1] - a[1]));
+    const out = results.map(x => Number(x) || 0);
     const evTotalsAt = 2 + days.length * 2;
     const evDaysAt = evTotalsAt + events.length;
     const funnel = Object.fromEntries(events.map((e, j) => [e, out[evTotalsAt + j]]));
@@ -39,6 +48,8 @@ export default async function handler(req, res) {
       totalScans: out[0],
       uniqueWatchlists: out[1],
       funnel, // counted since the funnel counter went live, so smaller than totalScans at first
+      servicesPicked: services, // finished scans with each service picked, most picked first
+      watchlistSizes: Object.fromEntries(SIZES.map(s => [`${s} films`, sizes[s] || 0])),
       last30Days: days.map((day, i) => ({
         day,
         scans: out[2 + i * 2],

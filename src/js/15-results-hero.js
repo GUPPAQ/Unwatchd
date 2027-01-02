@@ -724,6 +724,7 @@
       const pool = pickPool();
       const others = pool.filter(m => movieKeyOf(m) !== tonightPickKey);
       if (others.length === 0) return;
+      trackEvent('tap_another_pick');
       const pick = drawPick(others);
       tonightPickKey = movieKeyOf(pick);
       tonightPickAt = 0;
