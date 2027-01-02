@@ -1323,6 +1323,7 @@
       --faint: #8a857d;
       --accent: #ff5a36;
       --accent-soft: #ff7a5c;
+      --edge: rgba(255, 255, 255, 0.08); /* the faint edge inside pictures, so dark ones don't melt into the page */
       --serif: 'DM Serif Display', Georgia, serif;
       --sans: 'DM Sans', system-ui, sans-serif;
       --pad: 20px;
@@ -3621,6 +3622,47 @@
       }
     }
 
+    /* The lines under the headline share one row from 640px. The space sits on the lines
+       themselves, so nothing is left behind when there are none. */
+    @media (min-width: 640px) {
+      .results-info {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: 28px;
+      }
+
+      .results-info > * {
+        margin: 16px 0 0;
+      }
+
+      .results-info .results-subline[class],
+      .results-info .scan-age {
+        font-size: 15px !important;
+      }
+
+      .results-info .example-bar {
+        flex: 1 1 100%;
+      }
+
+      .results-info .notices:not(:has(> :not(.hidden))) {
+        display: none;
+      }
+
+      .results-info .new-since {
+        align-items: center;
+        margin: 0;
+      }
+
+      .results-info .new-since-dot {
+        transform: none;
+      }
+
+      .results-info .new-since-dismiss {
+        margin-block: -5px;
+      }
+    }
+
     .new-since .link-btn {
       margin-left: 4px;
       white-space: nowrap;
@@ -3744,7 +3786,7 @@
        sit over its lower left, on a dark fade so they stay readable (on phones: the still on top,
        the words under it). */
     .pick {
-      margin-top: 40px;
+      margin-top: 52px;
     }
 
     .pick.hidden {
@@ -3761,10 +3803,21 @@
       grid-template-columns: minmax(0, 1fr);
       min-height: clamp(460px, 42vw, 640px);
       overflow: hidden;
-      border: 1px solid var(--line);
       border-radius: 22px;
       background: var(--surface);
       isolation: isolate;
+    }
+
+    /* No frame round the picture, just the same faint edge as the posters. */
+    .pick-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 1px var(--edge);
+      pointer-events: none;
+      transition: box-shadow var(--t-fast);
     }
 
     .pick-art {
@@ -3792,24 +3845,15 @@
       visibility: hidden;
     }
 
-    /* Darkened towards the lower left, where the words are, and clear where the picture is. */
+    /* Dark only behind the words (a soft shape from the lower left); the picture stays clear. */
     .pick-art::after {
       content: '';
       position: absolute;
       inset: 0;
       pointer-events: none;
       background:
-        linear-gradient(to right, rgba(10, 10, 11, 0.9) 0%, rgba(10, 10, 11, 0.7) 32%, rgba(10, 10, 11, 0.28) 50%, rgba(10, 10, 11, 0) 68%),
-        linear-gradient(to top, rgba(10, 10, 11, 0.85) 0%, rgba(10, 10, 11, 0) 55%);
-    }
-
-    /* Smaller laptops: the words reach further into the picture, so the dark does too. */
-    @media (max-width: 1279px) {
-      .pick-art::after {
-        background:
-          linear-gradient(to right, rgba(10, 10, 11, 0.92) 0%, rgba(10, 10, 11, 0.78) 36%, rgba(10, 10, 11, 0.42) 56%, rgba(10, 10, 11, 0) 80%),
-          linear-gradient(to top, rgba(10, 10, 11, 0.85) 0%, rgba(10, 10, 11, 0) 60%);
-      }
+        radial-gradient(ellipse 66% 92% at 0% 100%, rgba(10, 10, 11, 0.7) 0%, rgba(10, 10, 11, 0.55) 34%, rgba(10, 10, 11, 0.3) 62%, rgba(10, 10, 11, 0.1) 84%, rgba(10, 10, 11, 0) 100%),
+        linear-gradient(to top, rgba(10, 10, 11, 0.5) 0%, rgba(10, 10, 11, 0) 24%);
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -3826,7 +3870,6 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      gap: 14px;
       min-width: 0;
       max-width: min(46rem, 70%);
       padding: clamp(28px, 3.4vw, 56px);
@@ -3848,12 +3891,11 @@
     /* The whole card opens the film; its buttons keep their own actions. */
     .pick-card {
       cursor: pointer;
-      transition: border-color var(--t-fast);
     }
 
     @media (hover: hover) and (pointer: fine) {
-      .pick-card:hover {
-        border-color: var(--line-strong);
+      .pick-card:hover::after {
+        box-shadow: inset 0 0 0 1px var(--line-strong);
       }
 
       .pick-card:hover .pick-title {
@@ -3886,6 +3928,15 @@
     .pick-meta {
       color: var(--muted);
       font-size: 15px;
+    }
+
+    /* The gaps down the card: details close to the title they belong to, more before the buttons. */
+    .pick-body .pick-meta {
+      margin-bottom: 12px;
+    }
+
+    .pick-body .pick-overview {
+      margin-bottom: 18px;
     }
 
     /* Details line (metaLineHTML): every part has a dot before it, and the one that lands first on
@@ -3933,7 +3984,7 @@
       line-height: 1.55;
       -webkit-line-clamp: 2; /* a taste of the story; the whole card opens the film page */
       -webkit-box-orient: vertical;
-      max-width: 38rem;
+      max-width: 33rem;
       min-height: calc(1.55em * 2);
     }
 
@@ -3948,7 +3999,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-top: 2px;
+      margin-bottom: 22px;
     }
 
     .pick-where-logo {
@@ -4002,6 +4053,7 @@
       flex-direction: column;
       justify-content: flex-end;
       min-height: clamp(76px, 8.4vw, 124px);
+      margin-bottom: 16px;
     }
 
     .pick-name .pick-title {
@@ -4054,7 +4106,6 @@
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 6px;
     }
 
     .pick-watch {
@@ -4150,8 +4201,23 @@
       }
 
       .pick-body {
-        gap: 12px;
         padding: 0 18px 20px;
+      }
+
+      .pick-name {
+        margin-bottom: 12px;
+      }
+
+      .pick-body .pick-meta {
+        margin-bottom: 10px;
+      }
+
+      .pick-body .pick-overview {
+        margin-bottom: 16px;
+      }
+
+      .pick-where {
+        margin-bottom: 18px;
       }
 
       /* Phones: Watch across the width, Trailer and Another pick sharing the row under it. */
@@ -4294,6 +4360,12 @@
       justify-content: flex-end;
     }
 
+    /* The last text button's own padding would leave its words short of the right edge. */
+    .results-tools:has(> :last-child:is(.ghost-btn, :has(> .ghost-btn))),
+    .film-watch .section-head-end {
+      margin-right: -14px;
+    }
+
     /* min-width 0: the field gives way on narrow phones instead of pushing the row (and with it
        the whole page) past the screen edge. */
     .filter-field {
@@ -4415,7 +4487,7 @@
     .poster-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px 10px;
+      gap: 24px 12px;
       min-height: 300px;
       align-content: start;
     }
@@ -4423,14 +4495,14 @@
     @media (min-width: 560px) {
       .poster-grid {
         grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-        gap: 26px 16px;
+        gap: 32px 18px;
       }
     }
 
     @media (min-width: 1100px) {
       .poster-grid {
         grid-template-columns: repeat(auto-fill, minmax(178px, 1fr));
-        gap: 32px 20px;
+        gap: 40px 22px;
       }
     }
 
@@ -4470,6 +4542,26 @@
       object-fit: cover;
     }
 
+    .poster-card-clip::after,
+    .person-card:not(.person-card-more) .person-card-photo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 1px var(--edge);
+      pointer-events: none;
+    }
+
+    /* Service logos: a slightly stronger edge, or the black ones (Netflix, Max) disappear. */
+    :is(.poster-services, .svc-chip, .pick-where-logo, .wp-pick-logo, .wp-logo, .wp-stack-logo, .svc-stack-logo) img {
+      outline: 1px solid rgba(255, 255, 255, 0.16);
+      outline-offset: -1px;
+    }
+
+    :is(.pick-where-logo, .wp-pick-logo, .wp-logo, .wp-stack-logo, .svc-stack-logo) img {
+      border-radius: inherit;
+    }
+
     .poster-card-fallback {
       display: flex;
       align-items: center;
@@ -4492,7 +4584,7 @@
 
     /* Under the poster: the title, then where it streams or the year, and the IMDb rating at the end. */
     .poster-card-caption {
-      margin-top: 10px;
+      margin-top: 12px;
       container-type: inline-size;
     }
 
@@ -5527,26 +5619,75 @@
       opacity: 0.82;
     }
 
-    /* A gradual fade (many steps, easing out) that stays in the lower part where the text sits,
-       plus a light shade from the left behind the name and bio; the top of the still stays clear. */
+    /* The dark sits behind the words (a soft shape from the lower left) and along the very bottom,
+       where the picture meets the page. The rest of the still keeps its own light. */
     .person-hero-art::after {
       content: "";
       position: absolute;
       inset: 0;
       background:
-        linear-gradient(to right, rgba(10, 10, 11, 0.55) 0%, rgba(10, 10, 11, 0.22) 40%, rgba(10, 10, 11, 0) 65%),
-        linear-gradient(to top, var(--bg) 0%, rgba(10, 10, 11, 0.9) 8%, rgba(10, 10, 11, 0.72) 18%, rgba(10, 10, 11, 0.5) 30%, rgba(10, 10, 11, 0.3) 42%, rgba(10, 10, 11, 0.14) 55%, rgba(10, 10, 11, 0.05) 68%, rgba(10, 10, 11, 0) 80%);
+        radial-gradient(ellipse 80% 84% at 12% 100%, rgba(10, 10, 11, 0.7) 0%, rgba(10, 10, 11, 0.55) 34%, rgba(10, 10, 11, 0.3) 62%, rgba(10, 10, 11, 0.1) 84%, rgba(10, 10, 11, 0) 100%),
+        linear-gradient(to top, var(--bg) 0%, rgba(10, 10, 11, 0.8) 6%, rgba(10, 10, 11, 0.42) 15%, rgba(10, 10, 11, 0.14) 26%, rgba(10, 10, 11, 0) 38%);
     }
 
-    /* The film banner gets the same fade: gradual, low, with a light shade behind the text. */
+    /* The film banner gets the same: dark behind the words, clear everywhere else. */
     .film-hero-fade {
       position: absolute;
       inset: 0;
       z-index: 20;
       pointer-events: none;
       background:
-        linear-gradient(to right, rgba(10, 10, 11, 0.55) 0%, rgba(10, 10, 11, 0.22) 40%, rgba(10, 10, 11, 0) 65%),
-        linear-gradient(to top, var(--bg) 0%, rgba(10, 10, 11, 0.9) 8%, rgba(10, 10, 11, 0.72) 18%, rgba(10, 10, 11, 0.5) 30%, rgba(10, 10, 11, 0.3) 42%, rgba(10, 10, 11, 0.14) 55%, rgba(10, 10, 11, 0.05) 68%, rgba(10, 10, 11, 0) 80%);
+        radial-gradient(ellipse 58% 82% at 0% 100%, rgba(10, 10, 11, 0.7) 0%, rgba(10, 10, 11, 0.55) 34%, rgba(10, 10, 11, 0.3) 62%, rgba(10, 10, 11, 0.1) 84%, rgba(10, 10, 11, 0) 100%),
+        linear-gradient(to top, var(--bg) 0%, rgba(10, 10, 11, 0.8) 6%, rgba(10, 10, 11, 0.42) 15%, rgba(10, 10, 11, 0.14) 26%, rgba(10, 10, 11, 0) 38%);
+    }
+
+    /* What keeps the words readable on any still, a white one too: a soft dark patch the size of the
+       text itself, so it follows the words at every width and leaves the rest of the picture alone.
+       Check with a plain white picture after changing it. */
+    @media (min-width: 640px) {
+      .hero-copy,
+      .person-hero-text,
+      .pick-body {
+        position: relative;
+      }
+
+      .hero-mobile-aspect .hero-copy::before,
+      .person-hero-text::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: -48px auto -120px -180px;
+        width: calc(min(42rem, 100%) + 240px);
+        background: rgba(10, 10, 11, 0.7);
+        filter: blur(44px);
+        pointer-events: none;
+      }
+    }
+
+    @media (min-width: 900px) {
+      .pick-body::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        left: -160px;
+        bottom: -160px;
+        width: calc(33rem + 260px);
+        height: 560px;
+        background: #0a0a0b;
+        opacity: var(--shade, 0.74); /* as much as this still needs: shadeTonightPick() */
+        filter: blur(60px);
+        pointer-events: none;
+        transition: opacity var(--t-med) ease-out;
+      }
+    }
+
+    /* Tablets: the film's words are centred, so their shade is too. */
+    @media (min-width: 640px) and (max-width: 1023px) {
+      .hero-mobile-aspect .hero-copy::before {
+        left: 50%;
+        width: calc(100% + 60px);
+        transform: translateX(-50%);
+      }
     }
 
     /* The picture's (or the playing trailer's) last row of pixels can peek out under the fade when the
@@ -5573,6 +5714,7 @@
 
     .person-hero-inner {
       position: relative;
+      isolation: isolate; /* keeps the words' shade in front of the picture */
       display: flex;
       align-items: flex-end;
       gap: clamp(20px, 3vw, 44px);
@@ -7043,6 +7185,29 @@
       font-size: 16px;
     }
 
+    /* Beside the cast the box is as tall as the photos, so the tiles grow into the room there is. */
+    @media (min-width: 1024px) {
+      .film-watch .wp-feature.is-multi[class] {
+        gap: 12px;
+        padding: 16px;
+      }
+
+      .wp-feature.is-multi .wp-pick {
+        flex: 1;
+      }
+
+      .wp-feature.is-multi .wp-pick-btn {
+        justify-content: center;
+      }
+
+      .wp-feature.is-multi .wp-pick-logo {
+        width: 50px;
+        height: 50px;
+        border-radius: 13px;
+        margin-bottom: 9px;
+      }
+    }
+
     /* Tab rows that scroll sideways fade at the edge with more to see (set by updateTabsFade()). */
     .tabs.fade-end {
       -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent);
@@ -7133,7 +7298,7 @@
          icons       stroke 2; 16 in buttons, 18 in large buttons, 20 in icon buttons
          press       controls scale to .96, cards to .985; hover lifts cards 4px
          motion      --t-fast .15s (colour, press) · --t-med .28s (open, move) · --t-slow .45s (fade in)
-         spacing     sections --gap-section (56, 44 on phones); 16 under a section heading */
+         spacing     sections --gap-section (56, 44 on phones); 20 (18 on phones) under a section heading */
     :root {
       --r-xs: 6px;
       --r-sm: 8px;
@@ -7539,12 +7704,17 @@
 
     .section-head[class],
     .film-top .section-head[class] {
-      margin-bottom: 16px;
+      margin-bottom: 20px;
     }
 
     @media (max-width: 639px) {
       .results-controls-card[class] {
         margin-bottom: 12px;
+      }
+
+      .section-head[class],
+      .film-top .section-head[class] {
+        margin-bottom: 18px;
       }
     }
 
@@ -7841,12 +8011,15 @@
         </div>
 
         <h2 id="resultsHeadline" class="display display-sm"></h2>
+        <!-- What the headline leaves out, on one row (under each other on phones) -->
+        <div class="results-info">
         <p id="resultsSubline" class="results-subline"><span id="resultsWatchlistSlot" class="results-from"></span><span id="resultsSublineText"></span></p>
         <div id="exampleBar" class="example-bar hidden"><p>Yours will show your own films, on the services you pay for.</p><button type="button" class="btn btn-primary" onclick="tryOwnWatchlist()">Try my watchlist</button></div>
         <p id="scanAge" class="scan-age hidden"><span id="scanAgeText"></span> <button id="scanAgeRefreshBtn" type="button" class="link-btn">Check again</button></p>
         <div class="notices">
         <p id="newSince" class="new-since hidden"><span class="new-since-dot" aria-hidden="true"></span><span><span id="newSinceText"></span> <button id="newSinceBtn" type="button" class="link-btn">Show them</button></span><button id="newSinceDismiss" type="button" class="new-since-dismiss" aria-label="Dismiss" title="Dismiss"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg></button></p>
         <p id="leavingSoon" class="new-since leaving-soon hidden"><span class="new-since-dot" aria-hidden="true"></span><span id="leavingSoonText"></span><button type="button" class="new-since-dismiss" aria-label="Dismiss" title="Dismiss" onclick="dismissLeavingSoon()"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg></button></p>
+        </div>
         </div>
         <p id="scanNotice" role="status" class="scan-notice hidden"></p>
 

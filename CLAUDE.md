@@ -117,6 +117,12 @@ Tokens and components live in the "FILM-NIGHT WORLD" block at the end of the `<s
 - Top bar: the search field itself (Ctrl/⌘K focuses it) and the region. The VPN switch lives in the results
   tools and the film page's watch box, where it has an effect. Filters and VPN are quiet text buttons
   (no outline; on shows as the ember count or dot), so the title field is the one outlined shape on the row.
+- Pictures stay clear: no dark layer over a whole still. What keeps words readable is a soft dark patch behind the
+  text itself (`.hero-copy::before`, `.person-hero-text::before`, `.pick-body::before`). On Tonight's pick its strength
+  follows how bright the still is there (`shadeTonightPick()`). After changing any of it, check with a plain white still.
+- Edges: posters, photos and the pick have a faint inner edge (`--edge`), service logos a slightly stronger one, so dark
+  ones don't melt into the page. No frames round pictures. Text buttons at the end of a row line up with the page's right edge.
+- The lines under the results headline share one row from 640px (`.results-info`).
 - Motion (`src/js/16-motion.js`): feedback on press (`:active`), springs via `springTo()` for
   anything you can touch, interruptible from the current position, the phone filter sheet
   (`createSheet()`) drags and flicks closed. Respect `prefers-reduced-motion` (instant or fade instead of slide).
