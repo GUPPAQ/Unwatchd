@@ -1,6 +1,6 @@
 // Usage numbers from the anonymous counters: scans and unique watchlists (api/proxy.js), and
 // the scan funnel (api/event.js: start page opened, scan pressed, started, done, and why scans
-// failed), in total and per day for the last 30 days (UTC). Only aggregate counts.
+// failed), in total and per day for the last 30 days (UTC), newest first. Only aggregate counts.
 import { EVENTS } from './event.js';
 
 export default async function handler(req, res) {
@@ -12,7 +12,7 @@ export default async function handler(req, res) {
   }
 
   const days = [];
-  for (let i = 29; i >= 0; i--) {
+  for (let i = 0; i < 30; i++) { // newest first
     days.push(new Date(Date.now() - i * 86400000).toISOString().slice(0, 10));
   }
   const events = [...EVENTS];
